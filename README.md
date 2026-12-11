@@ -23,6 +23,8 @@ Deploy the generated `out/` directory to a static host. Configure the host to se
 
 ## Content and integration
 
+The brand introduction plays once per browser tab session. Set `NEXT_PUBLIC_INTRO=off` before starting development or building the static export to disable it. Copy, scene timings and playback speed are in `src/components/intro/config.ts`.
+
 - `src/data/catalog.ts` contains the product, solution and company content.
 - `src/data/previews.ts` supplies the illustrative product interfaces.
 - `src/lib/inquiries.ts` defines the inquiry contract and its simulated submission adapter. A future Django REST client can implement this contract while retaining the form.

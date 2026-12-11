@@ -18,7 +18,7 @@ export default function Home() {
         <div className="shell">
           <Eyebrow>Software engineering · Education · AI</Eyebrow>
           <div className="hero-layout">
-            <h1 id="home-heading"><span>Building technology<br />for a world</span><strong>moving forward.</strong></h1>
+            <h1 id="home-heading">{['Building technology', 'for a world', 'moving forward.'].map(line => <span className="hero-line" key={line}><b>{line} </b></span>)}</h1>
             <div className="hero-aside">
               <p>FutureStack builds intelligent software products and custom technology for how people learn, work and operate.</p>
               <div className="actions"><Link className="button button-primary" href="#products">Explore products <ArrowDown size={16} aria-hidden="true" /></Link>
