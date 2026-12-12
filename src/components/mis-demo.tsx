@@ -14,9 +14,6 @@ import {
   Files,
   GraduationCap,
   LayoutDashboard,
-  MousePointer2,
-  Pause,
-  Play,
   ShieldCheck,
   Users,
   Wallet,
@@ -49,6 +46,7 @@ const icons = {
   files: Files,
   quality: ShieldCheck,
 };
+const attentionKey = 'futurestack.mis.attention-seen';
 
 function SampleChart({ chart, term }: { chart: Chart; term: Term }) {
   const values = chart.values[term];
@@ -257,10 +255,7 @@ export function MisDemo() {
   const [term, setTerm] = useState<Term>(1);
   const [section, setSection] = useState(-1);
   const [showNotice, setShowNotice] = useState(false);
-  const [cycling, setCycling] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [showGuide, setShowGuide] = useState(true);
+  const [showAttention, setShowAttention] = useState(true);
   const [visible, setVisible] = useState(false);
   const reduceMotion = useReducedMotion();
   const id = useId();
@@ -273,8 +268,16 @@ export function MisDemo() {
   const role = roles[roleIndex];
   const current = role.workspaces[section];
   const overview = section === -1;
-  const guide = showGuide && roleIndex === 0 && overview && !cycling;
+  const guide = showAttention && roleIndex === 0 && overview;
   const animateData = visible && reduceMotion === false;
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(attentionKey)) setShowAttention(false);
+    } catch {
+      // Storage can be unavailable in embedded or private contexts.
+    }
+  }, []);
 
   useEffect(() => {
     if (visible || !frame.current) return;
@@ -288,19 +291,7 @@ export function MisDemo() {
     return () => observer.disconnect();
   }, [visible]);
 
-  useEffect(() => {
-    if (!cycling || hovered || focused) return;
-    const timer = window.setTimeout(() => {
-      setRoleIndex((index) => (index + 1) % roles.length);
-      setSection(-1);
-      setShowNotice(false);
-    }, 7000);
-    return () => window.clearTimeout(timer);
-  }, [cycling, hovered, focused, roleIndex]);
-
   function goTo(index: number, focusHeading = false) {
-    setShowGuide(false);
-    setCycling(false);
     setSection(index);
     setShowNotice(false);
     window.requestAnimationFrame(() => {
@@ -313,69 +304,61 @@ export function MisDemo() {
     });
   }
 
+  function dismissAttention() {
+    if (!showAttention) return;
+    setShowAttention(false);
+    try {
+      localStorage.setItem(attentionKey, '1');
+    } catch {
+      // The current demo can still dismiss the guidance.
+    }
+  }
+
   return (
-    <section className="mis-demo" aria-label="Interactive MIS & Analytics product preview">
+    <section
+      className="mis-demo"
+      aria-label="Interactive MIS & Analytics product preview"
+      data-attention={showAttention}
+      data-in-view={visible}
+      onClickCapture={dismissAttention}
+      onChangeCapture={dismissAttention}
+      onPointerDownCapture={(event) => {
+        if (event.target instanceof HTMLSelectElement) dismissAttention();
+      }}
+      onKeyDownCapture={(event) => {
+        if (
+          event.target instanceof HTMLSelectElement &&
+          ['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)
+        ) {
+          dismissAttention();
+        }
+      }}
+    >
       <div className="mis-toolbar">
-        <div className="mis-demo-label">
-          <span className="mis-live">
-            <MousePointer2 size={14} aria-hidden="true" /> Live demo
-          </span>
-          <small>Sample data</small>
-        </div>
-        <div className="mis-toolbar-actions">
-          <div
-            className="mis-select mis-role-select"
-            onPointerEnter={() => setHovered(true)}
-            onPointerLeave={() => setHovered(false)}
-          >
-            <label htmlFor={roleSelectId} className="mis-role-label">
-              View as
-            </label>
-            <select
-              id={roleSelectId}
-              value={roleIndex}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              onChange={(event) => {
-                setRoleIndex(Number(event.target.value));
-                goTo(-1);
-              }}
-            >
-              {roles.map((item, index) => (
-                <option value={index} key={item.label}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={15} aria-hidden="true" />
-          </div>
-          <button
-            className="mis-cycle"
-            type="button"
-            aria-pressed={cycling}
-            aria-label="Role tour"
-            title={cycling ? 'Pause role tour' : 'Play role tour'}
-            onClick={() => {
-              setFocused(false);
-              setHovered(false);
-              setShowGuide(false);
-              setCycling(!cycling);
+        <div className="mis-select mis-role-select">
+          <label htmlFor={roleSelectId} className="mis-role-label">
+            View as
+          </label>
+          <select
+            id={roleSelectId}
+            value={roleIndex}
+            onChange={(event) => {
+              setRoleIndex(Number(event.target.value));
+              goTo(-1);
             }}
           >
-            {cycling ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-            <span aria-hidden="true">{cycling ? 'Pause tour' : 'Role tour'}</span>
-          </button>
+            {roles.map((item, index) => (
+              <option value={index} key={item.label}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown size={15} aria-hidden="true" />
         </div>
       </div>
       <div
         className="mis-app"
         ref={frame}
-        onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
-        onFocus={() => setFocused(true)}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-        }}
         onKeyDown={(event) => {
           if (event.key === 'Escape' && showNotice) {
             event.stopPropagation();
@@ -384,6 +367,12 @@ export function MisDemo() {
           }
         }}
       >
+        <div className="mis-attention-bar">
+          <span className="mis-attention-badge">Try it</span>
+          <span className="mis-attention-dot" aria-hidden="true" />
+          <p>Switch roles, open a department, or approve a request.</p>
+          <small>Sample data</small>
+        </div>
         <header className="mis-header">
           <span className="mis-window-dots" aria-hidden="true">
             <i />
@@ -404,7 +393,6 @@ export function MisDemo() {
                 value={term}
                 onChange={(event) => {
                   setTerm(Number(event.target.value) as Term);
-                  setCycling(false);
                 }}
               >
                 {termLabels.map((label, index) => (
@@ -424,7 +412,6 @@ export function MisDemo() {
               type="button"
               onClick={() => {
                 setShowNotice(!showNotice);
-                setCycling(false);
               }}
             >
               <Bell size={16} aria-hidden="true" />
@@ -481,22 +468,27 @@ export function MisDemo() {
                 >
                   <Icon size={15} aria-hidden="true" />
                   <span>{title}</span>
+                  {guide && index - 1 === role.notice.workspace && (
+                    <i className="mis-attention-dot" aria-hidden="true" />
+                  )}
                   <ChevronRight className="mis-nav-chevron" size={13} aria-hidden="true" />
                 </button>
               ))}
             </nav>
-            {guide && (
+            <div className="mis-coach" data-visible={guide} inert={!guide}>
               <button
                 type="button"
                 className="mis-try"
-                data-pulse={animateData}
+                aria-describedby={`${id}-coach`}
                 onClick={() => goTo(role.notice.workspace, true)}
               >
-                <span className="mis-guide-dot" aria-hidden="true" />
                 <span>Try it: open Approvals</span>
                 <ArrowRight size={13} aria-hidden="true" />
               </button>
-            )}
+              <span className="mis-coach-tip" id={`${id}-coach`}>
+                Click to open Approvals
+              </span>
+            </div>
           </aside>
           <div className="mis-main" id={workspaceId}>
             <motion.div

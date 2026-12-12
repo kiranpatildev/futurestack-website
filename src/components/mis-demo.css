@@ -1,11 +1,16 @@
 .mis-demo {
-  --mis-blue: #2457d6;
+  --attn: #ff5a1f;
+  --attn-hover: #e84a10;
+  --attn-tint: #fff1ea;
+  --attn-line: #ffc9b0;
+  --ink: #14171f;
+  --mis-blue: #1f45d6;
   --mis-deep: #163b91;
-  --mis-ink: #111827;
-  --mis-muted: #506078;
+  --mis-ink: var(--ink);
+  --mis-muted: #3a4150;
   --mis-border: #dfe6f0;
   --mis-bg: #f5f7fb;
-  --tone: #2457d6;
+  --tone: var(--mis-blue);
   --tint: #eff6ff;
   container: mis-demo / inline-size;
   min-width: 0;
@@ -14,7 +19,7 @@
   text-align: left;
 }
 .mis-demo [data-tone='blue'] {
-  --tone: #2457d6;
+  --tone: var(--mis-blue);
   --tint: #eff6ff;
 }
 .mis-demo [data-tone='violet'] {
@@ -38,13 +43,11 @@
   outline-offset: 2px;
 }
 .mis-toolbar,
-.mis-toolbar-actions,
 .mis-header,
 .mis-brand,
 .mis-header-actions,
 .mis-select,
 .mis-demo button,
-.mis-demo-label,
 .mis-active,
 .mis-legend,
 .mis-legend span {
@@ -53,34 +56,64 @@
 }
 .mis-toolbar {
   min-height: 45px;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 6px 10px;
   margin-bottom: 8px;
 }
-.mis-demo-label {
-  flex-wrap: wrap;
-  gap: 3px 7px;
-  font-weight: 630;
-  color: var(--mis-deep);
-}
-.mis-live {
-  display: inline-flex;
+.mis-attention-bar {
+  display: grid;
+  grid-template-columns: max-content 8px minmax(0, 1fr) max-content;
   align-items: center;
-  gap: 6px;
-  padding: 6px 9px;
-  border: 1px solid #b8cbf2;
-  border-radius: 999px;
-  background: #eaf2ff;
-  font-size: 13px;
-  font-weight: 720;
+  gap: 4px 9px;
+  margin: -1px -1px 0;
+  padding: 7px 11px;
+  border: 1px solid #cbd8ea;
+  border-radius: 14px 14px 0 0;
+  background: #f2f5fc;
+  color: var(--ink);
 }
-.mis-demo-label small {
-  padding-left: 2px;
+.mis-demo[data-attention='true'] .mis-attention-bar {
+  border-color: var(--attn-line);
+  background: var(--attn-tint);
+}
+.mis-attention-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mis-deep);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 740;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mis-demo[data-attention='true'] .mis-attention-badge {
+  background: var(--attn);
+}
+.mis-attention-bar p {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 610;
+}
+.mis-attention-bar small {
+  padding: 2px 6px;
+  border: 1px solid var(--mis-border);
+  border-radius: 4px;
+  background: #fff;
   font-size: 12px;
-  font-weight: 400;
   color: var(--mis-muted);
 }
-.mis-toolbar-actions,
+.mis-attention-dot {
+  display: block;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--attn);
+}
+.mis-demo[data-attention='false'] .mis-attention-bar .mis-attention-dot {
+  visibility: hidden;
+}
 .mis-header-actions {
   gap: 7px;
   min-width: 0;
@@ -119,45 +152,35 @@
   font-weight: 640;
 }
 .mis-role-select select {
-  border: 1px solid #a7bcef;
-  background: #eff5ff;
-  padding: 15px 29px 3px 10px;
-  height: 39px;
+  border: 1.5px solid var(--mis-blue);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 6px #163b9121;
+  padding: 15px 29px 3px 9px;
+  height: 40px;
   font-weight: 680;
+}
+.mis-demo[data-attention='true'] .mis-role-select select {
+  border: 2px solid var(--attn);
 }
 .mis-role-select > svg {
   color: var(--mis-blue);
 }
 .mis-role-select select:hover,
 .mis-role-select select:focus-visible {
-  border-color: var(--mis-blue);
-  background: #e5efff;
+  background: var(--attn-tint);
 }
-.mis-cycle {
-  justify-content: center;
-  gap: 5px;
-  width: 97px;
-  height: 39px;
-  flex: 0 0 97px;
-  border: 1px solid #cdd9ed;
-  border-radius: 7px;
-  background: #fff;
-  color: var(--mis-deep);
-  font-size: 12px;
-  font-weight: 630;
-}
-.mis-cycle[aria-pressed='true'],
-.mis-cycle:hover {
-  background: #eaf1ff;
-  border-color: #a7bcef;
+.mis-role-select {
+  border-radius: 10px;
+  transition: transform 160ms ease;
 }
 .mis-app {
   border: 1px solid #cbd8ea;
-  border-radius: 11px;
+  border-radius: 14px;
   background: var(--mis-bg);
   box-shadow:
-    0 7px 22px #163b9117,
-    0 2px 4px #163b9110;
+    0 14px 32px #163b9124,
+    0 3px 7px #163b9119;
   transition:
     box-shadow 180ms ease,
     transform 180ms ease;
@@ -170,7 +193,7 @@
   padding: 9px 13px;
   background: var(--mis-blue);
   color: #fff;
-  border-radius: 10px 10px 0 0;
+  border-radius: 0;
 }
 .mis-header :focus-visible {
   outline-color: #fff;
@@ -390,50 +413,63 @@
   font-weight: 680;
 }
 .mis-sidebar nav button[data-guided='true'] {
-  color: var(--mis-deep);
-  background: #f0f5ff;
-  border-color: #b8cbf2;
+  color: var(--ink);
+  background: var(--attn-tint);
+  border-color: var(--attn-line);
   font-weight: 660;
+}
+.mis-coach {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  margin-top: 5px;
+}
+.mis-coach[data-visible='false'] {
+  visibility: hidden;
 }
 .mis-demo .mis-try {
   gap: 6px;
   width: 100%;
   min-height: 34px;
-  margin-top: 5px;
-  border: 1px solid var(--mis-blue);
-  border-radius: 6px;
-  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 5px 7px;
   color: #fff;
-  background: var(--mis-blue);
+  background: var(--attn);
   text-align: left;
   line-height: 1.2;
-  font-size: 12px;
-  font-weight: 690;
+  font-size: 19px;
+  font-weight: 740;
 }
 .mis-demo .mis-try:hover {
-  background: var(--mis-deep);
+  background: var(--attn-hover);
 }
 .mis-try svg {
   margin-left: auto;
   flex: none;
 }
-.mis-guide-dot {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
-  border-radius: 50%;
-  background: #fff;
+.mis-coach-tip {
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
 }
-.mis-try[data-pulse='true'] .mis-guide-dot {
-  animation: mis-guide-pulse 900ms ease-out 3;
-}
-@keyframes mis-guide-pulse {
-  from {
-    box-shadow: 0 0 0 0 #fff9;
+@media (prefers-reduced-motion: no-preference) {
+  .mis-demo[data-attention='true'][data-in-view='true'] .mis-attention-dot {
+    animation: mis-attention-ring 1.5s ease-out infinite;
   }
-  85%,
-  to {
-    box-shadow: 0 0 0 5px #fff0;
+  .mis-demo[data-attention='true'][data-in-view='true'] .mis-role-select {
+    animation: mis-attention-ring 1.8s ease-out infinite;
+  }
+  @keyframes mis-attention-ring {
+    from {
+      box-shadow: 0 0 0 0 #ff5a1f65;
+    }
+    75%,
+    to {
+      box-shadow: 0 0 0 5px #ff5a1f00;
+    }
   }
 }
 .mis-sidebar nav button[aria-current] .mis-nav-chevron {
@@ -666,8 +702,14 @@
 .mis-task button {
   margin-top: auto;
   text-align: left;
+  background: var(--mis-blue);
+  border-color: var(--mis-blue);
+  color: #fff;
 }
-.mis-task button:hover,
+.mis-task button:hover {
+  background: var(--mis-deep);
+  border-color: var(--mis-deep);
+}
 .mis-return:hover {
   background: #e3eeff;
   border-color: #adc5f2;
@@ -676,15 +718,20 @@
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
-    color 150ms ease;
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
 }
-.mis-demo :is(.mis-task button, .mis-notice-item) svg,
+.mis-demo :is(.mis-task button, .mis-notice-item, .mis-try) svg,
 .mis-nav-chevron {
   transition: transform 150ms ease;
 }
-.mis-demo :is(.mis-task button, .mis-notice-item):is(:hover, :focus-visible) svg,
+.mis-demo :is(.mis-task button, .mis-notice-item, .mis-try):is(:hover, :focus-visible) svg,
 .mis-sidebar nav button:is(:hover, :focus-visible) .mis-nav-chevron {
   transform: translateX(2px);
+}
+.mis-sidebar nav button:is(:hover, :focus-visible) .mis-nav-chevron {
+  color: var(--mis-blue);
 }
 .mis-records {
   overflow: clip;
@@ -736,7 +783,7 @@
   text-align: left;
   font-weight: 630;
 }
-.mis-record-button:hover span {
+.mis-record-row:is(:hover, :focus-within) .mis-record-button span {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -799,26 +846,25 @@
 .mis-product-heading .section-title {
   font-size: clamp(2.8rem, 4.8vw, 4.6rem);
 }
-.mis-product-preview .mis-app {
-  box-shadow:
-    0 12px 27px #163b911a,
-    0 2px 4px #163b9110;
-}
 @media (hover: hover) {
   .mis-demo .mis-app:hover {
     box-shadow:
-      0 13px 28px #163b9120,
-      0 2px 4px #163b910f;
+      0 18px 36px #163b912d,
+      0 4px 9px #163b911b;
     transform: translateY(-1px);
   }
-  .mis-kpi:hover {
+  .mis-kpi:hover,
+  .mis-task button:hover,
+  .mis-role-select:hover {
     transform: translateY(-1px);
-    box-shadow: 0 3px 10px #163b9110;
+    box-shadow: 0 4px 12px #163b9126;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .mis-demo .mis-app:hover,
-  .mis-kpi:hover {
+  .mis-kpi:hover,
+  .mis-task button:hover,
+  .mis-role-select:hover {
     transform: none;
   }
 }
@@ -920,14 +966,10 @@
     width: fit-content;
     padding-inline: 9px;
   }
-}
-@container mis-demo (max-width: 340px) {
-  .mis-cycle {
-    width: 39px;
-    flex-basis: 39px;
-  }
-  .mis-cycle span {
-    display: none;
+  .mis-coach {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
   }
 }
 @container mis-demo (max-width: 430px) {
@@ -937,8 +979,16 @@
   .mis-toolbar {
     flex-wrap: wrap;
   }
-  .mis-toolbar-actions {
-    max-width: 100%;
+  .mis-attention-bar {
+    grid-template-columns: max-content 8px minmax(0, 1fr);
+  }
+  .mis-attention-bar p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 12px;
+  }
+  .mis-attention-bar small {
+    justify-self: end;
   }
   .mis-header {
     padding: 8px;
