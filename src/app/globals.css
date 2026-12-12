@@ -125,10 +125,10 @@ h1 em, h2 em, .section-title > span, .contact-band h2 > span { color: var(--head
 .explorer { display: grid; grid-template-columns: minmax(0, .81fr) minmax(0, 1.19fr); gap: clamp(24px, 4.3vw, 68px); align-items: start; }
 .product-tabs { display: grid; }
 .product-tabs button { position: relative; display: grid; grid-template-columns: 1fr 18px; gap: 8px; align-items: center; min-height: clamp(60px, 5.35vw, 90px); padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; color: var(--heading-muted); font-size: clamp(1.32rem, 2.6vw, 2.75rem); font-weight: 400; letter-spacing: -.048em; line-height: 1.08; transition: color .18s, padding .22s var(--ease), background-color .18s; }
-.product-tabs button:hover { color: var(--ink); background: var(--paper); }
+.product-tabs button:is(:hover, :focus-visible) { color: var(--ink); background: var(--paper); }
 .product-tabs button[aria-selected="true"] { padding-left: 17px; color: var(--ink); box-shadow: inset 4px 0 var(--orange); }
-.tab-arrow { opacity: 0; transition: opacity .18s, transform .18s var(--ease); }
-[aria-selected="true"] .tab-arrow, .product-tabs button:hover .tab-arrow { opacity: 1; transform: translateX(2px); }
+.tab-arrow { opacity: .5; transform: translateX(-3px); transition: opacity .18s, transform .18s var(--ease); }
+[aria-selected="true"] .tab-arrow, .product-tabs button:is(:hover, :focus-visible) .tab-arrow { opacity: 1; transform: translateX(2px); }
 .explorer-content { min-height: clamp(450px, 37.5vw, 585px); }
 .explorer-description { margin-bottom: clamp(13px, 2vw, 25px); max-width: 46ch; }
 .explorer-figure { margin-bottom: 11px; }

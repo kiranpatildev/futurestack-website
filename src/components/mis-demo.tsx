@@ -1,18 +1,20 @@
 'use client';
 
 import {
+  ArrowLeft,
   ArrowRight,
   Bell,
   BookOpen,
   CalendarDays,
   ChartNoAxesCombined,
-  Check,
   ChevronDown,
+  ChevronRight,
   ClipboardCheck,
   Clock3,
   Files,
   GraduationCap,
   LayoutDashboard,
+  MousePointer2,
   Pause,
   Play,
   ShieldCheck,
@@ -20,8 +22,8 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { animate, motion, useReducedMotion } from 'motion/react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import {
   academicYear,
   institutionName,
@@ -111,6 +113,9 @@ function SampleChart({ chart, term }: { chart: Chart; term: Term }) {
 }
 
 function Records({ workspace, term, compact }: { workspace: Workspace; term: Term; compact: boolean }) {
+  const [openRecord, setOpenRecord] = useState<number | null>(null);
+  const id = useId();
+
   return (
     <section className="mis-panel mis-records" aria-label={workspace.title}>
       {compact && <h4>{workspace.title}</h4>}
@@ -123,23 +128,101 @@ function Records({ workspace, term, compact }: { workspace: Workspace; term: Ter
           </tr>
         </thead>
         <tbody>
-          {workspace.rows.map((record) => {
+          {workspace.rows.map((record, index) => {
             const status = record.statuses[term];
+            const expanded = openRecord === index;
+            const detailId = `${id}-record-${index}`;
             return (
-              <tr key={record.name}>
-                <th scope="row">{record.name}</th>
-                <td>{record.values[term]}</td>
-                <td>
-                  <span className="mis-status" data-tone={statusTone[status]}>
-                    {status}
-                  </span>
-                </td>
-              </tr>
+              <Fragment key={record.name}>
+                <tr
+                  className="mis-record-row"
+                  data-expanded={expanded}
+                  onClick={() => setOpenRecord(expanded ? null : index)}
+                >
+                  <th scope="row">
+                    <button
+                      className="mis-record-button"
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={expanded ? detailId : undefined}
+                    >
+                      <ChevronRight size={14} aria-hidden="true" />
+                      <span>{record.name}</span>
+                    </button>
+                  </th>
+                  <td>{record.values[term]}</td>
+                  <td>
+                    <span className="mis-status" data-tone={statusTone[status]}>
+                      {status}
+                    </span>
+                  </td>
+                </tr>
+                {expanded && (
+                  <tr className="mis-record-detail" id={detailId}>
+                    <td colSpan={3}>
+                      <p>{workspace.column} by semester</p>
+                      <dl>
+                        {termLabels.map((label, i) => (
+                          <div key={label} data-current={i === term}>
+                            <dt>{label}</dt>
+                            <dd>
+                              <strong>{record.values[i]}</strong>{' '}
+                              <span className="mis-status" data-tone={statusTone[record.statuses[i]]}>
+                                {record.statuses[i]}
+                              </span>
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             );
           })}
         </tbody>
       </table>
     </section>
+  );
+}
+
+function MetricValue({ value, animated }: { value: string; animated: boolean }) {
+  const output = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const element = output.current;
+    if (!element || !animated) return;
+    const parsed = /^([^\d]*)([\d,]+(?:\.\d+)?)(.*)$/.exec(value);
+    if (!parsed) return;
+    const [, prefix, digits, suffix] = parsed;
+    const target = Number(digits.replace(/,/g, ''));
+    const decimals = digits.split('.')[1]?.length ?? 0;
+    const format = new Intl.NumberFormat('en-IN', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    const counter = animate(target * 0.78, target, {
+      duration: 0.55,
+      ease: 'easeOut',
+      onUpdate: (number) => {
+        element.textContent = prefix + format.format(number) + suffix;
+      },
+      onComplete: () => {
+        element.textContent = value;
+      },
+    });
+    return () => {
+      counter.stop();
+      element.textContent = value;
+    };
+  }, [value, animated]);
+
+  return (
+    <>
+      <span className="sr-only">{value} </span>
+      <span ref={output} aria-hidden="true">
+        {value}
+      </span>
+    </>
   );
 }
 
@@ -177,12 +260,33 @@ export function MisDemo() {
   const [cycling, setCycling] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [showGuide, setShowGuide] = useState(true);
+  const [visible, setVisible] = useState(false);
   const reduceMotion = useReducedMotion();
+  const id = useId();
+  const workspaceId = `${id}-workspace`;
+  const noticeId = `${id}-notice`;
+  const roleSelectId = `${id}-role`;
   const bell = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const role = roles[roleIndex];
   const current = role.workspaces[section];
   const overview = section === -1;
+  const guide = showGuide && roleIndex === 0 && overview && !cycling;
+  const animateData = visible && reduceMotion === false;
+
+  useEffect(() => {
+    if (visible || !frame.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setVisible(true);
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, [visible]);
 
   useEffect(() => {
     if (!cycling || hovered || focused) return;
@@ -195,28 +299,40 @@ export function MisDemo() {
   }, [cycling, hovered, focused, roleIndex]);
 
   function goTo(index: number, focusHeading = false) {
+    setShowGuide(false);
     setCycling(false);
     setSection(index);
     setShowNotice(false);
-    if (focusHeading)
-      window.requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+    window.requestAnimationFrame(() => {
+      const title = heading.current;
+      if (!title) return;
+      if (focusHeading) title.focus({ preventScroll: true });
+      if ((focusHeading || index >= 0) && title.getBoundingClientRect().bottom > window.innerHeight) {
+        title.scrollIntoView({ block: 'nearest' });
+      }
+    });
   }
 
   return (
     <section className="mis-demo" aria-label="Interactive MIS & Analytics product preview">
       <div className="mis-toolbar">
-        <span className="mis-demo-label">
-          <i /> Interactive preview <small>Sample data</small>
-        </span>
+        <div className="mis-demo-label">
+          <span className="mis-live">
+            <MousePointer2 size={14} aria-hidden="true" /> Live demo
+          </span>
+          <small>Sample data</small>
+        </div>
         <div className="mis-toolbar-actions">
-          <label
+          <div
             className="mis-select mis-role-select"
             onPointerEnter={() => setHovered(true)}
             onPointerLeave={() => setHovered(false)}
           >
-            <span className="sr-only">Preview role</span>
-            <Users size={14} aria-hidden="true" />
+            <label htmlFor={roleSelectId} className="mis-role-label">
+              View as
+            </label>
             <select
+              id={roleSelectId}
               value={roleIndex}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
@@ -231,26 +347,29 @@ export function MisDemo() {
                 </option>
               ))}
             </select>
-            <ChevronDown size={13} aria-hidden="true" />
-          </label>
+            <ChevronDown size={15} aria-hidden="true" />
+          </div>
           <button
             className="mis-cycle"
             type="button"
             aria-pressed={cycling}
-            aria-label={cycling ? 'Pause role tour' : 'Play role tour'}
-            title={cycling ? 'Pause role tour' : 'Cycle through roles every seven seconds'}
+            aria-label="Role tour"
+            title={cycling ? 'Pause role tour' : 'Play role tour'}
             onClick={() => {
               setFocused(false);
               setHovered(false);
+              setShowGuide(false);
               setCycling(!cycling);
             }}
           >
             {cycling ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+            <span aria-hidden="true">{cycling ? 'Pause tour' : 'Role tour'}</span>
           </button>
         </div>
       </div>
       <div
         className="mis-app"
+        ref={frame}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
         onFocus={() => setFocused(true)}
@@ -266,6 +385,11 @@ export function MisDemo() {
         }}
       >
         <header className="mis-header">
+          <span className="mis-window-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
           <div className="mis-brand">
             <GraduationCap size={20} aria-hidden="true" />
             <span>
@@ -296,6 +420,7 @@ export function MisDemo() {
               className="mis-bell"
               aria-label="Notifications"
               aria-expanded={showNotice}
+              aria-controls={showNotice ? noticeId : undefined}
               type="button"
               onClick={() => {
                 setShowNotice(!showNotice);
@@ -310,7 +435,7 @@ export function MisDemo() {
             </span>
           </div>
           {showNotice && (
-            <aside className="mis-notice" aria-label="Notifications">
+            <aside id={noticeId} className="mis-notice" aria-label="Notifications">
               <div>
                 <strong>Notifications</strong>
                 <button
@@ -327,10 +452,7 @@ export function MisDemo() {
               <button
                 className="mis-notice-item"
                 type="button"
-                onClick={() => {
-                  goTo(role.notice.workspace);
-                  bell.current?.focus();
-                }}
+                onClick={() => goTo(role.notice.workspace, true)}
               >
                 <span>
                   <strong>{role.notice.title}</strong>
@@ -353,15 +475,30 @@ export function MisDemo() {
                   key={index}
                   type="button"
                   aria-current={section === index - 1 ? 'page' : undefined}
+                  aria-controls={workspaceId}
+                  data-guided={guide && index - 1 === role.notice.workspace}
                   onClick={() => goTo(index - 1)}
                 >
                   <Icon size={15} aria-hidden="true" />
-                  {title}
+                  <span>{title}</span>
+                  <ChevronRight className="mis-nav-chevron" size={13} aria-hidden="true" />
                 </button>
               ))}
             </nav>
+            {guide && (
+              <button
+                type="button"
+                className="mis-try"
+                data-pulse={animateData}
+                onClick={() => goTo(role.notice.workspace, true)}
+              >
+                <span className="mis-guide-dot" aria-hidden="true" />
+                <span>Try it: open Approvals</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </button>
+            )}
           </aside>
-          <div className="mis-main">
+          <div className="mis-main" id={workspaceId}>
             <motion.div
               key={`${roleIndex}-${section}-${term}`}
               initial={
@@ -392,15 +529,17 @@ export function MisDemo() {
                             {label}
                           </dt>
                           <dd>
-                            {values[term]}
-                            <span>{context}</span>
+                            <MetricValue value={values[term]} animated={animateData} />
+                            <span className="mis-kpi-context">{context}</span>
                           </dd>
                         </div>
                       );
                     })}
                   </dl>
                   <div className="mis-insights">
-                    <SampleChart chart={role.chart} term={term} />
+                    <div className="mis-chart-motion" data-animate={animateData}>
+                      <SampleChart chart={role.chart} term={term} />
+                    </div>
                     <div className="mis-panel mis-task">
                       <span className="mis-task-icon">
                         <Bell size={15} aria-hidden="true" />
@@ -410,7 +549,8 @@ export function MisDemo() {
                         <p className="mis-muted">{role.notice.text[term]}</p>
                       </div>
                       <button type="button" onClick={() => goTo(role.notice.workspace, true)}>
-                        View workspace <ArrowRight size={13} aria-hidden="true" />
+                        Open {role.workspaces[role.notice.workspace].title}{' '}
+                        <ArrowRight size={13} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -420,7 +560,7 @@ export function MisDemo() {
                 <>
                   <Records workspace={current} term={term} compact={false} />
                   <button className="mis-return" type="button" onClick={() => goTo(-1, true)}>
-                    <Check size={14} aria-hidden="true" /> Back to overview
+                    <ArrowLeft size={14} aria-hidden="true" /> Back to overview
                   </button>
                 </>
               )}
