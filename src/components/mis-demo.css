@@ -1,0 +1,679 @@
+.mis-demo {
+  --mis-blue: #2457d6;
+  --mis-deep: #163b91;
+  --mis-ink: #111827;
+  --mis-muted: #506078;
+  --mis-border: #dfe6f0;
+  --mis-bg: #f5f7fb;
+  --tone: #2457d6;
+  --tint: #eff6ff;
+  container: mis-demo / inline-size;
+  min-width: 0;
+  color: var(--mis-ink);
+  font: 400 13px/1.42 var(--sans);
+  text-align: left;
+}
+.mis-demo [data-tone='blue'] {
+  --tone: #2457d6;
+  --tint: #eff6ff;
+}
+.mis-demo [data-tone='violet'] {
+  --tone: #6d35bc;
+  --tint: #f5f0ff;
+}
+.mis-demo [data-tone='amber'] {
+  --tone: #95510b;
+  --tint: #fff7e4;
+}
+.mis-demo [data-tone='green'] {
+  --tone: #15713b;
+  --tint: #eaf8ef;
+}
+.mis-demo [data-tone='red'] {
+  --tone: #b32232;
+  --tint: #fff0f0;
+}
+.mis-demo :focus-visible {
+  outline: 2px solid var(--mis-blue);
+  outline-offset: 2px;
+}
+.mis-toolbar,
+.mis-toolbar-actions,
+.mis-header,
+.mis-brand,
+.mis-header-actions,
+.mis-select,
+.mis-demo button,
+.mis-demo-label,
+.mis-active,
+.mis-legend,
+.mis-legend span {
+  display: flex;
+  align-items: center;
+}
+.mis-toolbar {
+  min-height: 45px;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+.mis-demo-label {
+  flex-wrap: wrap;
+  gap: 3px 7px;
+  font-weight: 630;
+  color: var(--mis-deep);
+}
+.mis-demo-label i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mis-blue);
+}
+.mis-demo-label small {
+  border-left: 1px solid var(--mis-border);
+  padding-left: 7px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--mis-muted);
+}
+.mis-toolbar-actions,
+.mis-header-actions {
+  gap: 7px;
+  min-width: 0;
+}
+.mis-select {
+  position: relative;
+  gap: 5px;
+  min-width: 0;
+}
+.mis-select svg {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+.mis-select svg:last-child {
+  right: 9px;
+}
+.mis-role-select svg:first-of-type {
+  left: 9px;
+  color: var(--mis-blue);
+}
+.mis-select select {
+  appearance: none;
+  border-radius: 7px;
+  padding: 6px 25px 6px 29px;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  font: inherit;
+}
+.mis-role-select select {
+  border: 1px solid #cdd9ed;
+  background: #fff;
+  font-weight: 630;
+}
+.mis-cycle {
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border: 1px solid #cdd9ed;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--mis-blue);
+}
+.mis-cycle[aria-pressed='true'],
+.mis-cycle:hover {
+  background: #eaf1ff;
+}
+.mis-app {
+  border: 1px solid #cbd8ea;
+  border-radius: 11px;
+  background: var(--mis-bg);
+}
+.mis-header {
+  position: relative;
+  z-index: 1;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 13px;
+  background: var(--mis-blue);
+  color: #fff;
+  border-radius: 10px 10px 0 0;
+}
+.mis-header :focus-visible {
+  outline-color: #fff;
+}
+.mis-brand {
+  min-width: 0;
+  gap: 9px;
+}
+.mis-brand svg {
+  flex: none;
+}
+.mis-brand strong,
+.mis-brand small,
+.mis-profile strong,
+.mis-profile span {
+  display: block;
+}
+.mis-brand strong {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.mis-brand small {
+  color: #eef4ff;
+  font-size: 12px;
+  line-height: 1.22;
+  margin-top: 3px;
+}
+.mis-term-select select {
+  height: 32px;
+  padding-left: 8px;
+  min-width: 104px;
+  border: 1px solid #8aa8ef;
+  background: var(--mis-deep);
+  font-size: 12px;
+}
+.mis-term-select option {
+  background: #fff;
+  color: var(--mis-ink);
+}
+.mis-bell {
+  position: relative;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  color: #fff;
+}
+.mis-bell:hover,
+.mis-bell[aria-expanded='true'] {
+  background: var(--mis-deep);
+}
+.mis-bell i {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffcf7a;
+}
+.mis-avatar {
+  display: grid !important;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  background: #e7efff;
+  color: var(--mis-deep);
+  font-weight: 720;
+}
+.mis-header-avatar {
+  width: 29px;
+  height: 29px;
+  flex-basis: 29px;
+}
+.mis-notice {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 4px);
+  right: 8px;
+  width: min(calc(100% - 16px), 290px);
+  padding: 10px;
+  background: #fff;
+  color: var(--mis-ink);
+  border: 1px solid var(--mis-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px #163b911a;
+}
+.mis-notice :focus-visible {
+  outline-color: var(--mis-blue);
+}
+.mis-notice > div,
+.mis-notice-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.mis-notice button {
+  min-height: 32px;
+}
+.mis-notice-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px;
+  margin-top: 4px;
+  border-radius: 6px;
+  background: #eff6ff;
+}
+.mis-notice-item span {
+  display: block;
+}
+.mis-notice-item span span {
+  color: var(--mis-muted);
+  margin-top: 2px;
+}
+.mis-notice-item svg {
+  flex: none;
+}
+.mis-grid {
+  display: grid;
+  grid-template-columns: minmax(134px, 22%) minmax(0, 1fr);
+  min-height: 566px;
+}
+.mis-sidebar {
+  background: #fff;
+  border-radius: 0 0 0 10px;
+  border-right: 1px solid var(--mis-border);
+  padding: 12px 8px;
+}
+.mis-profile {
+  padding: 1px 5px 13px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--mis-border);
+}
+.mis-profile .mis-avatar {
+  margin-bottom: 6px;
+}
+.mis-profile strong {
+  font-size: 13px;
+}
+.mis-profile span:not(.mis-avatar) {
+  font-size: 12px;
+  color: var(--mis-muted);
+}
+.mis-profile .mis-active {
+  display: flex;
+  gap: 5px;
+  color: #15713b;
+  margin-top: 5px;
+}
+.mis-active i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #15803d;
+}
+.mis-sidebar nav {
+  display: grid;
+  gap: 3px;
+}
+.mis-sidebar nav button {
+  gap: 6px;
+  text-align: left;
+  padding: 7px 5px;
+  min-height: 34px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--mis-muted);
+}
+.mis-sidebar nav svg {
+  flex: none;
+}
+.mis-sidebar nav button:hover {
+  background: #f5f8ff;
+  color: var(--mis-deep);
+}
+.mis-sidebar nav button[aria-current] {
+  color: var(--mis-deep);
+  background: #eaf1ff;
+  font-weight: 680;
+}
+.mis-main {
+  min-width: 0;
+  min-height: 496px;
+  padding: 13px;
+}
+.mis-heading {
+  margin-bottom: 11px;
+}
+.mis-demo h3,
+.mis-demo h4 {
+  font-family: inherit;
+  font-weight: 660;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+}
+.mis-demo h3 {
+  font-size: 23px;
+  margin-top: 3px;
+}
+.mis-demo h4 {
+  font-size: 14px;
+}
+.mis-muted {
+  color: var(--mis-muted);
+  font-size: 12px;
+}
+.mis-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.mis-kpi {
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--tone) 15%, var(--tint));
+  border-radius: 8px;
+  background: var(--tint);
+}
+.mis-kpi dt {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+.mis-kpi dt svg {
+  color: var(--tone);
+  flex: none;
+}
+.mis-kpi dd {
+  color: var(--tone);
+  font-size: 25px;
+  font-weight: 670;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  margin: 3px 0 1px;
+}
+.mis-kpi dd span {
+  display: block;
+  color: var(--mis-muted);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.25;
+}
+.mis-insights {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(125px, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.mis-panel {
+  border: 1px solid var(--mis-border);
+  border-radius: 8px;
+  background: #fff;
+  min-width: 0;
+}
+.mis-chart,
+.mis-task {
+  padding: 10px;
+  min-height: 169px;
+}
+.mis-chart .mis-muted,
+.mis-task .mis-muted {
+  margin-top: 3px;
+}
+.mis-series {
+  display: grid;
+  gap: 5px;
+  margin-top: 9px;
+}
+.mis-series li {
+  display: grid;
+  grid-template-columns: minmax(45px, auto) minmax(8px, 1fr) max-content;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.mis-series strong,
+.mis-line-values strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 630;
+}
+.mis-chart-track {
+  display: grid;
+  gap: 3px;
+  border-radius: 4px;
+  background: #eef2f9;
+}
+.mis-chart-track i {
+  height: 5px;
+  border-radius: 4px;
+  background: var(--tone);
+}
+.mis-chart-track i + i {
+  background: #8b9bb7;
+}
+.mis-chart[data-chart='bar'] .mis-chart-track {
+  background: transparent;
+}
+.mis-chart[data-chart='progress'] .mis-chart-track i {
+  height: 7px;
+}
+.mis-legend {
+  gap: 9px;
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--mis-muted);
+}
+.mis-legend span {
+  gap: 4px;
+}
+.mis-legend span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: var(--tone);
+  border-radius: 2px;
+}
+.mis-legend span + span::before {
+  background: #8b9bb7;
+}
+.mis-line {
+  display: block;
+  color: var(--tone);
+  width: 100%;
+  height: 69px;
+  margin-top: 3px;
+}
+.mis-line-values {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--mis-muted);
+}
+.mis-line-values strong {
+  display: block;
+  color: var(--mis-ink);
+}
+.mis-task {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 7px;
+}
+.mis-task-icon {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 6px;
+  color: #95510b;
+  background: #fff7e4;
+  flex: none;
+}
+.mis-task button,
+.mis-return {
+  gap: 5px;
+  color: var(--mis-deep);
+  font-weight: 650;
+  min-height: 32px;
+}
+.mis-task button {
+  margin-top: auto;
+  text-align: left;
+}
+.mis-task button:hover,
+.mis-return:hover {
+  text-decoration: underline;
+}
+.mis-records {
+  overflow: clip;
+}
+.mis-records h4 {
+  padding: 9px 10px;
+}
+.mis-records table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+  text-align: left;
+}
+.mis-records th,
+.mis-records td {
+  padding: 7px 8px;
+  border-top: 1px solid var(--mis-border);
+  overflow-wrap: anywhere;
+}
+.mis-records thead {
+  color: var(--mis-muted);
+  background: #f8faff;
+}
+.mis-records thead th {
+  font-weight: 630;
+}
+.mis-records tbody th {
+  font-weight: 550;
+}
+.mis-records th:first-child {
+  width: 43%;
+}
+.mis-records th:last-child {
+  width: 25%;
+}
+.mis-status {
+  display: inline-block;
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: var(--tone);
+  background: var(--tint);
+  font-weight: 600;
+}
+.mis-return {
+  margin-top: 10px;
+}
+@container mis-demo (max-width: 630px) {
+  .mis-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 740px;
+  }
+  .mis-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--mis-border);
+    border-radius: 0;
+    padding: 8px;
+  }
+  .mis-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 0 6px;
+    margin-bottom: 6px;
+  }
+  .mis-profile .mis-avatar {
+    margin: 0;
+  }
+  .mis-profile > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 6px;
+  }
+  .mis-profile > div strong {
+    flex-basis: 100%;
+  }
+  .mis-profile .mis-active {
+    margin-top: 0;
+  }
+  .mis-sidebar nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .mis-sidebar nav button {
+    justify-content: flex-start;
+    padding-inline: 6px;
+    line-height: 1.2;
+  }
+}
+@container mis-demo (max-width: 430px) {
+  .mis-grid {
+    min-height: 836px;
+  }
+  .mis-toolbar {
+    flex-wrap: wrap;
+  }
+  .mis-toolbar-actions {
+    max-width: 100%;
+  }
+  .mis-header {
+    padding: 8px;
+  }
+  .mis-brand {
+    gap: 5px;
+  }
+  .mis-brand svg {
+    width: 17px;
+  }
+  .mis-header-actions {
+    gap: 2px;
+  }
+  .mis-header-avatar {
+    display: none !important;
+  }
+  .mis-main {
+    padding: 8px;
+    min-height: 590px;
+  }
+  .mis-sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mis-insights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mis-chart {
+    min-height: 153px;
+  }
+  .mis-task {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 27px minmax(0, 1fr);
+  }
+  .mis-task button {
+    grid-column: 2;
+    min-height: 25px;
+  }
+  .mis-kpi {
+    padding: 6px;
+  }
+  .mis-kpi dt {
+    display: grid;
+    gap: 2px;
+  }
+  .mis-kpi dd {
+    font-size: 21px;
+  }
+  .mis-records th,
+  .mis-records td {
+    padding-inline: 5px;
+  }
+}
+@container mis-demo (max-width: 360px) {
+  .mis-grid {
+    min-height: 881px;
+  }
+}
+@container mis-demo (max-width: 300px) {
+  .mis-grid {
+    min-height: 983px;
+  }
+}

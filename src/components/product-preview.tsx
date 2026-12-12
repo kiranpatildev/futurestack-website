@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Product } from '@/data/catalog';
-import { assessment, evaluation, institution, mastery, school, tutor } from '@/data/previews';
+import { assessment, evaluation, mastery, school, tutor } from '@/data/previews';
+import { MisDemo } from './mis-demo';
 
 function PreviewFrame({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -19,44 +20,10 @@ function PreviewRows({ rows }: { rows: ReadonlyArray<readonly [string, string]> 
   return <ul className="preview-rows">{rows.map(([label, value]) => <li key={label}><span>{label}</span><span className="row-tag">{value}</span></li>)}</ul>;
 }
 
-function chartPath(values: readonly number[]) {
-  const interval = 600 / (values.length - 1);
-  const y = (value: number) => 120 - value * 1.12;
-  return values.map((value, index) => {
-    if (index === 0) return `M0 ${y(value)}`;
-    const midpoint = (index - .5) * interval;
-    return `C${midpoint} ${y(values[index - 1])} ${midpoint} ${y(value)} ${index * interval} ${y(value)}`;
-  }).join(' ');
-}
-
-function InstitutionPreview() {
-  return (
-    <PreviewFrame title="Institution overview">
-      <Metrics items={institution.metrics} />
-      <figure className="preview-chart">
-        <figcaption>Academic performance by term</figcaption>
-        <div className="chart-legend"><span>Attainment</span><span>Progress</span></div>
-        <div className="chart-plot" aria-hidden="true">
-          <svg viewBox="0 0 600 120" preserveAspectRatio="none" fill="none">
-            <path className="chart-rule" d="M0 24H600M0 56H600M0 88H600M0 119H600" vectorEffect="non-scaling-stroke" />
-            <path className="chart-attainment" d={chartPath(institution.attainment)} vectorEffect="non-scaling-stroke" />
-            <path className="chart-progress" d={chartPath(institution.progress)} vectorEffect="non-scaling-stroke" />
-          </svg>
-          <div className="chart-terms">{institution.terms.map((term) => <span key={term}>{term}</span>)}</div>
-        </div>
-        <table className="sr-only"><caption>Sample academic performance by term</caption><thead><tr><th>Term</th><th>Attainment</th><th>Progress</th></tr></thead>
-          <tbody>{institution.terms.map((term, i) => <tr key={term}><th scope="row">{term}</th><td>{institution.attainment[i]}%</td><td>{institution.progress[i]}%</td></tr>)}</tbody>
-        </table>
-      </figure>
-      <PreviewRows rows={institution.activity} />
-    </PreviewFrame>
-  );
-}
-
 export function ProductPreview({ slug }: { slug: Product['slug'] }) {
   switch (slug) {
     case 'mis-analytics':
-      return <InstitutionPreview />;
+      return <MisDemo />;
     case 'digital-evaluation':
       return <PreviewFrame title="Physics · Script A-1042">
         <div className="evaluation-layout"><blockquote>An object stays at rest unless <mark>an unbalanced force acts on it</mark>. When a bus brakes suddenly, passengers continue to move forward.</blockquote>

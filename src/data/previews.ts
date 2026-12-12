@@ -1,11 +1,3 @@
-export const institution = {
-  metrics: [['Students', '4,218'], ['Attendance', '87%'], ['Reports due', '3']],
-  terms: ['Term 1', 'Term 2', 'Term 3', 'Term 4', 'Term 5', 'Term 6'],
-  attainment: [42, 56, 53, 72, 76, 91],
-  progress: [29, 36, 42, 47, 54, 61],
-  activity: [['Semester results · Engineering', 'Published'], ['Accreditation evidence file', 'In review']],
-} as const;
-
 export const school = {
   metrics: [['Present', '36'], ['Absent', '3'], ['Notices', '2']],
   agenda: [['09:00 · Mathematics', 'Fractions'], ['10:00 · Science', 'Lab work'], ['11:15 · English', 'Reading'], ['Parent message · Trip consent', '31 replies']],

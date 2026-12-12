@@ -142,20 +142,6 @@ h1 em, h2 em, .section-title > span, .contact-band h2 > span { color: var(--head
 .preview-metrics div + div { border-left: 1px solid var(--line); }
 .preview-metrics dt { color: var(--muted); font-size: .78rem; }
 .preview-metrics dd { margin-top: 3px; font-size: clamp(1.35rem, 2.45vw, 2.55rem); line-height: 1.08; font-weight: 435; letter-spacing: -.052em; }
-.preview-chart { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
-.preview-chart figcaption { font-weight: 590; line-height: 1.25; }
-.chart-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; color: var(--muted); font-size: .68rem; }
-.chart-legend span { display: flex; align-items: center; gap: 4px; }
-.chart-legend span::before { content: ""; width: 8px; height: 2px; background: var(--blue); }
-.chart-legend span:nth-child(2)::before { background: var(--orange); }
-.chart-plot { grid-column: 1/-1; }
-.chart-plot svg { display: block; width: 100%; height: clamp(100px, 12vw, 172px); }
-.chart-rule { stroke: var(--line); stroke-width: 1; }
-.chart-attainment, .chart-progress { stroke: var(--blue); stroke-width: 2.2; animation: chart-draw .65s var(--ease) both; }
-.chart-progress { stroke: var(--orange); }
-.chart-terms { display: flex; justify-content: space-between; margin-top: 5px; color: var(--muted); font: 400 .61rem/1.4 var(--mono); }
-@keyframes chart-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-.preview-chart + .preview-rows { margin-top: 12px; }
 .preview-rows li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 39px; padding-block: 6px; border-bottom: 1px solid var(--line); }
 .preview-rows li:last-child { border-bottom: 0; }
 .row-tag { max-width: 48%; flex-shrink: 0; padding: 4px 7px; background: var(--panel); text-align: center; font: 400 .65rem/1.4 var(--mono); }
@@ -320,8 +306,6 @@ h1 em, h2 em, .section-title > span, .contact-band h2 > span { color: var(--head
   .solution-arrow { grid-column: 3; grid-row: 1 / span 2; }
   .evaluation-layout, .inquiry-form { grid-template-columns: 1fr; }
   .evaluation-layout blockquote { min-height: 135px; }
-  .preview-chart figcaption { font-size: .79rem; }
-  .chart-legend { gap: 3px; }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
