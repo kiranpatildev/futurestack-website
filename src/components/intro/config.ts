@@ -53,9 +53,11 @@ export type Bar = [
 ];
 export const POOL = 20;
 export const timing = {
-  copyStagger: 75,
-  copyEnter: 720,
-  copyExit: 140,
+  // Give each product the same reading time. Part of every beat holds its finished drawing.
+  sceneBeat: 2150,
+  drawingFraction: 0.68,
+  opening: 1400,
+  closingHold: 45,
   strokeExit: 250,
   flight: 950,
   fadeDelay: 150,

@@ -1,5 +1,22 @@
-import { buildTimeline, timing, INTRO_SPEED, logo, POOL, type Bar } from './config';
+import { buildTimeline, timing, INTRO_SPEED, logo, POOL, scenes, type Bar } from './config';
 import { clamp, createStrokes, easeInOut, easeOut, svgElement } from './strokes';
+
+// Optical centres of the seven drawings in the reference's 800 x 600 artboard.
+const centres = [
+  [406, 300],
+  [480, 301],
+  [400, 300],
+  [410, 370],
+  [382, 285],
+  [405, 300],
+  [408, 282],
+];
+
+export interface IntroPlayer {
+  toggle(): void;
+  inspect(index: number): void;
+  stop(): void;
+}
 
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 
@@ -11,7 +28,8 @@ function createBar(parent: SVGElement) {
       tip = svgElement('polygon', layer);
     body.setAttribute('width', '1');
     body.setAttribute('height', '1');
-    tip.setAttribute('points', '0,0 1,0 0,1');
+    // Slightly overlap the body to avoid a hairline where the two fills meet.
+    tip.setAttribute('points', '-.04,0 1,0 0,1 -.04,1');
     return { layer, body, tip };
   });
   return (from: Bar, to: Bar, p: number) => {
@@ -34,13 +52,18 @@ function createBar(parent: SVGElement) {
   };
 }
 
-export function runIntro(dialog: HTMLDialogElement, mark: HTMLElement, finish: () => void) {
-  const stage = dialog.querySelector<SVGSVGElement>('svg')!;
+export function runIntro(
+  dialog: HTMLDialogElement,
+  mark: HTMLElement,
+  finish: () => void,
+  onPause: (paused: boolean) => void,
+): IntroPlayer {
+  const stage = dialog.querySelector<SVGSVGElement>('.intro-stage')!;
   const slot = dialog.querySelector<HTMLElement>('.intro-slot')!;
   const surface = dialog.querySelector<HTMLElement>('.intro-surface')!;
   const controls = dialog.querySelector<HTMLElement>('.intro-controls')!;
   const pages = Array.from(dialog.querySelectorAll<HTMLElement>('.intro-copy'));
-  const ticks = Array.from(dialog.querySelectorAll<HTMLElement>('.intro-ticks i'));
+  const ticks = Array.from(dialog.querySelectorAll<HTMLElement>('.intro-ticks button'));
   const world = svgElement('g', stage);
   const strokes = createStrokes(world);
   const bars = Array.from({ length: POOL }, () => createBar(world));
@@ -50,53 +73,65 @@ export function runIntro(dialog: HTMLDialogElement, mark: HTMLElement, finish: (
   let viewport = dialog.getBoundingClientRect(),
     area = slot.getBoundingClientRect(),
     target = mark.getBoundingClientRect();
+  let elapsed = 0;
+  let last = performance.now();
+  let paused = false;
+  let frame = 0;
+  let current = -2;
+  const finaleStart = timing.opening + scenes.length * timing.sceneBeat;
+
   const observer = new ResizeObserver(() => {
     viewport = dialog.getBoundingClientRect();
     area = slot.getBoundingClientRect();
     target = mark.getBoundingClientRect();
+    if (paused) render();
   });
-  [dialog, slot, mark].forEach((el) => observer.observe(el));
-  let frame = 0,
-    current = -2;
-  let lines: HTMLElement[] = [];
-  const start = performance.now();
-  function paint(now: number) {
-    const time = (now - start) * INTRO_SPEED;
-    const scene = timeline.starts.filter((t) => t <= time).length - 1;
+  [dialog, slot, mark, dialog.querySelector('.intro-editorial')!].forEach((el) =>
+    observer.observe(el),
+  );
+  function render() {
+    const beat = (elapsed - timing.opening) / timing.sceneBeat;
+    const scene = Math.max(-1, Math.min(scenes.length, Math.floor(beat)));
+    let time: number;
+    if (scene < 0) {
+      time = (elapsed / timing.opening) * timeline.starts[0];
+    } else if (scene === scenes.length) {
+      time = timeline.starts[scene] + elapsed - finaleStart;
+    } else {
+      const start = timeline.starts[scene];
+      const rest = timeline.starts[scene + 1] - timing.closingHold;
+      time = mix(start, rest, clamp((beat - scene) / timing.drawingFraction));
+    }
     const phase = timeline.phases.findLast((p) => p.start <= time) ?? timeline.phases[0];
     const flying = time >= timeline.flight;
     if (scene !== current) {
       dialog.dataset.scene = String(scene);
       dialog.classList.toggle('intro-dark', scene === 3 || scene === 4);
       pages.forEach((page, i) => {
-        page.hidden = i !== scene;
+        page.toggleAttribute('data-visible', i === scene);
       });
       ticks.forEach((tick, i) => {
-        tick.style.opacity = String(i === scene ? 1 : i < scene ? 0.45 : 0.2);
+        if (i === scene) tick.setAttribute('aria-current', 'step');
+        else tick.removeAttribute('aria-current');
+        tick.dataset.done = String(i < scene);
       });
-      lines = pages[scene]
-        ? Array.from(pages[scene].querySelectorAll<HTMLElement>('.intro-line-inner'))
-        : [];
       current = scene;
     }
-    if (lines.length) {
-      const age = time - timeline.starts[scene],
-        remaining = timeline.starts[scene + 1] - time;
-      lines.forEach((line, i) => {
-        const enter = easeOut(clamp((age - i * timing.copyStagger) / timing.copyEnter)),
-          exit = clamp(1 - remaining / timing.copyExit);
-        line.style.transform = `translateY(${(1 - enter) * 108 - exit * 104}%)`;
-        line.style.opacity = String((1 - exit) * clamp(enter * 3));
-      });
-    }
     const intoSlot =
-      easeOut(clamp((time - timeline.starts[0]) / 650)) *
+      easeOut(clamp((elapsed / timing.opening - 0.56) / 0.44)) *
       (1 - easeOut(clamp((time - timeline.starts[7]) / 850)));
     const scale = Math.min(area.width / 620, area.height / 430);
     const cx = mix(viewport.width / 2, area.left + area.width / 2 - viewport.left, intoSlot);
-    const cy = mix(viewport.height / 2, area.top + area.height / 2 - viewport.top, intoSlot);
-    const ox = cx - scale * mix(400, 433, intoSlot),
-      oy = cy - scale * 300;
+    const cy = mix(
+      viewport.height / 2,
+      area.top + area.height / 2 + 20 * scale - viewport.top,
+      intoSlot,
+    );
+    const previous = centres[scene - 1] ?? [400, 300];
+    const centre = centres[scene] ?? [400, 300];
+    const shift = easeOut(clamp((time - (timeline.starts[scene] ?? 0)) / 580));
+    const ox = cx - scale * mix(previous[0], centre[0], shift);
+    const oy = cy - scale * mix(previous[1], centre[1], shift);
     world.setAttribute('transform', `translate(${ox} ${oy}) scale(${scale})`);
     for (const draw of strokes) draw(time, timeline.starts);
     if (flying) {
@@ -113,6 +148,9 @@ export function runIntro(dialog: HTMLDialogElement, mark: HTMLElement, finish: (
       controls.style.opacity = surface.style.opacity;
       if (age >= timing.headlineDelay) document.documentElement.classList.add('intro-landing');
     } else {
+      surface.style.opacity = '1';
+      controls.style.opacity = '1';
+      document.documentElement.classList.remove('intro-landing');
       bars.forEach((draw, i) => {
         const dest = phase.to[i],
           delay = (dest[6] ?? 1) > 0 ? phase.stagger * i : 0;
@@ -120,13 +158,43 @@ export function runIntro(dialog: HTMLDialogElement, mark: HTMLElement, finish: (
         draw(phase.from[i], dest, phase.smooth ? easeInOut(p) : easeOut(p));
       });
     }
-    if (time >= timeline.end) finish();
-    else frame = requestAnimationFrame(paint);
+    return time >= timeline.end;
   }
-  paint(start);
-  return () => {
+
+  function advance(now: number) {
+    // A background tab should resume where its viewer left it.
+    elapsed += Math.min(now - last, 100) * INTRO_SPEED;
+    last = now;
+    if (render()) finish();
+    else frame = requestAnimationFrame(advance);
+  }
+
+  function setPaused(value: boolean) {
     cancelAnimationFrame(frame);
-    observer.disconnect();
-    world.remove();
+    paused = value;
+    onPause(paused);
+    if (!paused) {
+      last = performance.now();
+      frame = requestAnimationFrame(advance);
+    }
+  }
+
+  render();
+  frame = requestAnimationFrame(advance);
+  return {
+    toggle() {
+      setPaused(!paused);
+    },
+    inspect(index) {
+      if (index < 0 || index >= scenes.length) return;
+      setPaused(true);
+      elapsed = timing.opening + (index + 0.8) * timing.sceneBeat;
+      render();
+    },
+    stop() {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      world.remove();
+    },
   };
 }

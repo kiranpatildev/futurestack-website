@@ -23,7 +23,7 @@ Deploy the generated `out/` directory to a static host. Configure the host to se
 
 ## Content and integration
 
-The brand introduction plays once per browser tab session. Set `NEXT_PUBLIC_INTRO=off` before starting development or building the static export to disable it. Copy, scene timings and playback speed are in `src/components/intro/config.ts`.
+The brand introduction plays automatically once per browser tab session. “Watch intro” on the homepage replays it. Pause freezes the motion, and selecting a progress tick holds the completed product scene until Play is pressed. Set `NEXT_PUBLIC_INTRO=off` before starting development or building the static export to disable it. Copy, scene timings and playback speed are in `src/components/intro/config.ts`.
 
 - `src/data/catalog.ts` contains the product, solution and company content.
 - `src/data/previews.ts` supplies the illustrative product interfaces.

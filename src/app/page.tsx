@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Eyebrow, Principles, SolutionList } from '@/components/editorial';
 import { ProductExplorer } from '@/components/product-explorer';
 import { ContactBand } from '@/components/site-footer';
+import { WatchIntro } from '@/components/intro/brand-intro';
 
 const educationFlow = [
   ['Run', 'Institution and school operations'],
@@ -16,7 +17,8 @@ export default function Home() {
     <>
       <section className="hero" aria-labelledby="home-heading">
         <div className="shell">
-          <Eyebrow>Software engineering · Education · AI</Eyebrow>
+          <div className="hero-intro-row"><Eyebrow>Software engineering · Education · AI</Eyebrow>
+            {process.env.NEXT_PUBLIC_INTRO !== 'off' && <WatchIntro />}</div>
           <div className="hero-layout">
             <h1 id="home-heading">{['Building technology', 'for a world', 'moving forward.'].map(line => <span className="hero-line" key={line}><b>{line} </b></span>)}</h1>
             <div className="hero-aside">
