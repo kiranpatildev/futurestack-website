@@ -6,10 +6,11 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { products, productHref, solutions, solutionHref } from '@/data/catalog';
 import { Brand } from './brand';
+import { ProductExplorer } from './product-explorer';
 
 const sections = [
-  { label: 'Products', title: 'Education products', href: '/products/', items: products, getHref: productHref },
-  { label: 'Solutions', title: 'Enterprise solutions', href: '/solutions/', items: solutions, getHref: solutionHref },
+  { label: 'Products', href: '/products/' },
+  { label: 'Solutions', href: '/solutions/' },
 ] as const;
 
 export function SiteHeader() {
@@ -21,6 +22,8 @@ export function SiteHeader() {
   const disclosureButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const mobileOpen = mobilePath === pathname;
   const expanded = disclosure?.path === pathname ? disclosure.index : null;
+  const currentPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  const currentProduct = products.find((product) => productHref(product.slug) === currentPath)?.slug;
 
   function close() {
     setMobilePath(null);
@@ -42,6 +45,7 @@ export function SiteHeader() {
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
         if (expanded !== null) {
+          event.preventDefault();
           setDisclosure(null);
           disclosureButtons.current[expanded]?.focus();
         } else if (mobileOpen) {
@@ -57,7 +61,7 @@ export function SiteHeader() {
           {mobileOpen ? <X size={23} aria-hidden="true" /> : <Menu size={23} aria-hidden="true" />}
         </button>
         <nav id="main-nav" aria-label="Main navigation" className={`main-nav ${mobileOpen ? 'is-open' : ''}`}>
-          {sections.map(({ label, title, href, items, getHref }, index) => (
+          {sections.map(({ label, href }, index) => (
             <div className="nav-disclosure" key={label}>
               <button type="button" aria-expanded={expanded === index} aria-controls={`nav-panel-${index}`}
                 data-active={pathname.startsWith(href.slice(0, -1))}
@@ -65,13 +69,17 @@ export function SiteHeader() {
                 onClick={() => setDisclosure(expanded === index ? null : { path: pathname, index })}>
                 {label} <ChevronDown size={13} aria-hidden="true" />
               </button>
-              <div className={`nav-panel ${index === 1 ? 'nav-panel-enterprise' : ''}`} id={`nav-panel-${index}`} hidden={expanded !== index}>
+              <div className={`nav-panel ${label === 'Products' ? 'nav-panel-products' : 'nav-panel-enterprise'}`} id={`nav-panel-${index}`} hidden={expanded !== index}>
                 <div className="shell nav-panel-inner">
-                  <div className="nav-panel-top"><span className="eyebrow"><span className="section-tick" />{title}</span>
-                    <Link href={href} onClick={close} prefetch={false}>View all {label.toLowerCase()} <ArrowUpRight size={14} aria-hidden="true" /></Link></div>
-                  <ul>{items.map((item) => <li key={item.slug}><Link href={getHref(item.slug)} onClick={close} prefetch={false}>
-                    <span>{item.name}</span><small>{item.description}</small>
-                  </Link></li>)}</ul>
+                  {label === 'Products' ? expanded === index && (
+                    <ProductExplorer placement="menu" initialProduct={currentProduct} onNavigate={close} />
+                  ) : <>
+                    <div className="nav-panel-top"><span className="eyebrow"><span className="section-tick" />Enterprise solutions</span>
+                      <Link href={href} onClick={close} prefetch={false}>View all solutions <ArrowUpRight size={14} aria-hidden="true" /></Link></div>
+                    <ul className="nav-solution-list">{solutions.map((item) => <li key={item.slug}><Link href={solutionHref(item.slug)} onClick={close} prefetch={false}>
+                      <span>{item.name}</span><small>{item.description}</small>
+                    </Link></li>)}</ul>
+                  </>}
                 </div>
               </div>
             </div>
