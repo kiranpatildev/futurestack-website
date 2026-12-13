@@ -3,10 +3,6 @@ export const school = {
   agenda: [['09:00 · Mathematics', 'Fractions'], ['10:00 · Science', 'Lab work'], ['11:15 · English', 'Reading'], ['Parent message · Trip consent', '31 replies']],
 } as const;
 
-export const evaluation = {
-  criteria: [['States the law', '2 / 2'], ['Gives an example', '2 / 2'], ['Explains inertia', '1 / 2'], ['Moderation', 'Pending']],
-} as const;
-
 export const mastery = [
   ['Algebra', [4, 2, 3, 4, 1, 4, 3, 2]],
   ['Geometry', [3, 3, 1, 2, 3, 4, 2, 3]],

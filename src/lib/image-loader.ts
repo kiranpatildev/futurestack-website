@@ -7,5 +7,9 @@ export default function imageLoader({ src, width }: ImageLoaderProps) {
     const availableWidth = heroWidths.find((size) => size >= width) ?? 1536;
     return `/images/futurestack-architecture-${availableWidth}.webp`;
   }
+  if (src.startsWith('/images/evaluation/')) {
+    const availableWidth = [160, 520, 960].find((size) => size >= width) ?? 960;
+    return src.replace(/\.webp$/, `-${availableWidth}.webp`);
+  }
   return src;
 }

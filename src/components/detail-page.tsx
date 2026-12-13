@@ -10,7 +10,9 @@ type DetailProps = { kind: 'product'; item: Product } | { kind: 'solution'; item
 
 export function DetailPage({ kind, item }: DetailProps) {
   const product = kind === 'product';
-  const featuredPreview = kind === 'product' && item.slug === 'mis-analytics';
+  const featuredPreview = kind === 'product' &&
+    (item.slug === 'mis-analytics' || item.slug === 'digital-evaluation') ? item.slug : null;
+  const previewId = featuredPreview === 'mis-analytics' ? 'mis-preview' : 'evaluation-preview';
   return <>
     <section className={`detail-hero ${product ? '' : 'enterprise-accent'}`}>
       <div className="shell">
@@ -18,7 +20,7 @@ export function DetailPage({ kind, item }: DetailProps) {
         <div className="detail-top">
           <div><Eyebrow>{item.name}</Eyebrow><h1>{item.headline}</h1><p>{item.description}</p>
             <div className="actions">
-              {featuredPreview && <a className="button button-primary" href="#mis-preview">Try the interactive demo <ArrowDown size={16} aria-hidden="true" /></a>}
+              {featuredPreview && <a className="button button-primary" href={`#${previewId}`}>Try the interactive demo <ArrowDown size={16} aria-hidden="true" /></a>}
               <Link className={`button ${featuredPreview ? 'button-outline' : 'button-primary'}`} href={inquiryHref(item.slug, product)}>{product ? 'Request a demo' : 'Discuss your project'} <ArrowUpRight size={18} aria-hidden="true" /></Link>
             </div>
           </div>
@@ -27,13 +29,13 @@ export function DetailPage({ kind, item }: DetailProps) {
       </div>
     </section>
     {featuredPreview && (
-      <section id="mis-preview" className="section-pad mis-product-preview" aria-labelledby="mis-preview-heading">
+      <section id={previewId} className={`section-pad ${featuredPreview === 'mis-analytics' ? 'mis-product-preview' : 'evaluation-product-preview'}`} aria-labelledby={`${previewId}-heading`}>
         <div className="shell">
           <div className="mis-product-heading">
-            <h2 className="section-title" id="mis-preview-heading">Explore the MIS</h2>
-            <p className="section-description">See how eight roles work across the same institution.</p>
+            <h2 className="section-title" id={`${previewId}-heading`}>{featuredPreview === 'mis-analytics' ? 'Explore the MIS' : 'From answer sheet to results'}</h2>
+            <p className="section-description">{featuredPreview === 'mis-analytics' ? 'See how eight roles work across the same institution.' : 'Open a scanned answer booklet, award marks and follow the same script through moderation.'}</p>
           </div>
-          <ProductPreview slug="mis-analytics" />
+          <ProductPreview slug={featuredPreview} />
         </div>
       </section>
     )}

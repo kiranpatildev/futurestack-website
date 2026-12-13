@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { Product } from '@/data/catalog';
-import { assessment, evaluation, mastery, school, tutor } from '@/data/previews';
+import { assessment, mastery, school, tutor } from '@/data/previews';
 import { MisDemo } from './mis-demo';
+import { EvaluationDemo } from './evaluation-demo';
 
 function PreviewFrame({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -25,10 +26,7 @@ export function ProductPreview({ slug }: { slug: Product['slug'] }) {
     case 'mis-analytics':
       return <MisDemo />;
     case 'digital-evaluation':
-      return <PreviewFrame title="Physics · Script A-1042">
-        <div className="evaluation-layout"><blockquote>An object stays at rest unless <mark>an unbalanced force acts on it</mark>. When a bus brakes suddenly, passengers continue to move forward.</blockquote>
-          <div><PreviewRows rows={evaluation.criteria} /><p className="evaluation-score">5 / 6</p></div></div>
-      </PreviewFrame>;
+      return <EvaluationDemo />;
     case 'intelligent-school':
       return <PreviewFrame title="Class 8B · Today"><Metrics items={school.metrics} /><PreviewRows rows={school.agenda} /></PreviewFrame>;
     case 'student-performance-ai':
