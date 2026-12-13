@@ -250,7 +250,7 @@ function initials(name: string) {
     .join('');
 }
 
-export function MisDemo() {
+export function MisDemo({ expanded }: { expanded: boolean }) {
   const [roleIndex, setRoleIndex] = useState(0);
   const [term, setTerm] = useState<Term>(1);
   const [section, setSection] = useState(-1);
@@ -280,16 +280,14 @@ export function MisDemo() {
   }, []);
 
   useEffect(() => {
-    if (visible || !frame.current) return;
+    if (!frame.current) return;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setVisible(true);
-      },
+      ([entry]) => setVisible(entry.isIntersecting),
       { threshold: 0.3 },
     );
     observer.observe(frame.current);
     return () => observer.disconnect();
-  }, [visible]);
+  }, []);
 
   function goTo(index: number, focusHeading = false) {
     setSection(index);
@@ -318,6 +316,7 @@ export function MisDemo() {
     <section
       className="mis-demo"
       aria-label="Interactive MIS & Analytics product preview"
+      data-expanded={expanded}
       data-attention={showAttention}
       data-in-view={visible}
       onClickCapture={dismissAttention}
@@ -546,7 +545,7 @@ export function MisDemo() {
                       </button>
                     </div>
                   </div>
-                  <Records workspace={role.workspaces[0]} term={term} compact />
+                  {expanded && <Records workspace={role.workspaces[0]} term={term} compact />}
                 </>
               ) : (
                 <>

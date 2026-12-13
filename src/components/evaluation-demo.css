@@ -554,12 +554,6 @@
   background: #f1f6ff;
   color: var(--ev-dark);
 }
-.evaluation-product-preview .section-description {
-  margin-top: 13px;
-}
-.evaluation-product-preview .eval-demo {
-  margin-top: clamp(20px, 3vw, 38px);
-}
 @container eval-demo (min-width: 870px) {
   .evaluation-product-preview .eval-app {
     --ev-paper-size: 375px;
@@ -613,6 +607,9 @@
   }
 }
 @container eval-demo (max-width: 580px) {
+  .eval-demo[data-expanded='false'] .eval-paper-stage {
+    height: 300px;
+  }
   .eval-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

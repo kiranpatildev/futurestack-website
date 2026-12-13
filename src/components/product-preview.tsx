@@ -1,43 +1,58 @@
-import type { ReactNode } from 'react';
+'use client';
+
+import { type ComponentType, useEffect, useRef, useState } from 'react';
 import type { Product } from '@/data/catalog';
-import { assessment, mastery, school, tutor } from '@/data/previews';
-import { MisDemo } from './mis-demo';
-import { EvaluationDemo } from './evaluation-demo';
 
-function PreviewFrame({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="preview-frame">
-      <div className="preview-bar"><span>{title}</span><span className="sample-label">Sample data</span></div>
-      <div className="preview-body">{children}</div>
-    </div>
-  );
-}
+type Demo = ComponentType<{ expanded: boolean }>;
+const demos = {
+  'mis-analytics': () => import('./mis-demo').then(module => module.MisDemo),
+  'digital-evaluation': () => import('./evaluation-demo').then(module => module.EvaluationDemo),
+  'intelligent-school': () => import('./demos/school').then(module => module.default),
+  'student-performance-ai': () => import('./demos/performance').then(module => module.default),
+  'ai-assessment': () => import('./demos/assessment').then(module => module.default),
+  'ai-student-tutor': () => import('./demos/tutor').then(module => module.default),
+} satisfies Record<Product['slug'], () => Promise<Demo>>;
 
-function Metrics({ items }: { items: ReadonlyArray<readonly [string, string]> }) {
-  return <dl className="preview-metrics">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
-}
+export function ProductPreview({ slug, expanded = false, eager = false }: { slug: Product['slug']; expanded?: boolean; eager?: boolean }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [Demo, setDemo] = useState<Demo>();
+  const [failed, setFailed] = useState(false);
 
-function PreviewRows({ rows }: { rows: ReadonlyArray<readonly [string, string]> }) {
-  return <ul className="preview-rows">{rows.map(([label, value]) => <li key={label}><span>{label}</span><span className="row-tag">{value}</span></li>)}</ul>;
-}
+  useEffect(() => {
+    if (Demo || failed || !frame.current) return;
+    const root = document.documentElement;
+    let near = eager;
+    let stopped = false;
+    let requested = false;
+    function activate() {
+      if (stopped || requested || !near || root.classList.contains('intro-starting') || root.classList.contains('intro-playing')) return;
+      requested = true;
+      viewport?.disconnect();
+      intro.disconnect();
+      demos[slug]().then(component => {
+        if (!stopped) setDemo(() => component);
+      }, () => {
+        if (!stopped) setFailed(true);
+      });
+    }
+    const viewport = eager ? undefined : new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting;
+      activate();
+    }, { rootMargin: '160px 0px' });
+    const intro = new MutationObserver(activate);
+    viewport?.observe(frame.current);
+    intro.observe(root, { attributes: true, attributeFilter: ['class'] });
+    activate();
+    return () => {
+      stopped = true;
+      viewport?.disconnect();
+      intro.disconnect();
+    };
+  }, [Demo, eager, failed, slug]);
 
-export function ProductPreview({ slug }: { slug: Product['slug'] }) {
-  switch (slug) {
-    case 'mis-analytics':
-      return <MisDemo />;
-    case 'digital-evaluation':
-      return <EvaluationDemo />;
-    case 'intelligent-school':
-      return <PreviewFrame title="Class 8B · Today"><Metrics items={school.metrics} /><PreviewRows rows={school.agenda} /></PreviewFrame>;
-    case 'student-performance-ai':
-      return <PreviewFrame title="Topic mastery · Class 10">
-        <table className="mastery-table"><thead><tr><th scope="col">Topic</th>{mastery[0][1].map((_, index) => <th scope="col" key={index}>{index + 1}<span className="sr-only"> (learner)</span></th>)}</tr></thead>
-          <tbody>{mastery.map(([topic, scores]) => <tr key={topic}><th scope="row">{topic}</th>{scores.map((score, index) => <td data-level={score} key={index}><span className="sr-only">{score} out of 4</span></td>)}</tr>)}</tbody>
-        </table><p className="preview-note">Darker cells indicate stronger mastery.</p>
-      </PreviewFrame>;
-    case 'ai-assessment':
-      return <PreviewFrame title="Biology · Draft paper"><PreviewRows rows={assessment} /><p className="preview-note">Awaiting educator approval</p></PreviewFrame>;
-    case 'ai-student-tutor':
-      return <PreviewFrame title="Algebra · Tutor session"><ul className="tutor-chat">{tutor.map(([speaker, message]) => <li key={message} data-learner={speaker === 'Learner'}><span>{speaker}</span><p>{message}</p></li>)}</ul></PreviewFrame>;
-  }
+  return <div className="product-demo-mount" ref={frame} data-product={slug} data-expanded={expanded}>
+    {Demo && <Demo expanded={expanded} />}
+    {!Demo && !failed && <div className="demo-placeholder" aria-hidden="true"><span /><span /><span /></div>}
+    {failed && <div className="demo-placeholder" role="status">The interactive demo couldn’t load. <button type="button" className="text-link" onClick={() => window.location.reload()}>Reload this page</button></div>}
+  </div>;
 }

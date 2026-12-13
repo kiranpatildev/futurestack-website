@@ -8,11 +8,18 @@ import { ContactBand } from './site-footer';
 
 type DetailProps = { kind: 'product'; item: Product } | { kind: 'solution'; item: Solution };
 
+const demos = {
+  'mis-analytics': ['mis-preview', 'Explore the MIS', 'See how eight roles work across the same institution.'],
+  'digital-evaluation': ['evaluation-preview', 'From answer sheet to results', 'Open a scanned answer booklet, award marks and follow the same script through moderation.'],
+  'intelligent-school': ['school-preview', 'One student. Four perspectives.', 'Record attendance as a teacher, then see what the school, family and student see.'],
+  'student-performance-ai': ['performance-preview', 'Follow the evidence.', 'Trace a learning gap back to the student’s work, then test an illustrative intervention.'],
+  'ai-assessment': ['assessment-preview', 'From blueprint to faculty review.', 'Build a sample paper, inspect its coverage and try reviewing a suggested mark.'],
+  'ai-student-tutor': ['tutor-preview', 'Take the next step yourself.', 'Balance an equation, ask for a hint and practice with feedback that responds to your answer.'],
+} as const satisfies Record<Product['slug'], readonly [string, string, string]>;
+
 export function DetailPage({ kind, item }: DetailProps) {
   const product = kind === 'product';
-  const featuredPreview = kind === 'product' &&
-    (item.slug === 'mis-analytics' || item.slug === 'digital-evaluation') ? item.slug : null;
-  const previewId = featuredPreview === 'mis-analytics' ? 'mis-preview' : 'evaluation-preview';
+  const demo = kind === 'product' ? demos[item.slug] : null;
   return <>
     <section className={`detail-hero ${product ? '' : 'enterprise-accent'}`}>
       <div className="shell">
@@ -20,22 +27,22 @@ export function DetailPage({ kind, item }: DetailProps) {
         <div className="detail-top">
           <div><Eyebrow>{item.name}</Eyebrow><h1>{item.headline}</h1><p>{item.description}</p>
             <div className="actions">
-              {featuredPreview && <a className="button button-primary" href={`#${previewId}`}>Try the interactive demo <ArrowDown size={16} aria-hidden="true" /></a>}
-              <Link className={`button ${featuredPreview ? 'button-outline' : 'button-primary'}`} href={inquiryHref(item.slug, product)}>{product ? 'Request a demo' : 'Discuss your project'} <ArrowUpRight size={18} aria-hidden="true" /></Link>
+              {demo && <a className="button button-primary" href={`#${demo[0]}`}>Try the interactive demo <ArrowDown size={16} aria-hidden="true" /></a>}
+              <Link className={`button ${demo ? 'button-outline' : 'button-primary'}`} href={inquiryHref(item.slug, product)}>{product ? 'Request a demo' : 'Discuss your project'} <ArrowUpRight size={18} aria-hidden="true" /></Link>
             </div>
           </div>
           <div className="detail-emblem" aria-hidden="true"><CatalogIcon name={item.icon} size={98} /></div>
         </div>
       </div>
     </section>
-    {featuredPreview && (
-      <section id={previewId} className={`section-pad ${featuredPreview === 'mis-analytics' ? 'mis-product-preview' : 'evaluation-product-preview'}`} aria-labelledby={`${previewId}-heading`}>
+    {kind === 'product' && demo && (
+      <section id={demo[0]} className={`section-pad ${demo[0].replace('-preview', '-product-preview')}`} aria-labelledby={`${demo[0]}-heading`}>
         <div className="shell">
-          <div className="mis-product-heading">
-            <h2 className="section-title" id={`${previewId}-heading`}>{featuredPreview === 'mis-analytics' ? 'Explore the MIS' : 'From answer sheet to results'}</h2>
-            <p className="section-description">{featuredPreview === 'mis-analytics' ? 'See how eight roles work across the same institution.' : 'Open a scanned answer booklet, award marks and follow the same script through moderation.'}</p>
+          <div className="product-demo-heading">
+            <h2 className="section-title" id={`${demo[0]}-heading`}>{demo[1]}</h2>
+            <p className="section-description">{demo[2]}</p>
           </div>
-          <ProductPreview slug={featuredPreview} />
+          <ProductPreview key={item.slug} slug={item.slug} expanded />
         </div>
       </section>
     )}
@@ -45,7 +52,6 @@ export function DetailPage({ kind, item }: DetailProps) {
         <div><ul className="capability-list">{item.capabilities.map((capability) => <li key={capability}><Check size={20} aria-hidden="true" />{capability}</li>)}</ul>
           {product && <p className="availability">Contact us to confirm availability.</p>}
         </div>
-        {kind === 'product' && !featuredPreview && <figure className="detail-preview"><ProductPreview slug={item.slug} /><figcaption>Conceptual product preview using sample data.</figcaption></figure>}
       </div>
     </section>
     <ContactBand />

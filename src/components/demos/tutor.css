@@ -1,0 +1,35 @@
+.demo-tutor { --demo-muted: #4e5e55; --demo-line: #dbe3d7; --demo-accent: #28604d; --demo-soft: #e9f2e7; --demo-surface: #faf9f2; --demo-header: #244137; }
+.tutor-session { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: start; gap: clamp(12px, 2.5vw, 28px); }
+.tutor-lesson-intro { display: grid; gap: 8px; margin-bottom: 8px; }
+.tutor-board { display: grid; align-content: start; justify-items: center; min-height: 175px; padding: 10px 4px 0; border: 1px solid #cfdecf; border-radius: 9px; background: #eef3e8; background-image: radial-gradient(#b3c9b6 1px, transparent 1px); background-size: 14px 14px; }
+.tutor-board > strong { color: #244137; font: 540 clamp(1.3rem, 2.5vw, 2.2rem)/1.23 var(--serif); }
+.tutor-balance { width: 100%; max-width: 550px; }
+.tutor-balance text { fill: #294038; text-anchor: middle; font: 620 15px var(--sans); }
+.tutor-balance .tutor-side-label { font: 400 10px var(--mono); letter-spacing: 1px; }
+.tutor-guide { fill: none; stroke: #a8bea9; stroke-dasharray: 3 4; }
+.tutor-beam, .tutor-wire { fill: none; stroke: #3a725e; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tutor-wire { stroke-width: 1.25; }
+.tutor-pivot { fill: white; stroke: #28604d; stroke-width: 3; }
+.tutor-pan { fill: #b9d4bf; stroke: #497560; stroke-width: 1.5; }
+.tutor-variable { fill: #2c6250; }
+.tutor-balance .tutor-variable-label { fill: white; }
+.tutor-constant { fill: #f6e4be; stroke: #a58148; }
+.tutor-written { display: grid; place-items: center; min-height: 124px; margin: 5px 10px; }
+.tutor-written p { padding: 10px; background: #fafcf5; border: 1px solid #cfdecf; max-width: 32ch; text-align: center; line-height: 1.35; }
+.tutor-practice { padding: 12px; border: 1px solid var(--demo-line); border-radius: 9px; background: #fffef8; }
+.tutor-practice h4 { margin-block: 4px 9px; font-size: 1.05rem; font-weight: 670; letter-spacing: -.015em; line-height: 1.2; }
+.tutor-options { display: grid; gap: 5px; }
+.tutor-options button { display: grid; grid-template-columns: 21px 1fr auto; align-items: center; gap: 6px; text-align: left; width: 100%; padding: 5px 7px; min-height: 42px; background: white; border: 1px solid #d3ded2; border-radius: 6px; font-size: .8rem; font-weight: 600; }
+.tutor-options button:hover:not(:disabled), .tutor-options [data-result="right"] { opacity: 1; background: #e5f1e7; border-color: #53846b; }
+.tutor-options [data-result="retry"] { background: #fff4e1; border-color: #bd8a48; }
+.tutor-choice-id { display: grid; place-items: center; height: 20px; min-width: 20px; border-radius: 3px; background: var(--demo-soft); color: var(--demo-accent); font: 400 .7rem var(--mono); }
+.tutor-feedback, .tutor-hint { display: flex; align-items: center; gap: 7px; margin-top: 8px; color: #215a43; font-size: .81rem; }
+.tutor-feedback[data-retry="true"], .tutor-hint { color: #724918; }
+.tutor-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.tutor-mastery { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 12px; color: var(--demo-muted); }
+.tutor-mastery progress { flex: 1; accent-color: var(--demo-accent); min-width: 60px; height: 9px; }
+.demo-tutor[data-expanded="true"] .tutor-practice { padding: clamp(13px, 2vw, 24px); }
+@container live-workspace (max-width: 485px) {
+  .tutor-session { grid-template-columns: 1fr; }
+  .tutor-balance { max-height: 133px; }
+}

@@ -1,0 +1,39 @@
+.demo-school .live-top { background: #123c33; }
+.school-roles { display: grid; gap: 7px; padding: 13px var(--demo-pad); border-bottom: 1px solid var(--demo-line); background: #f0f7f3; }
+.school-workspace { display: grid; grid-template-columns: 1fr .95fr; align-items: start; gap: clamp(14px, 3vw, 28px); }
+.school-timeline { margin-top: 17px; }
+.school-timeline li { display: grid; grid-template-columns: 37px 14px 1fr; gap: 9px; min-height: 51px; align-items: start; }
+.school-timeline time { color: var(--demo-muted); font: 400 .72rem/1.7 var(--mono); }
+.school-timeline :is(strong, small) { display: block; }
+.school-timeline strong { line-height: 1.24; }
+.school-timeline small { color: var(--demo-muted); font-size: .77rem; margin-top: 2px; }
+.school-node { position: relative; isolation: isolate; align-self: stretch; }
+.school-node::before { content: ''; position: absolute; top: 3px; left: 2px; width: 10px; height: 10px; border: 1px solid #84a79b; background: white; border-radius: 50%; }
+.school-timeline [data-current="true"] .school-node::before { background: var(--demo-accent); box-shadow: 0 0 0 3px #dcefe7; }
+.school-timeline li:not(:last-child) .school-node::after { content: ''; position: absolute; top: 10px; bottom: -7px; left: 6px; z-index: -1; border-left: 1px solid #a2bdb3; }
+.school-record { border: 1px solid var(--demo-line); border-radius: 10px; background: white; }
+.school-record-heading { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 9px; padding: 12px; border-bottom: 1px solid var(--demo-line); }
+.school-record-heading h4 { line-height: 1.15; font-weight: 700; }
+.school-record-heading p { color: var(--demo-muted); font-size: .75rem; }
+.school-record-heading svg { color: var(--demo-accent); }
+.school-avatar { display: grid; place-items: center; height: 36px; border-radius: 50%; background: var(--demo-soft); color: var(--demo-accent); font: 400 .76rem var(--mono); }
+.school-register { padding: 12px; }
+.school-register .live-muted { font-size: .8rem; }
+.school-status { display: flex; align-items: center; gap: 7px; margin: 3px 0 5px; color: #785013; font-size: 1.03rem; font-weight: 700; }
+.school-status[data-status="Present"] { color: var(--demo-accent); }
+.school-status[data-status="Absent"] { color: #9b3425; }
+.school-count { margin-bottom: 5px; font-weight: 620; }
+.school-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.school-records { grid-column: 1 / -1; padding: 15px; background: #f0f7f3; border: 1px solid var(--demo-line); border-radius: 10px; }
+.school-records h4 { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; font-weight: 650; }
+.school-records h4 svg { color: var(--demo-accent); }
+.school-records dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 8px; }
+.school-records dl > div { border-top: 1px solid #c9ded2; padding-block: 7px; }
+.school-records dt { font-size: .77rem; color: var(--demo-muted); }
+.school-records dd { font-weight: 620; }
+.demo-school[data-expanded="true"] .school-record-heading,
+.demo-school[data-expanded="true"] .school-register { padding: 17px; }
+@container live-workspace (max-width: 470px) {
+  .school-workspace { grid-template-columns: 1fr; }
+  .school-timeline li { min-height: 44px; }
+}

@@ -232,12 +232,14 @@ function Rubric({
   scores,
   total,
   page,
+  expanded,
   setPage,
   setScore,
 }: {
   scores: number[];
   total: number;
   page: number;
+  expanded: boolean;
   setPage: (page: number) => void;
   setScore: (index: number, score: number) => void;
 }) {
@@ -257,7 +259,7 @@ function Rubric({
         </output>
       </div>
       <ul className="eval-questions">
-        {scans.map((scan, index) => (
+        {scans.map((scan, index) => (expanded || index === page) && (
           <li key={scan.asset} data-current={index === page}>
             <button
               type="button"
@@ -524,7 +526,7 @@ function Reports({ scores, total }: { scores: number[]; total: number }) {
   );
 }
 
-export function EvaluationDemo() {
+export function EvaluationDemo({ expanded }: { expanded: boolean }) {
   const [workspace, setWorkspace] = useState(1);
   const [page, setPage] = useState(1);
   const [scores, setScores] = useState<number[]>(() => scans.map((scan) => scan.score));
@@ -561,7 +563,7 @@ export function EvaluationDemo() {
   }
 
   return (
-    <section className="eval-demo" aria-label="Interactive Digital Evaluation product demo">
+    <section className="eval-demo" aria-label="Interactive Digital Evaluation product demo" data-expanded={expanded}>
       <div className="eval-app">
         <header className="eval-header">
           <span className="eval-brand-icon">
@@ -645,6 +647,7 @@ export function EvaluationDemo() {
                       scores={scores}
                       total={total}
                       page={page}
+                      expanded={expanded}
                       setPage={setPage}
                       setScore={(index, score) =>
                         setScores((values) => values.map((value, i) => (i === index ? score : value)))
