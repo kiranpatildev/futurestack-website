@@ -1,0 +1,24 @@
+[Unit]
+Description=FutureStack Telegram notification worker
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=futurestack
+Group=futurestack
+WorkingDirectory=/srv/futurestack/backend
+Environment=DJANGO_SETTINGS_MODULE=futurestack.settings.production
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=/etc/futurestack/backend.env
+ExecStart=/srv/futurestack/backend/.venv/bin/python manage.py send_telegram_notifications
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

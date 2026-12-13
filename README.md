@@ -1,6 +1,6 @@
 # FutureStack
 
-A frontend-only site built with Next.js App Router, React, strict TypeScript, Tailwind CSS and Motion.
+FutureStack’s Next.js website with a Django backend for enquiries, demo requests and internal lead management.
 
 ## Run locally
 
@@ -10,6 +10,8 @@ npm run dev
 ```
 
 Open [localhost:3000](http://localhost:3000).
+
+Set up the Django API, database and admin using the [backend guide](backend/README.md). The contact form uses the local Django API in development.
 
 ## Build and preview
 
@@ -27,8 +29,8 @@ The brand introduction plays automatically once per browser tab session. “Watc
 
 - `src/data/catalog.ts` contains the product, solution and company content.
 - `src/data/previews.ts` supplies the illustrative product interfaces.
-- `src/lib/inquiries.ts` defines the inquiry contract and its simulated submission adapter. A future Django REST client can implement this contract while retaining the form.
-- The contact flow previews an inquiry and allows a local download. Approved Privacy Policy and Terms of Use copy is pending.
+- `src/lib/inquiries.ts` sends contact and demo requests to Django. `shared/lead-topics.json` supplies the catalogue names and accepted interest slugs.
+- `deploy/` contains the Ubuntu Nginx, Gunicorn and systemd templates.
 
 ## Artwork
 
