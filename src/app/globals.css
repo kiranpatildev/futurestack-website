@@ -236,6 +236,11 @@ h1 em, h2 em, .section-title > span, .contact-band h2 > span { color: var(--head
 .draft .text-link { min-height: 40px; }
 .form-error { color: #8b311e; font-size: .91rem; }
 .form-loading { min-height: 490px; }
+.turnstile-slot { position: absolute; }
+.inquiry-form .draft strong { overflow-wrap: anywhere; }
+.contact-privacy { display: grid; gap: 12px; max-width: 66ch; }
+.contact-privacy h2 { font-size: 1.6rem; }
+.contact-privacy a { text-decoration: underline; text-underline-offset: 2px; }
 .legal-page { min-height: 46vh; }
 .legal-page .text-link { margin-top: 17px; }
 
