@@ -1,5 +1,5 @@
 // Durations are reference-clock milliseconds. This is the playback rate for the entire sequence.
-export const INTRO_SPEED = 1.7;
+export const INTRO_SPEED = 1.36;
 export const ink = '#141413',
   paper = '#FAF9F6',
   blue = '#0007CB',
