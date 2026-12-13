@@ -173,6 +173,7 @@ class NotificationTests(TestCase):
 
     def send(self, code, data):
         def handler(request):
+            self.request = request
             self.payload = json.loads(request.content)
             return httpx.Response(code, json=data)
 
@@ -183,6 +184,9 @@ class NotificationTests(TestCase):
 
     def test_telegram_delivery_and_private_payload(self):
         self.assertTrue(self.send(200, {"ok": True, "result": {"message_id": 5}}))
+        self.assertEqual(self.request.method, "POST")
+        self.assertEqual(str(self.request.url), "https://api.telegram.org/botfake-token/sendMessage")
+        self.assertEqual(self.payload["chat_id"], "-123")
         self.assertEqual(self.job.status, NotificationJob.Status.DELIVERED)
         self.assertEqual(self.job.telegram_message_id, 5)
         text = self.payload["text"]
@@ -215,10 +219,18 @@ class NotificationTests(TestCase):
 
     def test_transport_failure_at_retry_limit_is_terminal(self):
         NotificationJob.objects.filter(pk=self.job.pk).update(attempts=MAX_ATTEMPTS - 1)
+
         def fail(request):
-            raise httpx.ConnectTimeout("the token-bearing URL must never be logged")
-        with httpx.Client(transport=httpx.MockTransport(fail)) as client:
+            raise httpx.ConnectTimeout(f"Timeout while calling {request.url}", request=request)
+
+        with (
+            self.assertLogs("leads.notifications", level="WARNING") as logs,
+            httpx.Client(transport=httpx.MockTransport(fail)) as client,
+        ):
             self.assertTrue(process_next(client))
+        self.assertEqual(logs.output, [
+            f"WARNING:leads.notifications:Telegram job {self.job.pk} attempt {MAX_ATTEMPTS}: network_error",
+        ])
         self.job.refresh_from_db()
         self.assertEqual(self.job.status, NotificationJob.Status.FAILED)
         self.assertEqual(self.job.last_failure, "network_error")
