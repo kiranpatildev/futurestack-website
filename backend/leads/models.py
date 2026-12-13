@@ -1,0 +1,119 @@
+import uuid
+
+from django.conf import settings
+from django.db import models
+from django.utils import timezone
+
+from .topics import TOPIC_CHOICES
+
+
+class Lead(models.Model):
+    class Kind(models.TextChoices):
+        ENQUIRY = "enquiry", "General enquiry"
+        DEMO = "demo", "Demo request"
+
+    class Status(models.TextChoices):
+        NEW = "new", "New"
+        CONTACTED = "contacted", "Contacted"
+        DEMO_SCHEDULED = "demo_scheduled", "Demo Scheduled"
+        PROPOSAL_SENT = "proposal_sent", "Proposal Sent"
+        NEGOTIATING = "negotiating", "Under Negotiation"
+        CONVERTED = "converted", "Converted"
+        CLOSED = "closed", "Closed / Lost"
+
+    reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    idempotency_key = models.UUIDField(unique=True, editable=False)
+    fingerprint = models.CharField(max_length=64, editable=False)
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    name = models.CharField(max_length=120)
+    organization = models.CharField(max_length=160)
+    email = models.EmailField()
+    phone = models.CharField(max_length=40, blank=True)
+    interest = models.CharField(max_length=48, choices=TOPIC_CHOICES, blank=True)
+    message = models.TextField(max_length=4000)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
+    assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        limit_choices_to={"is_staff": True, "is_active": True}, related_name="assigned_leads",
+    )
+    follow_up = models.DateTimeField(null=True, blank=True)
+    submitted_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-submitted_at",)
+        indexes = [
+            models.Index(fields=("status", "-submitted_at")),
+            models.Index(fields=("follow_up",)),
+        ]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(kind__in=["enquiry", "demo"]), name="valid_lead_kind"),
+            models.CheckConstraint(
+                condition=models.Q(status__in=[
+                    "new", "contacted", "demo_scheduled", "proposal_sent", "negotiating",
+                    "converted", "closed",
+                ]),
+                name="valid_lead_status",
+            ),
+        ]
+        permissions = [("export_lead", "Can export leads as CSV")]
+
+    @property
+    def reference_id(self):
+        return f"FS-{self.reference.hex.upper()}"
+
+    def __str__(self):
+        return self.reference_id
+
+
+class LeadNote(models.Model):
+    lead = models.ForeignKey(Lead, related_name="notes", on_delete=models.CASCADE)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    body = models.TextField(max_length=4000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+
+
+class LeadActivity(models.Model):
+    lead = models.ForeignKey(Lead, related_name="activities", on_delete=models.CASCADE)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    event = models.CharField(max_length=40)
+    detail = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        verbose_name_plural = "lead activities"
+
+
+class NotificationJob(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        RETRY = "retry", "Retry scheduled"
+        DELIVERED = "delivered", "Delivered"
+        FAILED = "failed", "Failed"
+
+    lead = models.OneToOneField(Lead, on_delete=models.CASCADE, related_name="notification")
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(default=timezone.now)
+    last_attempt_at = models.DateTimeField(null=True, blank=True)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+    telegram_message_id = models.BigIntegerField(null=True, blank=True)
+    last_failure = models.CharField(max_length=48, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=("status", "next_attempt_at"))]
+        permissions = [("retry_notificationjob", "Can retry failed Telegram notifications")]
+
+    def __str__(self):
+        return f"Telegram · {self.lead.reference_id}"
+
+
+class RateLimitBucket(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    window = models.DateTimeField(db_index=True)
+    count = models.PositiveIntegerField(default=0)
