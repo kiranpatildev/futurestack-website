@@ -13,6 +13,7 @@
   --accent: var(--blue);
   --shell: 1600px;
   --gutter: clamp(20px, 5.7vw, 88px);
+  --site-header-height: 76px;
   --sans: var(--font-instrument), Arial, sans-serif;
   --serif: var(--font-editorial), Georgia, serif;
   --mono: var(--font-plex), ui-monospace, monospace;
@@ -51,7 +52,7 @@ h1 em, h2 em, .section-title > span, .contact-band h2 > span { color: var(--head
 
 /* Header and shared controls */
 .site-header { position: sticky; top: 0; z-index: 20; background: var(--white); border-bottom: 1px solid var(--line); }
-.header-inner { min-height: 76px; display: flex; align-items: center; gap: clamp(27px, 3vw, 56px); }
+.header-inner { min-height: var(--site-header-height); display: flex; align-items: center; gap: clamp(27px, 3vw, 56px); }
 .brand { display: inline-flex; align-items: center; flex: none; gap: 10px; width: fit-content; font-size: clamp(1.3rem, 1.8vw, 1.58rem); font-weight: 510; letter-spacing: -.055em; white-space: nowrap; }
 .brand svg { width: 25px; height: 25px; }
 .main-nav { display: flex; align-items: center; gap: clamp(19px, 2.6vw, 39px); }
@@ -134,8 +135,9 @@ h1 em, h2 em, .section-title > span, .contact-band h2 > span { color: var(--head
 .explorer-description { flex: 1 1 15rem; max-width: 46ch; }
 .explorer-header .button { flex-shrink: 0; align-self: center; white-space: nowrap; }
 .explorer-figure > figcaption { margin-top: 10px; color: var(--muted); font: 400 .67rem/1.4 var(--mono); }
-.product-demo-heading { display: grid; gap: 12px; margin-bottom: clamp(20px, 3vw, 42px); }
+.product-demo-heading { margin-bottom: clamp(20px, 3vw, 42px); }
 .product-demo-heading .section-description { max-width: 52ch; }
+.product-demo-heading .section-title + .section-description { margin-top: 12px; }
 .product-demo-mount { --reserve: 480px; container: product-demo / inline-size; min-height: var(--reserve); }
 .product-demo-mount[data-product="mis-analytics"] { --reserve: 568px; }
 .product-demo-mount[data-product="digital-evaluation"] { --reserve: 596px; }
@@ -254,7 +256,8 @@ h1 em, h2 em, .section-title > span, .contact-band h2 > span { color: var(--head
 .legal-page .text-link { margin-top: 17px; }
 
 @media (max-width: 1000px) {
-  .header-inner { gap: 23px; min-height: 68px; }
+  :root { --site-header-height: 68px; }
+  .header-inner { gap: 23px; }
   .main-nav { gap: 19px; }
   .header-inner .button { min-height: 42px; gap: 6px; font-size: .9rem; }
   .hero-layout { grid-template-columns: minmax(0, 1.66fr) minmax(0, 1fr); }
@@ -262,7 +265,8 @@ h1 em, h2 em, .section-title > span, .contact-band h2 > span { color: var(--head
 
 @media (max-width: 760px) {
   html { scroll-padding-top: 5rem; }
-  .header-inner { justify-content: space-between; min-height: 62px; }
+  :root { --site-header-height: 62px; }
+  .header-inner { justify-content: space-between; }
   .nav-desktop-actions, .main-nav { display: none; }
   .menu-toggle { display: grid; place-items: center; width: 43px; height: 43px; border: 1px solid var(--line); }
   .main-nav.is-open { display: grid; align-content: start; gap: 0; position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - 62px); overflow: auto; background: var(--white); padding: 5px var(--gutter) 18px; border-bottom: 1px solid var(--ink); }

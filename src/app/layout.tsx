@@ -31,9 +31,9 @@ export const viewport: Viewport = { themeColor: '#ffffff' };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const introEnabled = process.env.NEXT_PUBLIC_INTRO !== 'off';
   return (
-    <html lang="en" id="top" className={`${instrument.variable} ${editorial.variable} ${plex.variable}`} suppressHydrationWarning={introEnabled}>
+    <html lang="en" id="top" className={`${instrument.variable} ${editorial.variable} ${plex.variable}`} suppressHydrationWarning>
       <head>
-        {introEnabled && <script dangerouslySetInnerHTML={{ __html: introStartupScript }} />}
+        <script dangerouslySetInnerHTML={{ __html: introStartupScript(introEnabled) }} />
       </head>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>

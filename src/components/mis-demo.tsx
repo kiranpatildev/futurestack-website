@@ -296,7 +296,15 @@ export function MisDemo({ expanded }: { expanded: boolean }) {
       const title = heading.current;
       if (!title) return;
       if (focusHeading) title.focus({ preventScroll: true });
-      if ((focusHeading || index >= 0) && title.getBoundingClientRect().bottom > window.innerHeight) {
+      const bounds = title.getBoundingClientRect();
+      const viewport = title.closest<HTMLElement>('.mis-product-scroll');
+      if (viewport) {
+        const frame = viewport.getBoundingClientRect();
+        const padding = parseFloat(getComputedStyle(viewport).scrollPaddingTop) || 0;
+        if (bounds.top < frame.top + padding || bounds.bottom > frame.bottom) {
+          viewport.scrollBy({ top: bounds.top - frame.top - padding, behavior: 'instant' });
+        }
+      } else if ((focusHeading || index >= 0) && bounds.bottom > window.innerHeight) {
         title.scrollIntoView({ block: 'nearest' });
       }
     });

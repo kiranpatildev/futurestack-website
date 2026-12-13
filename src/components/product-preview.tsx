@@ -25,7 +25,7 @@ export function ProductPreview({ slug, expanded = false, eager = false }: { slug
     let stopped = false;
     let requested = false;
     function activate() {
-      if (stopped || requested || !near || root.classList.contains('intro-starting') || root.classList.contains('intro-playing')) return;
+      if (stopped || requested || !near || root.matches('.intro-starting, .intro-playing, .mis-intro-pending, .mis-intro-playing:not(.mis-intro-ready)')) return;
       requested = true;
       viewport?.disconnect();
       intro.disconnect();

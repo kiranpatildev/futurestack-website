@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
 import { type Product, type Solution, inquiryHref } from '@/data/catalog';
 import { Eyebrow } from './editorial';
@@ -6,7 +7,7 @@ import { CatalogIcon } from './icons';
 import { ProductPreview } from './product-preview';
 import { ContactBand } from './site-footer';
 
-type DetailProps = { kind: 'product'; item: Product } | { kind: 'solution'; item: Solution };
+type DetailProps = { kind: 'product'; item: Product; hero?: ReactNode } | { kind: 'solution'; item: Solution; hero?: never };
 
 const demos = {
   'mis-analytics': ['mis-preview', 'Explore the MIS', 'See how eight roles work across the same institution.'],
@@ -17,11 +18,12 @@ const demos = {
   'ai-student-tutor': ['tutor-preview', 'Take the next step yourself.', 'Balance an equation, ask for a hint and practice with feedback that responds to your answer.'],
 } as const satisfies Record<Product['slug'], readonly [string, string, string]>;
 
-export function DetailPage({ kind, item }: DetailProps) {
+export function DetailPage({ kind, item, hero }: DetailProps) {
   const product = kind === 'product';
   const demo = kind === 'product' ? demos[item.slug] : null;
+  const isMis = kind === 'product' && item.slug === 'mis-analytics';
   return <>
-    <section className={`detail-hero ${product ? '' : 'enterprise-accent'}`}>
+    {hero ?? <section className={`detail-hero ${product ? '' : 'enterprise-accent'}`}>
       <div className="shell">
         <Link className="back-link" href={product ? '/products/' : '/solutions/'}><ArrowLeft size={16} aria-hidden="true" /> {product ? 'Education products' : 'Enterprise solutions'}</Link>
         <div className="detail-top">
@@ -34,15 +36,21 @@ export function DetailPage({ kind, item }: DetailProps) {
           <div className="detail-emblem" aria-hidden="true"><CatalogIcon name={item.icon} size={98} /></div>
         </div>
       </div>
-    </section>
+    </section>}
     {kind === 'product' && demo && (
-      <section id={demo[0]} className={`section-pad ${demo[0].replace('-preview', '-product-preview')}`} aria-labelledby={`${demo[0]}-heading`}>
+      <section id={demo[0]} className={`${isMis ? '' : 'section-pad '}${demo[0].replace('-preview', '-product-preview')}`}
+        aria-labelledby={`${demo[0]}-heading`} tabIndex={isMis ? -1 : undefined}>
         <div className="shell">
           <div className="product-demo-heading">
-            <h2 className="section-title" id={`${demo[0]}-heading`}>{demo[1]}</h2>
-            <p className="section-description">{demo[2]}</p>
+            <div>
+              <h2 className="section-title" id={`${demo[0]}-heading`}>{demo[1]}</h2>
+              <p className="section-description">{demo[2]}</p>
+            </div>
+            {isMis && <Link className="button button-outline" href={inquiryHref(item.slug, true)}>Request a demo <ArrowUpRight size={16} aria-hidden="true" /></Link>}
           </div>
-          <ProductPreview key={item.slug} slug={item.slug} expanded />
+          {isMis ? <div className="mis-product-scroll" role="region" aria-label="MIS & Analytics demo workspace" tabIndex={0}>
+            <ProductPreview slug={item.slug} expanded />
+          </div> : <ProductPreview key={item.slug} slug={item.slug} expanded />}
         </div>
       </section>
     )}
