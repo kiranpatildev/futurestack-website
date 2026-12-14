@@ -322,50 +322,14 @@ html:has(#mis-preview) {
   .mis-story-file-title :is(h1, h2) { font-size: clamp(1.35rem, 5vw, 2rem); }
 }
 
-.mis-product-preview {
-  height: calc(100dvh - var(--site-header-height) - 1px);
-  padding-block: clamp(8px, 1.8dvh, 18px);
-  background: var(--white);
-}
 /* The intro focuses the section on arrival. Interactive controls use their own focus indicators. */
 .mis-product-preview:focus-visible { outline: none; }
-.mis-product-preview > .shell {
-  display: grid;
-  height: 100%;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: clamp(6px, 1.2dvh, 12px);
-}
 .mis-product-preview .product-demo-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 0;
-}
-.mis-product-preview .section-title { font-size: clamp(1.4rem, 3.8vw, 3.4rem); }
-.mis-product-preview .section-title + .section-description { margin-top: 4px; font-size: clamp(.9rem, 1.7vw, 1.2rem); }
-.mis-product-preview .button { min-height: 44px; flex: none; }
-.mis-product-scroll {
-  overflow: auto;
-  scroll-padding-block: 54px 8px;
-  scrollbar-color: #99a9c4 #f3f6fc;
-  border: 1px solid #cad7ed;
-  border-radius: 12px;
-  background: #f5f7fb;
-}
-.mis-product-scroll .product-demo-mount { min-height: 100%; }
-.mis-product-scroll .mis-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  padding-inline: 8px;
-  margin-bottom: 2px;
-  background: #f5f7fb;
-}
-
-@media (max-width: 420px) {
-  .mis-product-preview .button { padding-inline: 7px; gap: 3px; }
-  .mis-product-preview .button svg { width: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

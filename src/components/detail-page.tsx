@@ -38,7 +38,7 @@ export function DetailPage({ kind, item, hero }: DetailProps) {
       </div>
     </section>}
     {kind === 'product' && demo && (
-      <section id={demo[0]} className={`${isMis ? '' : 'section-pad '}${demo[0].replace('-preview', '-product-preview')}`}
+      <section id={demo[0]} className={`section-pad ${demo[0].replace('-preview', '-product-preview')}`}
         aria-labelledby={`${demo[0]}-heading`} tabIndex={isMis ? -1 : undefined}>
         <div className="shell">
           <div className="product-demo-heading">
@@ -48,9 +48,7 @@ export function DetailPage({ kind, item, hero }: DetailProps) {
             </div>
             {isMis && <Link className="button button-outline" href={inquiryHref(item.slug, true)}>Request a demo <ArrowUpRight size={16} aria-hidden="true" /></Link>}
           </div>
-          {isMis ? <div className="mis-product-scroll" role="region" aria-label="MIS & Analytics demo workspace" tabIndex={0}>
-            <ProductPreview slug={item.slug} expanded />
-          </div> : <ProductPreview key={item.slug} slug={item.slug} expanded />}
+          <ProductPreview key={item.slug} slug={item.slug} expanded eager={isMis} />
         </div>
       </section>
     )}
