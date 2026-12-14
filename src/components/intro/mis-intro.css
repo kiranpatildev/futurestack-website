@@ -45,6 +45,8 @@ html:has(#mis-preview) {
 }
 .mis-intro-dialog[open],
 .mis-intro-pending .mis-intro-dialog { display: block; }
+.mis-intro-dialog[open]:not([data-exiting]) { cursor: pointer; }
+.mis-intro-dialog .mis-story-document { cursor: auto; }
 .mis-intro-pending .mis-story-skip { visibility: hidden; }
 .mis-intro-dialog[data-resolved="false"] {
   --story-ink: #fbf7f0;

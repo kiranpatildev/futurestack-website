@@ -186,7 +186,12 @@ export function MisIntro() {
     </div>
     <dialog ref={dialog} className="mis-intro-dialog" aria-label="Introducing FutureStack MIS" data-resolved={resolved}
       style={{ '--story-playback-rate': playbackRate } as CSSProperties}
-      onCancel={(event) => { event.preventDefault(); finish.current?.(); }}>
+      onCancel={(event) => { event.preventDefault(); finish.current?.(); }}
+      onClick={(event) => {
+        if (event.target instanceof Element && !event.target.closest('.mis-story-document, button')) {
+          finish.current?.();
+        }
+      }}>
       <div className="mis-story-backdrop" aria-hidden="true" />
       <div className="shell mis-story-screen">
         <p className="mis-story-brand"><span className="mis-story-mark" aria-hidden="true" /> MIS &amp; Analytics</p>
