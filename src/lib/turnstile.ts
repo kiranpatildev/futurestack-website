@@ -49,11 +49,22 @@ function loadWidget(): Promise<Widget> {
   return loading;
 }
 
-export const siteKey =
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ||
-  (process.env.NODE_ENV === 'development' ? '1x00000000000000000000BB' : '');
+const configuredSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
+const testSiteKey = '1x00000000000000000000BB';
+
+export function getTurnstileSiteKey() {
+  if (configuredSiteKey) return configuredSiteKey;
+
+  // The static preview runs a production build on a loopback address.
+  const onLoopback = typeof window !== 'undefined' &&
+    ['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname);
+  return process.env.NODE_ENV === 'development' || onLoopback ? testSiteKey : '';
+}
 
 export async function getVerification(container: HTMLElement, action: string, signal: AbortSignal) {
+  const siteKey = getTurnstileSiteKey();
+  if (!siteKey) throw new Error('Verification is temporarily unavailable.');
+
   const turnstile = await loadWidget();
   signal.throwIfAborted();
   let widget: string | undefined;

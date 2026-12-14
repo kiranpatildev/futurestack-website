@@ -87,7 +87,7 @@ Run the Django migrations and deploy the updated Nginx configuration before publ
 - Set `TELEGRAM_RECRUITMENT_CHAT_ID` in the protected service environment and grant the existing bot access to that private chat. Recruitment uses the same token and worker. Alerts contain only a reference, the role or application type, the submission time and an admin link. Without a recruitment chat ID, those alerts stay queued while lead alerts continue. Restart the Telegram service when changing chat settings.
 - Verify `/api/v1/recruitment/jobs/`, an open position and a sample application with a synthetic PDF after deployment. Check the applicant reference, recruiter permissions and alert routing before opening intake. Development can use the existing Cloudflare test widget and a temporary test database.
 
-For a same-origin local preview, run the Django development server, leave `RECRUITMENT_FRONTEND_ORIGIN` blank and set `PREVIEW_API_ORIGIN=http://127.0.0.1:8000` when running `npm run preview`. Use the Cloudflare test site key only in local builds made for submitting test applications.
+For a same-origin local preview, run the Django development server, leave `RECRUITMENT_FRONTEND_ORIGIN` blank and set `PREVIEW_API_ORIGIN=http://127.0.0.1:8000` when running `npm run preview`. With no site key configured, loopback previews use Cloudflare’s test widget and Django development settings supply the matching test secret. Public deployments use the configured production key pair. [Cloudflare test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
 
 ### Back up and restore
 

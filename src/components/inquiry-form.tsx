@@ -11,7 +11,7 @@ import {
   SubmissionError,
   submitInquiry,
 } from '@/lib/inquiries';
-import { getVerification, siteKey } from '@/lib/turnstile';
+import { getTurnstileSiteKey, getVerification } from '@/lib/turnstile';
 
 export function InquiryForm() {
   const params = useSearchParams();
@@ -22,6 +22,7 @@ export function InquiryForm() {
 }
 
 function Form({ initialInterest, demo }: { initialInterest: string; demo: boolean }) {
+  const verificationAvailable = Boolean(getTurnstileSiteKey());
   const [reference, setReference] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<SubmissionError | null>(null);
@@ -35,7 +36,7 @@ function Form({ initialInterest, demo }: { initialInterest: string; demo: boolea
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const container = verification.current;
-    if (request.current || reference || !siteKey || !container) return;
+    if (request.current || reference || !verificationAvailable || !container) return;
     const data = new FormData(event.currentTarget);
     const read = (name: string) => String(data.get(name) ?? '').trim();
     const inquiry: Inquiry = {
@@ -172,12 +173,12 @@ function Form({ initialInterest, demo }: { initialInterest: string; demo: boolea
         <button
           className="button button-dark"
           type="submit"
-          disabled={busy || Boolean(reference) || !siteKey}
+          disabled={busy || Boolean(reference) || !verificationAvailable}
         >
           {busy ? 'Sending…' : demo ? 'Request a demo' : 'Send inquiry'}{' '}
           <ArrowRight size={17} aria-hidden="true" />
         </button>
-        {!siteKey && <p>Online inquiries are temporarily unavailable.</p>}
+        {!verificationAvailable && <p>Online inquiries are temporarily unavailable.</p>}
       </div>
       <div className="full-field form-status" role="status">
         {error && <p className="form-error">{error.message}</p>}

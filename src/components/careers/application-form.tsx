@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { RecruitmentError, sendApplication, type Intake, type Option } from '@/lib/recruitment';
-import { getVerification, siteKey } from '@/lib/turnstile';
+import { getTurnstileSiteKey, getVerification } from '@/lib/turnstile';
 
 const contactFields = [
   { name: 'name', label: 'Full name', type: 'text', autoComplete: 'name', maxLength: 120, required: true },
@@ -90,7 +90,7 @@ export default function ApplicationForm({ privacy, options, job, initialArea = '
       setError('Check the highlighted field.');
       return;
     }
-    if (!siteKey) {
+    if (!getTurnstileSiteKey()) {
       setError('Applications are temporarily unavailable. Please try again later.');
       return;
     }
