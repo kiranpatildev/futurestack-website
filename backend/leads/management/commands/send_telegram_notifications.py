@@ -12,19 +12,20 @@ from django.utils import timezone
 
 from leads.models import RateLimitBucket
 from leads.notifications import process_next
+from recruitment.retention import purge_batch
 
 logger = logging.getLogger("leads.worker")
 
 
 class Command(BaseCommand):
-    help = "Deliver queued lead notifications to Telegram."
+    help = "Deliver queued lead and recruitment notifications to Telegram."
 
     def add_arguments(self, parser):
         parser.add_argument("--once", action="store_true", help="Drain the currently due jobs and exit.")
 
     def handle(self, *args, **options):
-        if not (settings.TELEGRAM_BOT_TOKEN and settings.TELEGRAM_CHAT_ID):
-            raise CommandError("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID before running the worker.")
+        if not (settings.TELEGRAM_BOT_TOKEN and (settings.TELEGRAM_CHAT_ID or settings.TELEGRAM_RECRUITMENT_CHAT_ID)):
+            raise CommandError("Set TELEGRAM_BOT_TOKEN and at least one Telegram chat ID before running the worker.")
         if not connection.features.has_select_for_update_skip_locked:
             raise CommandError("The notification worker requires PostgreSQL.")
         stopped = Event()
@@ -37,6 +38,7 @@ class Command(BaseCommand):
                     try:
                         if time.monotonic() - last_cleanup > 600:
                             RateLimitBucket.objects.filter(window__lt=timezone.now() - timedelta(minutes=10)).delete()
+                            purge_batch()
                             last_cleanup = time.monotonic()
                         if process_next(client):
                             continue

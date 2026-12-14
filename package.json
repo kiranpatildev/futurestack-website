@@ -22,7 +22,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/fix-static-segments.mjs",
+    "build": "next build && node scripts/fix-static-segments.mjs && node scripts/export-career-chrome.mjs",
     "typecheck": "tsc --noEmit",
     "preview": "node scripts/preview.mjs"
   },

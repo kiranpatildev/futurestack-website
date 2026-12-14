@@ -1,0 +1,30 @@
+.role-chrome-ready .role-fallback, .careers-role .site-header { display: none; }
+.role-chrome-ready .careers-role .site-header { display: block; }
+.role-fallback { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1.2rem; padding: .9rem max(1.25rem, 5.7vw); border-bottom: 1px solid #d3cec6; }
+.role-fallback > :first-child { font-size: 1.25rem; font-weight: 600; }
+.role-mast { padding-block: clamp(2rem, 5vw, 5rem); border-bottom: 1px solid var(--line, #d3cec6); }
+.role-mast .eyebrow { margin-top: 2rem; }
+.role-mast h1 { font-size: clamp(2.9rem, 7vw, 7rem); line-height: .98; text-wrap: pretty; overflow-wrap: anywhere; }
+.role-mast .section-description, .role-unavailable .section-description { margin-top: 1rem; max-width: 55ch; }
+.role-mast .button, .role-unavailable .button { margin-top: 1.5rem; }
+.role-layout { display: grid; grid-template-columns: minmax(13rem, .85fr) minmax(0, 2fr); gap: clamp(2rem, 8vw, 8rem); align-items: start; }
+.role-facts { padding: 1.3rem; border-top: 2px solid var(--blue, #0007cb); background: var(--paper, #faf9f6); }
+.role-facts h2 { font-size: 1.5rem; }
+.role-facts dl { margin-top: 1rem; }
+.role-facts dl div { border-top: 1px solid var(--line, #d3cec6); padding-block: .65rem; }
+.role-facts dt { color: var(--muted, #565655); font-size: .84rem; }
+.role-facts dd { margin-top: .17rem; overflow-wrap: anywhere; }
+.role-description { display: grid; gap: 2rem; max-width: 64ch; overflow-wrap: anywhere; }
+.role-description h2 { font-size: clamp(1.7rem, 2.5vw, 2.4rem); margin-bottom: .85rem; }
+.role-description ul { list-style: disc; padding-inline-start: 1.25rem; }
+.role-description li + li { margin-top: .55rem; }
+.role-overview { white-space: pre-line; }
+.careers-role-standalone { margin: 0; font: 1rem/1.55 system-ui, sans-serif; color: #111; }
+.careers-role-standalone .shell { width: min(88%, 1280px); margin-inline: auto; }
+.careers-role-standalone .section-pad { padding-block: 3rem; }
+.careers-role-standalone .paper { background: #faf9f6; }
+.careers-role-standalone a { color: inherit; }
+.careers-role-standalone .button { display: inline-block; padding: .7rem 1.15rem; background: #111; color: #fff; }
+.careers-role-standalone .skip-link { position: absolute; top: .5rem; left: .5rem; opacity: 0; }
+.careers-role-standalone .skip-link:focus { opacity: 1; }
+@media (max-width: 700px) { .role-layout { grid-template-columns: 1fr; } }

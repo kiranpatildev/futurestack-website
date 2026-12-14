@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" id="top" class="{{ chrome.className }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if job %}
+    <title>{{ job.title }} | FutureStack Careers</title>
+    <meta name="description" content="{{ job.summary }}">
+    <link rel="canonical" href="{{ canonical }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FutureStack">
+    <meta property="og:title" content="{{ job.title }} | FutureStack Careers">
+    <meta property="og:description" content="{{ job.summary }}">
+    <meta property="og:url" content="{{ canonical }}">
+  {% else %}
+    <title>Position unavailable | FutureStack Careers</title>
+    <meta name="robots" content="noindex">
+  {% endif %}
+  <link rel="icon" type="image/svg+xml" href="{{ origin }}/icon.svg">
+  {% for stylesheet in chrome.styles %}<link rel="stylesheet" href="{{ origin }}{{ stylesheet }}">{% endfor %}
+  <link rel="stylesheet" href="{{ origin }}/careers-role.css">
+  {% if chrome %}<script src="{{ origin }}/careers-role.js" defer></script>{% endif %}
+</head>
+<body class="careers-role{% if not chrome %} careers-role-standalone{% endif %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% if chrome %}{{ chrome.header|safe }}{% endif %}
+  <nav class="role-fallback" aria-label="Main navigation">
+    <a href="{{ origin }}/">FutureStack</a>
+    <a href="{{ origin }}/products/">Products</a><a href="{{ origin }}/solutions/">Solutions</a>
+    <a href="{{ origin }}/careers/">Careers</a><a href="{{ origin }}/about/">About us</a>
+    <a href="{{ origin }}/products/#explorer">View demo</a><a href="{{ origin }}/contact/">Contact us</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    {% if job %}
+      <header class="role-mast paper">
+        <div class="shell">
+          <a class="back-link" href="{{ origin }}/careers/#open-positions"><span aria-hidden="true">←</span> Open positions</a>
+          <p class="eyebrow"><span class="section-tick" aria-hidden="true"></span>{{ job.get_area_display }}</p>
+          <h1>{{ job.title }}</h1>
+          <p class="section-description">{{ job.summary }}</p>
+          <a class="button button-dark" href="{{ application_href }}">Apply now <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <div class="shell section-pad role-layout">
+        <aside class="role-facts" aria-labelledby="role-facts-title">
+          <h2 id="role-facts-title">Role details</h2>
+          <dl>
+            <div><dt>Employment</dt><dd>{{ job.get_kind_display }}</dd></div>
+            <div><dt>Location</dt><dd>{{ job.location }}</dd></div>
+            {% if job.arrangement %}<div><dt>Work arrangement</dt><dd>{{ job.get_arrangement_display }}</dd></div>{% endif %}
+            {% if job.experience %}<div><dt>Experience</dt><dd>{{ job.experience }}</dd></div>{% endif %}
+            {% if job.compensation %}<div><dt>Compensation</dt><dd>{{ job.compensation }}</dd></div>{% endif %}
+            {% if job.deadline %}<div><dt>Apply by (UTC)</dt><dd><time datetime="{{ job.deadline|date:'c' }}">{{ job.deadline|date:'j F Y, H:i' }}</time></dd></div>{% endif %}
+          </dl>
+        </aside>
+        <article class="role-description">
+          {% if job.overview %}<section><h2>About the role</h2><p class="role-overview">{{ job.overview }}</p></section>{% endif %}
+          {% for title, items in sections %}{% if items %}<section>
+            <h2>{{ title }}</h2><ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>
+          </section>{% endif %}{% endfor %}
+          <a class="button button-dark" href="{{ application_href }}">Apply now <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    {% else %}
+      <section class="shell section-pad role-unavailable">
+        <h1 class="section-title">Position unavailable.</h1>
+        <p class="section-description">This role is no longer accepting applications.</p>
+        <a class="button button-dark" href="{{ origin }}/careers/#open-positions">View open positions <span aria-hidden="true">↗</span></a>
+      </section>
+    {% endif %}
+  </main>
+  {% if chrome %}{{ chrome.footer|safe }}{% endif %}
+</body>
+</html>

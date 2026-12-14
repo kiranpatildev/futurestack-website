@@ -33,7 +33,7 @@ def error_payload(code, message, fields=None):
 
 def api_exception(exc, context):
     if isinstance(exc, DatabaseError):
-        logger.error("Lead database operation failed")
+        logger.error("API database operation failed")
         exc = Unavailable()
     response = exception_handler(exc, context)
     if response is None:
@@ -120,14 +120,14 @@ def client_ip(request):
 
 
 @transaction.atomic
-def count_request(address):
+def count_request(address, *, scope="lead", limit=None):
     now = timezone.now()
     window = now.replace(second=0, microsecond=0)
-    key = salted_hmac("lead-rate", f"{address}:{window.isoformat()}", algorithm="sha256").hexdigest()
+    key = salted_hmac(f"{scope}-rate", f"{address}:{window.isoformat()}", algorithm="sha256").hexdigest()
     bucket, _ = RateLimitBucket.objects.select_for_update().get_or_create(
         key=key, defaults={"window": window},
     )
-    if bucket.count >= settings.LEAD_REQUESTS_PER_MINUTE:
+    if bucket.count >= (settings.LEAD_REQUESTS_PER_MINUTE if limit is None else limit):
         raise Throttled(wait=60 - now.second)
     bucket.count += 1
     bucket.save(update_fields=("count",))

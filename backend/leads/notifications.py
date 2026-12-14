@@ -4,7 +4,7 @@ from datetime import timedelta
 
 import httpx
 from django.conf import settings
-from django.db import connection, transaction
+from django.db import connection, models, transaction
 from django.urls import reverse
 from django.utils import timezone
 
@@ -39,13 +39,24 @@ def telegram_message(lead):
     ))
 
 
-def deliver(client, lead):
+def recruitment_message(application):
+    link = settings.PUBLIC_SITE_ORIGIN + reverse("admin:recruitment_candidateapplication_change", args=[application.pk])
+    return "\n".join((
+        "FutureStack | New careers application",
+        f"Reference: {application.reference_id}",
+        f"Position: {application.job.title}" if application.job_id else "Type: General application",
+        f"Submitted: {application.submitted_at:%Y-%m-%d %H:%M UTC}",
+        f"Open in Django Admin: {link}",
+    ))
+
+
+def deliver(client, chat_id, message):
     try:
         response = client.post(
             f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage",
             json={
-                "chat_id": settings.TELEGRAM_CHAT_ID,
-                "text": telegram_message(lead),
+                "chat_id": chat_id,
+                "text": message,
                 "link_preview_options": {"is_disabled": True},
             },
         )
@@ -86,8 +97,14 @@ def process_next(client):
         status__in=(NotificationJob.Status.PENDING, NotificationJob.Status.RETRY),
         next_attempt_at__lte=timezone.now(),
     ).order_by("next_attempt_at", "pk")
+    channels = models.Q(pk__in=[])
+    if settings.TELEGRAM_CHAT_ID:
+        channels |= models.Q(lead__isnull=False)
+    if settings.TELEGRAM_RECRUITMENT_CHAT_ID:
+        channels |= models.Q(application__expires_at__gt=timezone.now())
+    due = due.filter(channels)
     if connection.features.has_select_for_update_skip_locked:
-        due = due.select_for_update(skip_locked=True)
+        due = due.select_for_update(skip_locked=True, of=("self",))
     job = due.first()
     if job is None:
         return False
@@ -96,7 +113,11 @@ def process_next(client):
     job.attempts += 1
     job.last_attempt_at = timezone.now()
     try:
-        job.telegram_message_id = deliver(client, job.lead)
+        if job.lead_id:
+            chat_id, message = settings.TELEGRAM_CHAT_ID, telegram_message(job.lead)
+        else:
+            chat_id, message = settings.TELEGRAM_RECRUITMENT_CHAT_ID, recruitment_message(job.application)
+        job.telegram_message_id = deliver(client, chat_id, message)
     except TelegramFailure as failure:
         job.last_failure = failure.reason
         if failure.retryable and job.attempts < MAX_ATTEMPTS:
@@ -120,15 +141,16 @@ def process_next(client):
 
 @transaction.atomic
 def retry_failed(jobs, actor):
-    failed = jobs.filter(status=NotificationJob.Status.FAILED).select_for_update()
+    failed = jobs.filter(status=NotificationJob.Status.FAILED).select_for_update(of=("self",))
     count = 0
     for job in failed:
         job.status = NotificationJob.Status.PENDING
         job.attempts = 0
         job.next_attempt_at = timezone.now()
         job.save(update_fields=("status", "attempts", "next_attempt_at"))
-        LeadActivity.objects.create(
-            lead_id=job.lead_id, actor=actor, event="telegram_retry_requested",
-        )
+        if job.lead_id:
+            LeadActivity.objects.create(
+                lead_id=job.lead_id, actor=actor, event="telegram_retry_requested",
+            )
         count += 1
     return count

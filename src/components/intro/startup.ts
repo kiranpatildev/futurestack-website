@@ -9,7 +9,7 @@ export const introStartupScript = (brandEnabled: boolean) => `(() => {
     setTimeout(() => root.classList.remove('mis-intro-pending'), 3000);
     return;
   }
-  if (!${brandEnabled}) return;
+  if (!${brandEnabled} || location.pathname !== '/') return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try {
     if (sessionStorage.getItem(${JSON.stringify(introSessionKey)})) return;

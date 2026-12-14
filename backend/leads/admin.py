@@ -6,9 +6,9 @@ from django.http import HttpResponse
 from .models import Lead, LeadActivity, LeadNote, NotificationJob
 from .notifications import retry_failed
 
-admin.site.site_header = "FutureStack Lead Management"
+admin.site.site_header = "FutureStack Admin"
 admin.site.site_title = "FutureStack Admin"
-admin.site.index_title = "Lead management"
+admin.site.index_title = "Website operations"
 
 
 class LeadNoteInline(admin.StackedInline):
@@ -110,11 +110,17 @@ class LeadAdmin(admin.ModelAdmin):
 
 @admin.register(NotificationJob)
 class NotificationJobAdmin(admin.ModelAdmin):
-    list_display = ("lead", "status", "attempts", "next_attempt_at", "delivered_at", "last_failure")
+    list_display = ("__str__", "status", "attempts", "next_attempt_at", "delivered_at", "last_failure")
     list_filter = ("status",)
-    list_select_related = ("lead",)
+    list_select_related = ("lead", "application")
     readonly_fields = tuple(field.name for field in NotificationJob._meta.fields)
     actions = ("retry_selected",)
+
+    def get_queryset(self, request):
+        jobs = super().get_queryset(request)
+        if request.user.has_perm("recruitment.view_candidateapplication"):
+            return jobs
+        return jobs.filter(lead__isnull=False)
 
     def has_add_permission(self, request):
         return False

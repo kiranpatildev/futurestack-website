@@ -95,7 +95,10 @@ class NotificationJob(models.Model):
         DELIVERED = "delivered", "Delivered"
         FAILED = "failed", "Failed"
 
-    lead = models.OneToOneField(Lead, on_delete=models.CASCADE, related_name="notification")
+    lead = models.OneToOneField(Lead, on_delete=models.CASCADE, related_name="notification", null=True, blank=True)
+    application = models.OneToOneField(
+        "recruitment.CandidateApplication", on_delete=models.CASCADE, related_name="notification", null=True, blank=True,
+    )
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     attempts = models.PositiveSmallIntegerField(default=0)
     next_attempt_at = models.DateTimeField(default=timezone.now)
@@ -108,9 +111,15 @@ class NotificationJob(models.Model):
     class Meta:
         indexes = [models.Index(fields=("status", "next_attempt_at"))]
         permissions = [("retry_notificationjob", "Can retry failed Telegram notifications")]
+        constraints = [models.CheckConstraint(
+            condition=(models.Q(lead__isnull=False, application__isnull=True)
+                       | models.Q(lead__isnull=True, application__isnull=False)),
+            name="notification_has_one_recipient_record",
+        )]
 
     def __str__(self):
-        return f"Telegram · {self.lead.reference_id}"
+        record = self.lead if self.lead_id else self.application
+        return f"Telegram · {record.reference_id}"
 
 
 class RateLimitBucket(models.Model):

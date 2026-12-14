@@ -32,7 +32,7 @@ def postgres():
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
-    "corsheaders", "rest_framework", "leads",
+    "corsheaders", "rest_framework", "leads", "recruitment",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -87,6 +87,16 @@ TURNSTILE_TEST_SECRET = "1x0000000000000000000000000000000AA"
 PUBLIC_SITE_ORIGIN = os.getenv("PUBLIC_SITE_ORIGIN", "http://127.0.0.1:8000").rstrip("/")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
+TELEGRAM_RECRUITMENT_CHAT_ID = os.getenv("TELEGRAM_RECRUITMENT_CHAT_ID", "").strip()
+RECRUITMENT_GENERAL_APPLICATIONS = os.getenv("RECRUITMENT_GENERAL_APPLICATIONS", "true").lower() == "true"
+RECRUITMENT_RETENTION_DAYS = int(os.getenv("RECRUITMENT_RETENTION_DAYS", "180"))
+if not 1 <= RECRUITMENT_RETENTION_DAYS <= 3650:
+    raise ImproperlyConfigured("RECRUITMENT_RETENTION_DAYS must be between 1 and 3650.")
+RECRUITMENT_RESUME_LIMIT_MIB = int(os.getenv("RECRUITMENT_RESUME_LIMIT_MIB", "5"))
+if not 1 <= RECRUITMENT_RESUME_LIMIT_MIB <= 10:
+    raise ImproperlyConfigured("RECRUITMENT_RESUME_LIMIT_MIB must be between 1 and 10.")
+FRONTEND_EXPORT = BASE_DIR.parent / "out"
+RECRUITMENT_FRONTEND_ORIGIN = os.getenv("RECRUITMENT_FRONTEND_ORIGIN", "").rstrip("/")
 TRUST_PROXY_IP = False
 # HTTPX logs full URLs, including the Telegram token. Log only sanitized delivery outcomes.
 LOGGING = {

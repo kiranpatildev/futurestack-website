@@ -76,7 +76,8 @@ export function SiteHeader() {
               </div>
             </div>
           ))}
-          <Link href="/about/" onClick={close} aria-current={pathname === '/about/' ? 'page' : undefined}>Company</Link>
+          <Link href="/careers/" onClick={close} prefetch={false} aria-current={pathname.startsWith('/careers') ? (pathname === '/careers/' || pathname === '/careers' ? 'page' : 'location') : undefined}>Careers</Link>
+          <Link href="/about/" onClick={close} prefetch={false} aria-current={pathname === '/about/' || pathname === '/about' ? 'page' : undefined}>About us</Link>
           <div className="nav-mobile-actions"><HeaderActions onClick={close} /></div>
         </nav>
         <div className="nav-desktop-actions"><HeaderActions onClick={close} /></div>

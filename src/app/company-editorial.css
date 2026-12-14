@@ -1,0 +1,47 @@
+.company-hero { padding-block: clamp(55px, 8.4vw, 132px); }
+.company-hero-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 92px); align-items: center; }
+.company-hero h1 { font-size: clamp(4rem, 8.6vw, 9rem); line-height: .92; letter-spacing: -.071em; }
+.company-hero .section-description { margin-top: 24px; }
+.company-hero .eyebrow { margin-bottom: clamp(16px, 2.5vw, 34px); }
+.company-rule { border-block: 1px solid var(--line); }
+.company-spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(32px, 7.5vw, 120px); align-items: start; }
+.company-spread .section-title { max-width: 14ch; }
+.company-prose { display: grid; gap: 19px; max-width: 40ch; font: 385 clamp(1.2rem, 2vw, 1.7rem)/1.48 var(--serif); text-wrap: pretty; }
+.company-lines > * { padding-block: 17px; border-top: 1px solid var(--line); }
+.company-lines > :last-child { border-bottom: 1px solid var(--line); }
+.company-lines :is(dt, h3) { font-size: clamp(1.15rem, 1.7vw, 1.47rem); font-weight: 540; line-height: 1.24; letter-spacing: -.032em; }
+.company-lines :is(dd, p), .about-pair p, .about-business p { margin-top: 5px; color: var(--muted); max-width: 52ch; text-wrap: pretty; }
+.company-editorial .section-title { text-wrap: pretty; }
+.company-spread .section-description { margin-top: 16px; }
+.about-page .company-hero h1 { font-size: clamp(3.3rem, 7.65vw, 8rem); }
+.about-hero-print { display: grid; place-items: center; aspect-ratio: 1.18; background: var(--blue); color: var(--white); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 35px), calc(100% - 28px) 100%, 0 100%); }
+.about-hero-print svg { width: 38%; height: auto; }
+.about-pair { display: grid; gap: clamp(24px, 5vw, 82px); grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: clamp(25px, 4vw, 52px); }
+.about-pair > div { border-top: 1px solid var(--ink); padding-top: 18px; }
+.about-pair h3 { font-size: clamp(1.65rem, 2.35vw, 2.35rem); }
+.about-pair p { margin-top: 10px; font: 380 clamp(1.13rem, 1.48vw, 1.33rem)/1.45 var(--serif); }
+.about-business a { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 22px 0; border-top: 1px solid var(--line); }
+.about-business a:last-child { border-bottom: 1px solid var(--line); }
+.about-business a:hover { color: var(--blue); }
+.about-business a svg { flex: none; transition: transform .2s var(--ease); }
+.about-business a:hover svg { transform: translate(3px, -3px); }
+.about-business h3 { font-size: clamp(1.5rem, 2.8vw, 2.42rem); }
+.about-closing { background: var(--ink); color: var(--white); }
+.about-closing .button-outline { border-color: #a19e98; }
+.about-closing .button-outline:hover { background: #393734; }
+.about-closing .button-outline:focus-visible { outline-color: white; }
+
+@media (max-width: 760px) {
+  .company-hero h1, .about-page .company-hero h1 { font-size: clamp(3.5rem, 9.8vw, 5.2rem); }
+  .company-hero-grid, .company-spread { grid-template-columns: 1fr; }
+  .company-spread { gap: 23px; }
+  .about-hero-print { aspect-ratio: auto; height: clamp(130px, 41vw, 265px); }
+  .about-hero-print svg { width: clamp(66px, 20%, 125px); }
+}
+
+@media (max-width: 460px) {
+  .company-hero h1, .about-page .company-hero h1 { font-size: clamp(2.65rem, 11.7vw, 3.65rem); }
+  .about-pair { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) { .about-business a svg { transition: none; } }

@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { BrandIntro } from '@/components/intro/brand-intro';
 import { introStartupScript } from '@/components/intro/startup';
 import './globals.css';
 
@@ -40,7 +39,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         <main id="main" tabIndex={-1}>{children}</main>
         <SiteFooter />
-        {introEnabled && <BrandIntro />}
       </body>
     </html>
   );

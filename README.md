@@ -1,6 +1,6 @@
 # FutureStack
 
-FutureStack’s Next.js website with a Django backend for enquiries, demo requests and internal lead management.
+FutureStack’s Next.js website with a Django backend for enquiries, demo requests and recruitment.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000).
 
-Set up the Django API, database and admin using the [backend guide](backend/README.md). The contact form uses the local Django API in development.
+Set up the Django API, database and admin using the [backend guide](backend/README.md). Contact forms, job listings and applications use the local Django API in development.
 
 ## Build and preview
 
@@ -21,15 +21,16 @@ npm run build
 npm run preview
 ```
 
-Deploy the generated `out/` directory to a static host. Configure the host to serve `404.html` for unknown paths. The build includes a workaround for the Windows segment prefetch path issue in Next.js 16. The local preview command serves only the generated files.
+Deploy the generated `out/` directory to a static host. Configure the host to serve `404.html` for unknown paths and use the Nginx template to forward the API and live job pages to Django. The local preview serves the static export and can optionally forward these routes using `PREVIEW_API_ORIGIN=http://127.0.0.1:8000`.
 
 ## Content and integration
 
-The brand introduction plays automatically once per browser tab session. “Watch intro” on the homepage replays it. Pause freezes the motion, and selecting a progress tick holds the completed product scene until Play is pressed. Set `NEXT_PUBLIC_INTRO=off` before starting development or building the static export to disable it. Copy, scene timings and playback speed are in `src/components/intro/config.ts`.
+The brand introduction plays automatically on a homepage load once per browser tab session. “Watch intro” on the homepage replays it. Pause freezes the motion, and selecting a progress tick holds the completed product scene until Play is pressed. Set `NEXT_PUBLIC_INTRO=off` before starting development or building the static export to disable it. Copy, scene timings and playback speed are in `src/components/intro/config.ts`.
 
 - `src/data/catalog.ts` contains the product, solution and company content.
 - `src/data/previews.ts` supplies the illustrative product interfaces.
 - `src/lib/inquiries.ts` sends contact and demo requests to Django. `shared/lead-topics.json` supplies the catalogue names and accepted interest slugs.
+- `src/lib/recruitment.ts` connects Careers to the Django job listings and application API.
 - `deploy/` contains the Ubuntu Nginx, Gunicorn and systemd templates.
 
 ## Artwork

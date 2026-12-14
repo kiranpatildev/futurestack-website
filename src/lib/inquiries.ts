@@ -1,4 +1,5 @@
 import { products, solutions } from '@/data/catalog';
+import { apiOrigin } from './api-origin';
 
 export interface Inquiry {
   name: string;
@@ -21,11 +22,6 @@ export class SubmissionError extends Error {
     super(message);
   }
 }
-
-const apiOrigin = (
-  process.env.NEXT_PUBLIC_API_ORIGIN ??
-  (process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:8000' : '')
-).replace(/\/+$/, '');
 
 export async function submitInquiry(
   inquiry: Inquiry,
