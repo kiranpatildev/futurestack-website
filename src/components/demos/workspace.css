@@ -55,7 +55,6 @@
 .live-choices { display: flex; flex-wrap: wrap; gap: 5px; }
 .live-choices button[aria-pressed="true"] { color: var(--demo-accent); background: var(--demo-soft); border-color: var(--demo-accent); box-shadow: inset 0 -2px var(--demo-accent); }
 .live-state { font-size: .8rem; font-weight: 620; color: var(--demo-accent); }
-.explorer-menu-viewport .live-top { min-height: 51px; padding-block: 7px; }
 @container live-workspace (max-width: 450px) {
   .live-choices button { min-height: 42px; flex: 1 0 auto; padding-inline: 7px; }
   .live-action { min-height: 44px; }

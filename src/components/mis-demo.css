@@ -1052,23 +1052,3 @@
 }
 .mis-demo[data-expanded='false'] .mis-grid { min-height: 470px; }
 .mis-demo[data-expanded='false'] .mis-main { min-height: 0; }
-
-.explorer-menu-viewport .mis-toolbar {
-  padding-inline: 8px;
-  margin-bottom: 3px;
-}
-.explorer-menu-viewport .mis-attention-bar {
-  padding-block: 5px;
-}
-.explorer-menu-viewport .mis-attention-badge {
-  font-size: 12px;
-}
-.explorer-menu-viewport .mis-header {
-  padding-block: 6px;
-}
-.explorer-menu-viewport .mis-main {
-  padding-block: 9px;
-}
-.explorer-menu-viewport .mis-heading {
-  margin-bottom: 7px;
-}
