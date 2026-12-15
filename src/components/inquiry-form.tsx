@@ -3,7 +3,7 @@
 import { ArrowRight, Check, Copy } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
-import { products, solutions } from '@/data/catalog';
+import { products, solutions, walkthrough } from '@/data/catalog';
 import {
   type Inquiry,
   type InquiryField,
@@ -113,7 +113,7 @@ function Form({ initialInterest, demo }: { initialInterest: string; demo: boolea
       aria-busy={busy}
     >
       <div className="form-heading">
-        <h2>{demo ? 'Request a demo' : 'Tell us about your project'}</h2>
+        <h2>{demo ? walkthrough.label : 'Tell us about your project'}</h2>
         <p>Required fields are marked with an asterisk.</p>
       </div>
       <label>
@@ -175,7 +175,7 @@ function Form({ initialInterest, demo }: { initialInterest: string; demo: boolea
           type="submit"
           disabled={busy || Boolean(reference) || !verificationAvailable}
         >
-          {busy ? 'Sending…' : demo ? 'Request a demo' : 'Send inquiry'}{' '}
+          {busy ? 'Sending…' : demo ? walkthrough.submit : 'Send inquiry'}{' '}
           <ArrowRight size={17} aria-hidden="true" />
         </button>
         {!verificationAvailable && <p>Online inquiries are temporarily unavailable.</p>}

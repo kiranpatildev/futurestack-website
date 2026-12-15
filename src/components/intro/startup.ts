@@ -1,3 +1,5 @@
+import { demoExplorer } from '@/data/catalog';
+
 export const introSessionKey = 'futurestack.brand-intro.v3';
 export const introStartupClass = 'intro-starting';
 
@@ -10,6 +12,7 @@ export const introStartupScript = (brandEnabled: boolean) => `(() => {
     return;
   }
   if (!${brandEnabled} || location.pathname !== '/') return;
+  if (location.pathname + location.hash === ${JSON.stringify(demoExplorer.href)}) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try {
     if (sessionStorage.getItem(${JSON.stringify(introSessionKey)})) return;

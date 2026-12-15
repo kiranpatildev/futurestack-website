@@ -7,6 +7,8 @@ export const script = {
   assigned: 72,
 };
 
+export const scoreDisclaimer = 'Changing a score in this demo leaves the scanned answer sheet unchanged.';
+
 export const scans = [
   {
     asset: 'lighting',

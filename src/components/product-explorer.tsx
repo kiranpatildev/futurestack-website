@@ -53,7 +53,7 @@ export function ProductExplorer() {
               <p className="explorer-description">{product.description}</p>
               <Link className="button button-primary" aria-label={`Explore product: ${product.name}`} href={productHref(product.slug)} prefetch={false}>Explore product <ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
-            <figure className="explorer-figure"><ProductPreview slug={product.slug} eager={activated} /><figcaption>Conceptual preview with sample data</figcaption></figure>
+            <ProductPreview slug={product.slug} eager={activated} />
           </div>}
         </div>)}
       </div>

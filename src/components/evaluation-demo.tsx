@@ -10,7 +10,6 @@ import {
   ClipboardCheck,
   Download,
   FileCheck2,
-  FileStack,
   Flag,
   Minus,
   PenLine,
@@ -29,7 +28,8 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { formatMarks, marksDistribution, scans, script } from '@/data/evaluation-demo';
+import { sampleDataLabel } from '@/data/catalog';
+import { formatMarks, marksDistribution, scans, scoreDisclaimer, script } from '@/data/evaluation-demo';
 import './evaluation-demo.css';
 
 const workspaces = [
@@ -295,7 +295,7 @@ function Rubric({
           </li>
         ))}
       </ul>
-      <p className="eval-footnote">Demo scores are separate from the scan markings.</p>
+      <p className="eval-footnote">{scoreDisclaimer}</p>
     </section>
   );
 }
@@ -572,12 +572,10 @@ export function EvaluationDemo({ expanded }: { expanded: boolean }) {
           <div>
             <strong>Evaluation desk</strong>
             <small>
-              {script.subject} · {script.batch}
+              {script.subject} · {script.batch} · Script {script.id}
             </small>
           </div>
-          <span className="eval-script">
-            <FileStack size={14} aria-hidden="true" /> Script {script.id}
-          </span>
+          <span className="demo-sample-badge">{sampleDataLabel}</span>
         </header>
         <div className="eval-tabs" role="tablist" aria-label="Evaluation workspaces">
           {workspaces.map(({ title, icon: Icon }, index) => (
@@ -599,12 +597,6 @@ export function EvaluationDemo({ expanded }: { expanded: boolean }) {
               <span>{title}</span>
             </button>
           ))}
-        </div>
-        <div className="eval-context">
-          <span>
-            <i /> Interactive demo
-          </span>
-          <span>Sample data</span>
         </div>
         {workspaces.map(({ title }, index) => (
           <div

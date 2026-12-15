@@ -16,6 +16,7 @@ export type Metric = { label: string; values: Pair<string>; context: string; ico
 type Status =
   | 'On track'
   | 'Complete'
+  | 'Approved'
   | 'Paid'
   | 'Published'
   | 'Verified'
@@ -52,6 +53,16 @@ export type Role = {
 export const institutionName = 'Aarohan Institute of Engineering';
 export const academicYear = '2025–26';
 export const termLabels = ['Semester I', 'Semester II'] as const;
+
+export const approvalDemo = {
+  action: 'Approve request',
+  approved: 'Approved',
+  confirmation: 'Sample request approved.',
+  pending: (count: number) => {
+    if (count === 0) return 'All sample requests have been approved.';
+    return count === 1 ? '1 sample request awaits review.' : `${count} sample requests await review.`;
+  },
+} as const;
 
 const metric = (
   label: string,
@@ -484,6 +495,7 @@ export const roles: Role[] = [
 export const statusTone: Record<Status, Tone> = {
   'On track': 'green',
   Complete: 'green',
+  Approved: 'green',
   Paid: 'green',
   Published: 'green',
   Verified: 'green',

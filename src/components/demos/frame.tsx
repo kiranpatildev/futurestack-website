@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { sampleDataLabel } from '@/data/catalog';
 import './workspace.css';
 
 export type DemoProps = { expanded: boolean };
@@ -14,7 +15,7 @@ export function DemoFrame({ theme, expanded, icon, name, context, children }: De
     <div className="live-top">
       <span className="live-brand-mark">{icon}</span>
       <div className="live-brand"><strong>{name}</strong><span>{context}</span></div>
-      <span className="live-sample">Sample data</span>
+      <span className="demo-sample-badge">{sampleDataLabel}</span>
     </div>
     {children}
   </section>;

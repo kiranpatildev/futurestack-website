@@ -4,7 +4,7 @@ import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { products, productHref, solutions, solutionHref } from '@/data/catalog';
+import { demoExplorer, products, productHref, solutions, solutionHref } from '@/data/catalog';
 import { Brand } from './brand';
 
 const sections = [
@@ -88,7 +88,7 @@ export function SiteHeader() {
 
 function HeaderActions({ onClick }: { onClick: () => void }) {
   return <>
-    <Link className="button button-soft" href="/products/#explorer" onClick={onClick}>View demo</Link>
+    <Link className="button button-soft" href={demoExplorer.href} onClick={onClick} prefetch={false}>{demoExplorer.label}</Link>
     <Link className="button button-primary" href="/contact/" onClick={onClick}>Contact us <ArrowUpRight size={15} aria-hidden="true" /></Link>
   </>;
 }

@@ -1,6 +1,6 @@
-.mis-demo {
+.mis-demo,
+.mis-role-select {
   --attn: #ff5a1f;
-  --attn-hover: #e84a10;
   --attn-tint: #fff1ea;
   --attn-line: #ffc9b0;
   --ink: #14171f;
@@ -10,6 +10,8 @@
   --mis-muted: #3a4150;
   --mis-border: #dfe6f0;
   --mis-bg: #f5f7fb;
+}
+.mis-demo {
   --tone: var(--mis-blue);
   --tint: #eff6ff;
   container: mis-demo / inline-size;
@@ -42,7 +44,6 @@
   outline: 2px solid var(--mis-blue);
   outline-offset: 2px;
 }
-.mis-toolbar,
 .mis-header,
 .mis-brand,
 .mis-header-actions,
@@ -54,55 +55,6 @@
   display: flex;
   align-items: center;
 }
-.mis-toolbar {
-  min-height: 45px;
-  justify-content: flex-end;
-  gap: 6px 10px;
-  margin-bottom: 8px;
-}
-.mis-attention-bar {
-  display: grid;
-  grid-template-columns: max-content 8px minmax(0, 1fr) max-content;
-  align-items: center;
-  gap: 4px 9px;
-  margin: -1px -1px 0;
-  padding: 7px 11px;
-  border: 1px solid #cbd8ea;
-  border-radius: 14px 14px 0 0;
-  background: #f2f5fc;
-  color: var(--ink);
-}
-.mis-demo[data-attention='true'] .mis-attention-bar {
-  border-color: var(--attn-line);
-  background: var(--attn-tint);
-}
-.mis-attention-badge {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--mis-deep);
-  color: #fff;
-  font-size: 19px;
-  font-weight: 740;
-  line-height: 1.2;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.mis-demo[data-attention='true'] .mis-attention-badge {
-  background: var(--attn);
-}
-.mis-attention-bar p {
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 610;
-}
-.mis-attention-bar small {
-  padding: 2px 6px;
-  border: 1px solid var(--mis-border);
-  border-radius: 4px;
-  background: #fff;
-  font-size: 12px;
-  color: var(--mis-muted);
-}
 .mis-attention-dot {
   display: block;
   width: 7px;
@@ -110,9 +62,6 @@
   flex: 0 0 7px;
   border-radius: 50%;
   background: var(--attn);
-}
-.mis-demo[data-attention='false'] .mis-attention-bar .mis-attention-dot {
-  visibility: hidden;
 }
 .mis-header-actions {
   gap: 7px;
@@ -157,10 +106,10 @@
   background: #fff;
   box-shadow: 0 2px 6px #163b9121;
   padding: 15px 29px 3px 9px;
-  height: 40px;
+  height: 44px;
   font-weight: 680;
 }
-.mis-demo[data-attention='true'] .mis-role-select select {
+.mis-role-select[data-attention='true'] select {
   border: 2px solid var(--attn);
 }
 .mis-role-select > svg {
@@ -172,11 +121,13 @@
 }
 .mis-role-select {
   border-radius: 10px;
+  color: var(--mis-ink);
+  font: 400 13px/1.42 var(--sans);
   transition: transform 160ms ease;
 }
 .mis-app {
-  border: 1px solid #cbd8ea;
-  border-radius: 14px;
+  border: var(--product-demo-border, 1px solid #cbd8ea);
+  border-radius: var(--product-demo-radius, 14px);
   background: var(--mis-bg);
   box-shadow:
     0 14px 32px #163b9124,
@@ -193,10 +144,13 @@
   padding: 9px 13px;
   background: var(--mis-blue);
   color: #fff;
-  border-radius: 0;
+  border-radius: calc(var(--product-demo-radius, 14px) - 1px) calc(var(--product-demo-radius, 14px) - 1px) 0 0;
 }
 .mis-header :focus-visible {
   outline-color: #fff;
+}
+.mis-header > .demo-sample-badge {
+  margin-inline-start: 0;
 }
 .mis-brand {
   min-width: 0;
@@ -418,48 +372,11 @@
   border-color: var(--attn-line);
   font-weight: 660;
 }
-.mis-coach {
-  display: grid;
-  justify-items: start;
-  gap: 5px;
-  margin-top: 5px;
-}
-.mis-coach[data-visible='false'] {
-  visibility: hidden;
-}
-.mis-demo .mis-try {
-  gap: 6px;
-  width: 100%;
-  min-height: 34px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 5px 7px;
-  color: #fff;
-  background: var(--attn);
-  text-align: left;
-  line-height: 1.2;
-  font-size: 19px;
-  font-weight: 740;
-}
-.mis-demo .mis-try:hover {
-  background: var(--attn-hover);
-}
-.mis-try svg {
-  margin-left: auto;
-  flex: none;
-}
-.mis-coach-tip {
-  padding: 4px 7px;
-  border-radius: 6px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 12px;
-}
 @media (prefers-reduced-motion: no-preference) {
   .mis-demo[data-attention='true'][data-in-view='true'] .mis-attention-dot {
     animation: mis-attention-ring 1.5s ease-out 3;
   }
-  .mis-demo[data-attention='true'][data-in-view='true'] .mis-role-select {
+  .mis-role-select[data-attention='true'][data-in-view='true'] {
     animation: mis-attention-ring 1.8s ease-out 3;
   }
   @keyframes mis-attention-ring {
@@ -683,6 +600,7 @@
   flex: none;
 }
 .mis-task button,
+.mis-approve,
 .mis-return {
   gap: 5px;
   justify-content: space-between;
@@ -710,7 +628,8 @@
   background: var(--mis-deep);
   border-color: var(--mis-deep);
 }
-.mis-return:hover {
+.mis-return:hover,
+.mis-approve:not([aria-disabled='true']):hover {
   background: #e3eeff;
   border-color: #adc5f2;
 }
@@ -722,11 +641,11 @@
     box-shadow 150ms ease,
     transform 150ms ease;
 }
-.mis-demo :is(.mis-task button, .mis-notice-item, .mis-try) svg,
+.mis-demo :is(.mis-task button, .mis-notice-item) svg,
 .mis-nav-chevron {
   transition: transform 150ms ease;
 }
-.mis-demo :is(.mis-task button, .mis-notice-item, .mis-try):is(:hover, :focus-visible) svg,
+.mis-demo :is(.mis-task button, .mis-notice-item):is(:hover, :focus-visible) svg,
 .mis-sidebar nav button:is(:hover, :focus-visible) .mis-nav-chevron {
   transform: translateX(2px);
 }
@@ -820,6 +739,16 @@
   font-weight: 620;
   margin-bottom: 2px;
   color: var(--mis-deep);
+}
+.mis-approve {
+  min-height: 40px;
+  margin-top: 8px;
+}
+.mis-approve[aria-disabled='true'] {
+  cursor: default;
+  color: #15713b;
+  border-color: #c7e4d0;
+  background: #eaf8ef;
 }
 .mis-records th:first-child {
   width: 43%;
@@ -954,35 +883,14 @@
   .mis-sidebar .mis-nav-chevron {
     display: none;
   }
-  .mis-demo .mis-try {
-    width: fit-content;
-    padding-inline: 9px;
-  }
-  .mis-coach {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-  }
 }
 @container mis-demo (max-width: 430px) {
   .mis-grid {
     min-height: 836px;
   }
-  .mis-toolbar {
-    flex-wrap: wrap;
-  }
-  .mis-attention-bar {
-    grid-template-columns: max-content 8px minmax(0, 1fr);
-  }
-  .mis-attention-bar p {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    font-size: 12px;
-  }
-  .mis-attention-bar small {
-    justify-self: end;
-  }
   .mis-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     padding: 8px;
   }
   .mis-window-dots {
@@ -995,7 +903,14 @@
     width: 17px;
   }
   .mis-header-actions {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
     gap: 2px;
+  }
+  .mis-header > .demo-sample-badge {
+    grid-row: 1;
+    grid-column: 2;
   }
   .mis-header-avatar {
     display: none !important;

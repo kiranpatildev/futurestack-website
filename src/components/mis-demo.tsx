@@ -21,7 +21,10 @@ import {
 } from 'lucide-react';
 import { animate, motion, useReducedMotion } from 'motion/react';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { sampleDataLabel } from '@/data/catalog';
 import {
+  approvalDemo,
   academicYear,
   institutionName,
   roles,
@@ -110,7 +113,13 @@ function SampleChart({ chart, term }: { chart: Chart; term: Term }) {
   );
 }
 
-function Records({ workspace, term, compact }: { workspace: Workspace; term: Term; compact: boolean }) {
+function Records({ workspace, term, compact, approved, onApprove }: {
+  workspace: Workspace;
+  term: Term;
+  compact: boolean;
+  approved?: ReadonlySet<string>;
+  onApprove?: (name: string) => void;
+}) {
   const [openRecord, setOpenRecord] = useState<number | null>(null);
   const id = useId();
 
@@ -127,7 +136,11 @@ function Records({ workspace, term, compact }: { workspace: Workspace; term: Ter
         </thead>
         <tbody>
           {workspace.rows.map((record, index) => {
-            const status = record.statuses[term];
+            const statusFor = (period: number) => (
+              record.statuses[period] === 'In review' && approved?.has(record.name)
+                ? approvalDemo.approved : record.statuses[period]
+            );
+            const status = statusFor(term);
             const expanded = openRecord === index;
             const detailId = `${id}-record-${index}`;
             return (
@@ -165,13 +178,30 @@ function Records({ workspace, term, compact }: { workspace: Workspace; term: Ter
                             <dt>{label}</dt>
                             <dd>
                               <strong>{record.values[i]}</strong>{' '}
-                              <span className="mis-status" data-tone={statusTone[record.statuses[i]]}>
-                                {record.statuses[i]}
+                              <span className="mis-status" data-tone={statusTone[statusFor(i)]}>
+                                {statusFor(i)}
                               </span>
                             </dd>
                           </div>
                         ))}
                       </dl>
+                      {onApprove && record.statuses[term] === 'In review' && (
+                        <>
+                          <button
+                            type="button"
+                            className="mis-approve"
+                            aria-disabled={status === approvalDemo.approved}
+                            onClick={() => {
+                              if (status !== approvalDemo.approved) onApprove(record.name);
+                            }}
+                          >
+                            {status === approvalDemo.approved ? approvalDemo.approved : approvalDemo.action}
+                          </button>
+                          <span className="sr-only" role="status">
+                            {status === approvalDemo.approved && approvalDemo.confirmation}
+                          </span>
+                        </>
+                      )}
                     </td>
                   </tr>
                 )}
@@ -250,10 +280,11 @@ function initials(name: string) {
     .join('');
 }
 
-export function MisDemo({ expanded }: { expanded: boolean }) {
+export function MisDemo({ expanded, toolbar }: { expanded: boolean; toolbar?: HTMLDivElement | null }) {
   const [roleIndex, setRoleIndex] = useState(0);
   const [term, setTerm] = useState<Term>(1);
   const [section, setSection] = useState(-1);
+  const [approved, setApproved] = useState<ReadonlySet<string>>(() => new Set());
   const [showNotice, setShowNotice] = useState(false);
   const [showAttention, setShowAttention] = useState(true);
   const [visible, setVisible] = useState(false);
@@ -270,6 +301,11 @@ export function MisDemo({ expanded }: { expanded: boolean }) {
   const overview = section === -1;
   const guide = showAttention && roleIndex === 0 && overview;
   const animateData = visible && reduceMotion === false;
+  const approvalWorkspace = role.workspaces[role.notice.workspace];
+  const canApprove = roleIndex === 0 && current === approvalWorkspace;
+  const noticeText = roleIndex === 0 && term === 1 && approved.size
+    ? approvalDemo.pending(approvalWorkspace.rows.filter(row => row.statuses[term] === 'In review' && !approved.has(row.name)).length)
+    : role.notice.text[term];
 
   useEffect(() => {
     try {
@@ -290,11 +326,13 @@ export function MisDemo({ expanded }: { expanded: boolean }) {
   }, []);
 
   function goTo(index: number, focusHeading = false) {
+    const trigger = document.activeElement;
     setSection(index);
     setShowNotice(false);
     window.requestAnimationFrame(() => {
       const title = heading.current;
-      if (!title) return;
+      const active = document.activeElement;
+      if (!title || (active !== trigger && active !== document.body)) return;
       if (focusHeading) title.focus({ preventScroll: true });
       if ((focusHeading || index >= 0) && title.getBoundingClientRect().bottom > window.innerHeight) {
         title.scrollIntoView({ block: 'nearest' });
@@ -311,6 +349,29 @@ export function MisDemo({ expanded }: { expanded: boolean }) {
       // The current demo can still dismiss the guidance.
     }
   }
+
+  const roleControl = (
+    <div className="mis-select mis-role-select" data-attention={showAttention} data-in-view={visible}>
+      <label htmlFor={roleSelectId} className="mis-role-label">
+        View as
+      </label>
+      <select
+        id={roleSelectId}
+        value={roleIndex}
+        onChange={(event) => {
+          setRoleIndex(Number(event.target.value));
+          goTo(-1);
+        }}
+      >
+        {roles.map((item, index) => (
+          <option value={index} key={item.label}>
+            {item.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={15} aria-hidden="true" />
+    </div>
+  );
 
   return (
     <section
@@ -333,28 +394,7 @@ export function MisDemo({ expanded }: { expanded: boolean }) {
         }
       }}
     >
-      <div className="mis-toolbar">
-        <div className="mis-select mis-role-select">
-          <label htmlFor={roleSelectId} className="mis-role-label">
-            View as
-          </label>
-          <select
-            id={roleSelectId}
-            value={roleIndex}
-            onChange={(event) => {
-              setRoleIndex(Number(event.target.value));
-              goTo(-1);
-            }}
-          >
-            {roles.map((item, index) => (
-              <option value={index} key={item.label}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={15} aria-hidden="true" />
-        </div>
-      </div>
+      {toolbar ? createPortal(roleControl, toolbar) : roleControl}
       <div
         className="mis-app"
         ref={frame}
@@ -366,12 +406,6 @@ export function MisDemo({ expanded }: { expanded: boolean }) {
           }
         }}
       >
-        <div className="mis-attention-bar">
-          <span className="mis-attention-badge">Try it</span>
-          <span className="mis-attention-dot" aria-hidden="true" />
-          <p>Switch roles, open a department, or approve a request.</p>
-          <small>Sample data</small>
-        </div>
         <header className="mis-header">
           <span className="mis-window-dots" aria-hidden="true">
             <i />
@@ -420,6 +454,7 @@ export function MisDemo({ expanded }: { expanded: boolean }) {
               {initials(role.name)}
             </span>
           </div>
+          <span className="demo-sample-badge">{sampleDataLabel}</span>
           {showNotice && (
             <aside id={noticeId} className="mis-notice" aria-label="Notifications">
               <div>
@@ -442,7 +477,7 @@ export function MisDemo({ expanded }: { expanded: boolean }) {
               >
                 <span>
                   <strong>{role.notice.title}</strong>
-                  <span>{role.notice.text[term]}</span>
+                  <span>{noticeText}</span>
                 </span>
                 <ArrowRight size={15} aria-hidden="true" />
               </button>
@@ -474,20 +509,6 @@ export function MisDemo({ expanded }: { expanded: boolean }) {
                 </button>
               ))}
             </nav>
-            <div className="mis-coach" data-visible={guide} inert={!guide}>
-              <button
-                type="button"
-                className="mis-try"
-                aria-describedby={`${id}-coach`}
-                onClick={() => goTo(role.notice.workspace, true)}
-              >
-                <span>Try it: open Approvals</span>
-                <ArrowRight size={13} aria-hidden="true" />
-              </button>
-              <span className="mis-coach-tip" id={`${id}-coach`}>
-                Click to open Approvals
-              </span>
-            </div>
           </aside>
           <div className="mis-main" id={workspaceId}>
             <motion.div
@@ -537,7 +558,7 @@ export function MisDemo({ expanded }: { expanded: boolean }) {
                       </span>
                       <div>
                         <h4>{role.notice.title}</h4>
-                        <p className="mis-muted">{role.notice.text[term]}</p>
+                        <p className="mis-muted">{noticeText}</p>
                       </div>
                       <button type="button" onClick={() => goTo(role.notice.workspace, true)}>
                         Open {role.workspaces[role.notice.workspace].title}{' '}
@@ -549,7 +570,13 @@ export function MisDemo({ expanded }: { expanded: boolean }) {
                 </>
               ) : (
                 <>
-                  <Records workspace={current} term={term} compact={false} />
+                  <Records
+                    workspace={current}
+                    term={term}
+                    compact={false}
+                    approved={canApprove ? approved : undefined}
+                    onApprove={canApprove ? name => setApproved(previous => new Set([...previous, name])) : undefined}
+                  />
                   <button className="mis-return" type="button" onClick={() => goTo(-1, true)}>
                     <ArrowLeft size={14} aria-hidden="true" /> Back to overview
                   </button>

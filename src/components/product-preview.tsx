@@ -1,9 +1,11 @@
 'use client';
 
+import { ArrowUpRight, Info, RotateCcw } from 'lucide-react';
+import Link from 'next/link';
 import { type ComponentType, useEffect, useRef, useState } from 'react';
-import type { Product } from '@/data/catalog';
+import { demoControls, inquiryHref, productDemoDisclaimer, walkthrough, type Product } from '@/data/catalog';
 
-type Demo = ComponentType<{ expanded: boolean }>;
+type Demo = ComponentType<{ expanded: boolean; toolbar?: HTMLDivElement | null }>;
 const demos = {
   'mis-analytics': () => import('./mis-demo').then(module => module.MisDemo),
   'digital-evaluation': () => import('./evaluation-demo').then(module => module.EvaluationDemo),
@@ -15,8 +17,10 @@ const demos = {
 
 export function ProductPreview({ slug, expanded = false, eager = false }: { slug: Product['slug']; expanded?: boolean; eager?: boolean }) {
   const frame = useRef<HTMLDivElement>(null);
+  const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
   const [Demo, setDemo] = useState<Demo>();
   const [failed, setFailed] = useState(false);
+  const [resetCount, setResetCount] = useState(0);
 
   useEffect(() => {
     if (Demo || failed || !frame.current) return;
@@ -50,9 +54,38 @@ export function ProductPreview({ slug, expanded = false, eager = false }: { slug
     };
   }, [Demo, eager, failed, slug]);
 
-  return <div className="product-demo-mount" ref={frame} data-product={slug} data-expanded={expanded}>
-    {Demo && <Demo expanded={expanded} />}
-    {!Demo && !failed && <div className="demo-placeholder" aria-hidden="true"><span /><span /><span /></div>}
-    {failed && <div className="demo-placeholder" role="status">The interactive demo couldn’t load. <button type="button" className="text-link" onClick={() => window.location.reload()}>Reload this page</button></div>}
+  return <div className="product-demo">
+    <div className="product-demo-tools">
+      <p>{demoControls.hints[slug]}</p>
+      <div className="product-demo-actions">
+        {slug === 'mis-analytics' && <div className="product-demo-control-slot" ref={setToolbar} />}
+        <button className="product-demo-reset" type="button" disabled={!Demo} onClick={() => setResetCount(count => count + 1)}>
+          <RotateCcw size={14} aria-hidden="true" /> {demoControls.reset}
+        </button>
+      </div>
+      <span className="sr-only" role="status" aria-atomic="true">
+        {resetCount > 0 && demoControls.announcements[resetCount % 2]}
+      </span>
+    </div>
+    <figure className="product-demo-figure">
+      <div className="product-demo-mount" ref={frame} data-product={slug} data-expanded={expanded}>
+        {Demo && <Demo key={resetCount} expanded={expanded} toolbar={toolbar} />}
+        {!Demo && !failed && <div className="demo-placeholder" aria-hidden="true"><span /><span /><span /></div>}
+        {failed && <div className="demo-placeholder" role="status">The interactive demo couldn’t load. <button type="button" className="text-link" onClick={() => window.location.reload()}>Reload this page</button></div>}
+      </div>
+      <figcaption>
+        <Info size={16} aria-hidden="true" />
+        <span>{productDemoDisclaimer}</span>
+      </figcaption>
+    </figure>
+    <div className="product-walkthrough">
+      <div className="product-walkthrough-copy">
+        <h3>{walkthrough.prompt}</h3>
+        <p>{walkthrough.supportingLine}</p>
+      </div>
+      <Link className="button button-primary" href={inquiryHref(slug, true)} prefetch={false}>
+        {walkthrough.label} <ArrowUpRight size={16} aria-hidden="true" />
+      </Link>
+    </div>
   </div>;
 }

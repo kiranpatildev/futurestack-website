@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
-import { type Product, type Solution, inquiryHref } from '@/data/catalog';
+import { type Product, type Solution, inquiryHref, walkthrough } from '@/data/catalog';
 import { Eyebrow } from './editorial';
 import { CatalogIcon } from './icons';
+import { ProductContext } from './product-context';
 import { ProductPreview } from './product-preview';
 import { ContactBand } from './site-footer';
 
@@ -30,7 +31,7 @@ export function DetailPage({ kind, item, hero }: DetailProps) {
           <div><Eyebrow>{item.name}</Eyebrow><h1>{item.headline}</h1><p>{item.description}</p>
             <div className="actions">
               {demo && <a className="button button-primary" href={`#${demo[0]}`}>Try the interactive demo <ArrowDown size={16} aria-hidden="true" /></a>}
-              <Link className={`button ${demo ? 'button-outline' : 'button-primary'}`} href={inquiryHref(item.slug, product)}>{product ? 'Request a demo' : 'Discuss your project'} <ArrowUpRight size={18} aria-hidden="true" /></Link>
+              <Link className={`button ${demo ? 'button-outline' : 'button-primary'}`} href={inquiryHref(item.slug, product)}>{product ? walkthrough.label : 'Discuss your project'} <ArrowUpRight size={18} aria-hidden="true" /></Link>
             </div>
           </div>
           <div className="detail-emblem" aria-hidden="true"><CatalogIcon name={item.icon} size={98} /></div>
@@ -46,9 +47,10 @@ export function DetailPage({ kind, item, hero }: DetailProps) {
               <h2 className="section-title" id={`${demo[0]}-heading`}>{demo[1]}</h2>
               <p className="section-description">{demo[2]}</p>
             </div>
-            {isMis && <Link className="button button-outline" href={inquiryHref(item.slug, true)}>Request a demo <ArrowUpRight size={16} aria-hidden="true" /></Link>}
+            {isMis && <Link className="button button-outline" href={inquiryHref(item.slug, true)}>{walkthrough.label} <ArrowUpRight size={16} aria-hidden="true" /></Link>}
           </div>
           <ProductPreview key={item.slug} slug={item.slug} expanded eager={isMis} />
+          <ProductContext slug={item.slug} />
         </div>
       </section>
     )}

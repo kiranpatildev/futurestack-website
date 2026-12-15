@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { Eyebrow } from '@/components/editorial';
 import { InquiryForm } from '@/components/inquiry-form';
+import { walkthrough } from '@/data/catalog';
 
-export const metadata: Metadata = { title: 'Contact', description: 'Talk to FutureStack about an education product, request a demo, or discuss a custom technology project.' };
+export const metadata: Metadata = { title: 'Contact', description: walkthrough.contactDescription };
 
 export default function ContactPage() {
   return <section className="paper section-pad contact-page"><div className="shell contact-layout">

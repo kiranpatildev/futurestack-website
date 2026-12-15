@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUpRight, Check, ClipboardList, Files, Mail, Sheet } from 'lucide-react';
 import Link from 'next/link';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { inquiryHref } from '@/data/catalog';
+import { inquiryHref, walkthrough } from '@/data/catalog';
 import './mis-intro.css';
 
 const beats = [
@@ -181,7 +181,7 @@ export function MisIntro() {
       <p className="mis-story-subline">Bring academic, administrative and financial work into one management platform.</p>
       <div className="actions">
         <a className="button button-primary" href={`#${demoId}`}>Explore the MIS <ArrowDown size={16} aria-hidden="true" /></a>
-        <Link className="button button-outline" href={inquiryHref('mis-analytics', true)}>Request a demo <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <Link className="button button-outline" href={inquiryHref('mis-analytics', true)}>{walkthrough.label} <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
     </div>
     <dialog ref={dialog} className="mis-intro-dialog" aria-label="Introducing FutureStack MIS" data-resolved={resolved}
