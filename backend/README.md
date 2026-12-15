@@ -49,7 +49,13 @@ A new lead returns HTTP 201. A successful replay of the same key and payload ret
 {"ok":false,"error":{"code":"invalid_input","message":"Check the highlighted fields.","fields":{"email":["Enter a valid email address."]}}}
 ~~~
 
-## Django Admin
+## FutureStack Console
+
+Open `/admin/` with an existing Django staff account. The overview links to filtered records in workspaces the account can view. Enquiries in progress are contacted, scheduled for a demo, at proposal, or negotiating. Applications awaiting review have New status. Active job openings use the same deadline rule as the public job listing. Notification totals reflect the same lead and recruitment permissions as the notification list.
+
+The Console uses Django's existing admin routes, forms, actions and permission model. Candidates' PDFs are opened from private, permission-checked downloads. For a Console-only release on the VPS, run `python backend/manage.py collectstatic --noinput` using the existing deployment environment, then restart `futurestack-web`. The stylesheet, logo and font are served under the existing `/django-static/` location. This release has no database migrations, new settings, or frontend build step.
+
+To run the Console regression tests locally, use `python backend/manage.py test futurestack.console`. Include `leads recruitment` to exercise the existing operational workflows.
 
 Give staff model permissions through a Django group. Use `view_lead` for read-only access and `change_lead` for assignment, follow-ups and status updates. Add `view_leadnote`, `add_leadnote`, and `view_leadactivity` as appropriate. Give `export_lead` only to users authorized to download customer information. CSV export escapes cells that spreadsheet apps could interpret as formulas. For Telegram operations, combine `view_notificationjob` with `retry_notificationjob` for users authorized to requeue failures. Manage user accounts and groups separately through Django’s built-in admin.
 

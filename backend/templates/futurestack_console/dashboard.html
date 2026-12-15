@@ -1,0 +1,98 @@
+{% extends "admin/base_site.html" %}
+
+{% block bodyclass %}{{ block.super }} console-home{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+  <div id="content-main" class="console-overview">
+    <header class="console-overview-heading">
+      <h1>{{ title }}</h1>
+      <p>Track business enquiries, recruitment, and notification delivery.</p>
+    </header>
+
+    {% if dashboard.groups %}
+      <div class="console-summary">
+        {% for group in dashboard.groups %}
+          <section class="console-panel" aria-labelledby="console-summary-{{ forloop.counter }}">
+            <div class="console-panel-heading">
+              <h2 id="console-summary-{{ forloop.counter }}">{% include "futurestack_console/icon.html" with icon=group.icon %} {{ group.title }}</h2>
+            </div>
+            <ul class="console-metrics" data-count="{{ group.metrics|length }}">
+              {% for metric in group.metrics %}
+                <li><a href="{{ metric.url }}">
+                  <span class="console-metric-label">{{ metric.label }}</span>
+                  <strong>{{ metric.value }}</strong>
+                  {% include "futurestack_console/icon.html" with icon="external" %}
+                </a></li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if dashboard.shows_queues or dashboard.shows_activity %}
+      <div class="console-work">
+        {% if dashboard.shows_queues %}
+        <section class="console-panel" aria-labelledby="console-attention">
+          <div class="console-panel-heading"><h2 id="console-attention">Needs attention</h2></div>
+          {% if dashboard.attention %}
+            <ul class="console-queue">
+              {% for item in dashboard.attention %}
+                <li><a href="{{ item.url }}"><span>{{ item.label }}</span><strong>{{ item.value }}</strong>{% include "futurestack_console/icon.html" with icon="arrow" %}</a></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="console-empty">{% include "futurestack_console/icon.html" with icon="check" %} You’re all caught up in the queues you can access.</p>
+          {% endif %}
+        </section>
+        {% endif %}
+
+        {% if dashboard.shows_activity %}
+          <section class="console-panel" aria-labelledby="console-activity">
+            <div class="console-panel-heading"><h2 id="console-activity">Recent activity</h2></div>
+            {% if dashboard.recent %}
+              <ul class="console-activity">
+                {% for event in dashboard.recent %}
+                  <li><a href="{{ event.url }}">
+                    <span class="console-event"><strong>{{ event.title }}</strong><span>{{ event.label }}</span></span>
+                    <time datetime="{{ event.at|date:'c' }}">{{ event.at|date:"d M Y, H:i" }}</time>
+                    {% include "futurestack_console/icon.html" with icon="arrow" %}
+                  </a></li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="console-empty">Activity from your workspaces will appear here.</p>
+            {% endif %}
+          </section>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if dashboard.delivery %}
+      <section class="console-panel console-delivery" aria-labelledby="console-delivery">
+        <div class="console-panel-heading">
+          <h2 id="console-delivery">{% include "futurestack_console/icon.html" with icon="bell" %} Telegram delivery</h2>
+          <a href="{{ dashboard.delivery.url }}">Notification log {% include "futurestack_console/icon.html" with icon="arrow" %}</a>
+        </div>
+        {% if dashboard.delivery.has_jobs %}
+          <ul class="console-metrics" data-count="{{ dashboard.delivery.metrics|length }}">
+            {% for metric in dashboard.delivery.metrics %}
+              <li><a href="{{ metric.url }}"><span class="console-metric-label">{{ metric.label }}</span><strong>{{ metric.value }}</strong>{% include "futurestack_console/icon.html" with icon="external" %}</a></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="console-empty">No notification jobs in your accessible queues yet.</p>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if not dashboard.groups and not dashboard.shows_queues and not dashboard.delivery %}
+      <section class="console-panel">
+        <div class="console-panel-heading"><h2>No operational workspaces assigned</h2></div>
+        <p class="console-empty">Use the menu to open the areas available to your account. Ask your administrator if you need access to another workspace.</p>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

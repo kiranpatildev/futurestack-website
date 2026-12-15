@@ -8,6 +8,8 @@ from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
+from futurestack.console.presentation import ConsoleModelAdmin, record_cell, status_badge
+
 from .models import CandidateApplication, CandidateNote, CandidateResume, Job, RecruitmentSettings
 
 
@@ -20,12 +22,27 @@ class JobForm(forms.ModelForm):
         return values
 
 
+class JobAvailabilityFilter(admin.SimpleListFilter):
+    title = "availability"
+    parameter_name = "availability"
+
+    def lookups(self, request, model_admin):
+        return (("active", "Accepting applications"),)
+
+    def queryset(self, request, queryset):
+        return queryset.active() if self.value() == "active" else queryset
+
+
 @admin.register(Job)
-class JobAdmin(admin.ModelAdmin):
+class JobAdmin(ConsoleModelAdmin):
     form = JobForm
-    list_display = ("title", "area", "kind", "arrangement", "availability", "deadline", "updated_at")
-    list_filter = ("status", "area", "kind", "arrangement")
+    list_title = "Job openings"
+    list_description = "Draft roles, publish vacancies, and close completed searches."
+    record_title_field = "title"
+    list_display = ("title", "availability", "area", "kind", "arrangement", "deadline", "updated_at")
+    list_filter = (JobAvailabilityFilter, "status", "area", "kind", "arrangement")
     search_fields = ("title", "location", "summary")
+    search_help_text = "Search by role title, location, or description."
     prepopulated_fields = {"slug": ("title",)}
 
     fieldsets = (
@@ -43,8 +60,8 @@ class JobAdmin(admin.ModelAdmin):
     @admin.display(description="Availability", ordering="status")
     def availability(self, obj):
         if obj.status == Job.State.OPEN and obj.deadline and obj.deadline <= timezone.now():
-            return "Deadline passed"
-        return obj.get_status_display()
+            return status_badge("Deadline passed", "amber")
+        return status_badge(obj.get_status_display(), "green" if obj.status == Job.State.OPEN else "neutral")
 
     def save_model(self, request, obj, form, change):
         now = timezone.now()
@@ -57,7 +74,9 @@ class JobAdmin(admin.ModelAdmin):
 
 
 @admin.register(RecruitmentSettings)
-class RecruitmentSettingsAdmin(admin.ModelAdmin):
+class RecruitmentSettingsAdmin(ConsoleModelAdmin):
+    list_title = "Recruitment settings"
+    list_description = "Manage whether FutureStack currently accepts general applications."
     list_display = ("__str__", "general_applications", "updated_at")
     fields = ("general_applications", "updated_at")
     readonly_fields = ("updated_at",)
@@ -105,20 +124,66 @@ class EmploymentFilter(ApplicationChoiceFilter):
     general_field = "employment_preference"
 
 
+class ApplicationTypeFilter(admin.SimpleListFilter):
+    title = "application type"
+    parameter_name = "application_type"
+
+    def lookups(self, request, model_admin):
+        return (("general", "General applications"), ("job", "Job applications"))
+
+    def queryset(self, request, queryset):
+        if self.value() in ("general", "job"):
+            return queryset.filter(job__isnull=self.value() == "general")
+        return queryset
+
+
 @admin.register(CandidateApplication)
-class CandidateApplicationAdmin(admin.ModelAdmin):
-    list_display = ("reference_id", "name", "job", "department", "employment", "status", "submitted_at", "expires_at")
-    list_filter = ("status", DepartmentFilter, EmploymentFilter, "job", "experience_level", "submitted_at", "expires_at")
+class CandidateApplicationAdmin(ConsoleModelAdmin):
+    list_title = "Candidate applications"
+    list_description = "Review candidates for open positions and future opportunities."
+    record_title_field = "name"
+    record_reference_field = "reference_id"
+    list_display = ("candidate", "review_status", "application_for", "department", "employment", "submitted_at", "expires_at")
+    list_filter = (ApplicationTypeFilter, "status", DepartmentFilter, EmploymentFilter, "job",
+                   "experience_level", "submitted_at", "expires_at")
     search_fields = ("name", "email", "job__title", "reference")
+    search_help_text = "Search by reference, candidate name, email, or job title."
     list_select_related = ("job",)
-    fields = (
-        "reference_id", "job", "status", "name", "email", "phone", "location",
+    readonly_fields = (
+        "reference_id", "job", "name", "email", "phone", "location",
         "department", "employment", "experience_level", "education", "skills", "additional_information",
         "github", "linkedin", "portfolio",
         "private_resume", "privacy_version", "submitted_at", "updated_at", "expires_at",
     )
-    readonly_fields = tuple(field for field in fields if field != "status")
+    fieldsets = (
+        ("Review", {"fields": ("status", "job", ("department", "employment"), "private_resume")}),
+        ("Contact", {"fields": ("name", ("email", "phone"), "location")}),
+        ("Background", {"fields": ("experience_level", "education", "skills", "additional_information")}),
+        ("Work links", {"fields": ("github", "linkedin", "portfolio")}),
+        ("Application record", {"fields": (
+            "reference_id", "privacy_version", ("submitted_at", "updated_at"), "expires_at",
+        )}),
+    )
     inlines = (CandidateNoteInline,)
+
+    @admin.display(description="Candidate", ordering="name")
+    def candidate(self, obj):
+        return record_cell(obj.name, obj.email)
+
+    @admin.display(description="Application for", ordering="job__title")
+    def application_for(self, obj):
+        return obj.job.title if obj.job_id else "General application"
+
+    @admin.display(description="Status", ordering="status")
+    def review_status(self, obj):
+        tone = {
+            CandidateApplication.Status.NEW: "blue",
+            CandidateApplication.Status.SELECTED: "green",
+            CandidateApplication.Status.REJECTED: "red",
+            CandidateApplication.Status.WITHDRAWN: "neutral",
+            CandidateApplication.Status.CLOSED: "neutral",
+        }.get(obj.status, "amber")
+        return status_badge(obj.get_status_display(), tone)
 
     @admin.display(description="Department")
     def department(self, obj):
@@ -147,14 +212,22 @@ class CandidateApplicationAdmin(admin.ModelAdmin):
         return [path("<int:object_id>/resume/", self.admin_site.admin_view(self.download_resume),
                      name="recruitment_resume")] + super().get_urls()
 
-    def get_fields(self, request, obj=None):
-        return tuple(field for field in self.fields if field != "private_resume"
-                     or request.user.has_perm("recruitment.download_resume"))
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        if request.user.has_perm("recruitment.download_resume"):
+            return fieldsets
+        return tuple((title, {
+            **options, "fields": tuple(field for field in options["fields"] if field != "private_resume"),
+        }) for title, options in fieldsets)
 
-    @admin.display(description="Private resume")
+    @admin.display(description="Private résumé")
     def private_resume(self, obj):
+        if obj.expires_at <= timezone.now():
+            return "Expired"
+        if not CandidateResume.objects.filter(application=obj).exists():
+            return "No PDF on file"
         url = reverse("admin:recruitment_resume", args=[obj.pk])
-        return format_html('<a href="{}">Download PDF attachment</a>', url)
+        return format_html('<a class="console-file-link" href="{}">Download résumé (PDF) <span aria-hidden="true">↓</span></a>', url)
 
     def download_resume(self, request, object_id):
         if not (self.has_view_permission(request) and request.user.has_perm("recruitment.download_resume")):

@@ -3,12 +3,11 @@ import csv
 from django.contrib import admin, messages
 from django.http import HttpResponse
 
+from futurestack.console.presentation import ConsoleModelAdmin, record_cell, status_badge
+
 from .models import Lead, LeadActivity, LeadNote, NotificationJob
 from .notifications import retry_failed
-
-admin.site.site_header = "FutureStack Admin"
-admin.site.site_title = "FutureStack Admin"
-admin.site.index_title = "Website operations"
+from .workflow import IN_PROGRESS, due_follow_ups
 
 
 class LeadNoteInline(admin.StackedInline):
@@ -43,16 +42,55 @@ def csv_value(value):
     return text
 
 
+class LeadPipelineFilter(admin.SimpleListFilter):
+    title = "pipeline"
+    parameter_name = "pipeline"
+
+    def lookups(self, request, model_admin):
+        return (("in-progress", "In progress"), ("due", "Follow-ups due"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "in-progress":
+            return queryset.filter(status__in=IN_PROGRESS)
+        if self.value() == "due":
+            return due_follow_ups(queryset)
+        return queryset
+
+
 @admin.register(Lead)
-class LeadAdmin(admin.ModelAdmin):
-    list_display = ("reference_id", "organization", "kind", "interest", "status", "assigned_to", "follow_up", "submitted_at")
-    list_filter = ("kind", "status", "interest", "assigned_to", ("follow_up", admin.EmptyFieldListFilter))
+class LeadAdmin(ConsoleModelAdmin):
+    list_title = "Business enquiries"
+    list_description = "Review inbound enquiries, assign owners, and track follow-ups."
+    record_title_field = "organization"
+    record_reference_field = "reference_id"
+    list_display = ("contact", "pipeline_status", "kind", "interest", "assigned_to", "follow_up", "submitted_at")
+    list_filter = (LeadPipelineFilter, "kind", "status", "interest", "assigned_to", ("follow_up", admin.EmptyFieldListFilter))
     list_select_related = ("assigned_to",)
     search_fields = ("reference", "organization", "email", "name")
+    search_help_text = "Search by reference, organisation, contact name, or email."
     date_hierarchy = "submitted_at"
     readonly_fields = ("reference_id", "kind", "name", "organization", "email", "phone", "interest", "message", "submitted_at", "updated_at")
     inlines = (LeadNoteInline, LeadActivityInline)
     actions = ("export_csv",)
+    fieldsets = (
+        ("Pipeline", {"fields": ("status", "assigned_to", "follow_up")}),
+        ("Contact", {"fields": ("organization", ("name", "email"), "phone")}),
+        ("Enquiry", {"fields": (("kind", "interest"), "message")}),
+        ("Record details", {"fields": ("reference_id", ("submitted_at", "updated_at"))}),
+    )
+
+    @admin.display(description="Organisation / contact", ordering="organization")
+    def contact(self, obj):
+        return record_cell(obj.organization, f"{obj.name} · {obj.email}")
+
+    @admin.display(description="Status", ordering="status")
+    def pipeline_status(self, obj):
+        tone = {
+            Lead.Status.NEW: "blue",
+            Lead.Status.CONVERTED: "green",
+            Lead.Status.CLOSED: "neutral",
+        }.get(obj.status, "amber")
+        return status_badge(obj.get_status_display(), tone)
 
     def get_search_results(self, request, queryset, search_term):
         if search_term.upper().startswith("FS-"):
@@ -109,12 +147,24 @@ class LeadAdmin(admin.ModelAdmin):
 
 
 @admin.register(NotificationJob)
-class NotificationJobAdmin(admin.ModelAdmin):
-    list_display = ("__str__", "status", "attempts", "next_attempt_at", "delivered_at", "last_failure")
+class NotificationJobAdmin(ConsoleModelAdmin):
+    list_title = "Notification delivery"
+    list_description = "Review Telegram delivery and retry failed notifications when needed."
+    list_display = ("__str__", "delivery_status", "attempts", "next_attempt_at", "delivered_at", "last_failure")
     list_filter = ("status",)
     list_select_related = ("lead", "application")
     readonly_fields = tuple(field.name for field in NotificationJob._meta.fields)
     actions = ("retry_selected",)
+
+    @admin.display(description="Status", ordering="status")
+    def delivery_status(self, obj):
+        tone = {
+            NotificationJob.Status.PENDING: "blue",
+            NotificationJob.Status.RETRY: "amber",
+            NotificationJob.Status.DELIVERED: "green",
+            NotificationJob.Status.FAILED: "red",
+        }
+        return status_badge(obj.get_status_display(), tone.get(obj.status, "neutral"))
 
     def get_queryset(self, request):
         jobs = super().get_queryset(request)

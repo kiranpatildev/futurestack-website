@@ -1,0 +1,14 @@
+{% extends "admin/change_list.html" %}
+
+{% block breadcrumbs %}
+  {% if console_workspace_title %}
+    <div class="breadcrumbs"><a href="{{ console_overview_url }}">Overview</a> &rsaquo; {{ console_workspace_title }}</div>
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock %}
+
+{% block search %}
+  {{ block.super }}
+  {% if cl.has_filters %}<a class="console-filter-jump" href="#changelist-filter">Jump to filters ↓</a>{% endif %}
+{% endblock %}

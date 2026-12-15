@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} · {% endif %}{{ title }} · {{ site_title }}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} console{% endblock %}
+
+{% block responsive %}
+  {{ block.super }}
+  <link rel="icon" href="{% static 'futurestack_console/futurestack-mark.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'futurestack_console/console.css' %}">
+{% endblock %}
+
+{% block header %}
+  <header id="header" class="console-top">
+    <a href="{% url 'admin:index' %}" class="console-brand">
+      <span class="console-mark" aria-hidden="true"></span>
+      <span>FutureStack <strong>Console</strong></span>
+    </a>
+    {% if has_permission and not request.resolver_match.url_name == 'login' %}
+      <details class="console-mobile-nav">
+        <summary>{% include "futurestack_console/icon.html" with icon="menu" %} Menu</summary>
+        {% include "futurestack_console/navigation.html" %}
+      </details>
+      <div class="console-top-tools">
+        {% if site_url %}<a class="console-site-link" href="{{ site_url }}">View website {% include "futurestack_console/icon.html" with icon="external" %}</a>{% endif %}
+        <details class="console-account">
+          <summary>
+            <span class="console-account-mark">{% include "futurestack_console/icon.html" with icon="person" %}</span>
+            <span class="console-account-name">{% firstof user.get_short_name user.get_username %}</span>
+            {% include "futurestack_console/icon.html" with icon="chevron" %}
+            <span class="visually-hidden">Account menu</span>
+          </summary>
+          <div class="console-popover">
+            {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">Change password</a>{% endif %}
+            {% if site_url %}<a class="console-mobile-site-link" href="{{ site_url }}">View website</a>{% endif %}
+            {% include "admin/color_theme_toggle.html" %}
+            <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+              {% csrf_token %}<button type="submit">Sign out</button>
+            </form>
+          </div>
+        </details>
+      </div>
+    {% else %}
+      {% include "admin/color_theme_toggle.html" %}
+    {% endif %}
+  </header>
+{% endblock %}
+
+{% block nav-sidebar %}
+  {% if has_permission %}
+    <aside class="console-sidebar">
+      {% include "futurestack_console/navigation.html" %}
+    </aside>
+  {% endif %}
+{% endblock %}
+
+{% block content_subtitle %}
+  {{ block.super }}
+  {% if console_description %}<p class="console-page-description">{{ console_description }}</p>{% endif %}
+  {% if console_reference %}<p class="console-reference">{{ console_reference }}</p>{% endif %}
+{% endblock %}

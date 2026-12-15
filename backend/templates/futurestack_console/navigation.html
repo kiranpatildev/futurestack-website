@@ -1,0 +1,17 @@
+<nav class="console-navigation" aria-label="Console navigation">
+  <a class="console-nav-link" href="{{ console_overview_url }}"{% if console_on_overview %} aria-current="page"{% endif %}>
+    {% include "futurestack_console/icon.html" with icon="grid" %}<span>Overview</span>
+  </a>
+  {% for group in console_nav %}
+    <div class="console-nav-group">
+      <h2>{{ group.title }}</h2>
+      <ul>
+        {% for item in group.links %}
+          <li><a class="console-nav-link" href="{{ item.url }}"{% if item.active %} aria-current="true"{% endif %}>
+            {% include "futurestack_console/icon.html" with icon=item.icon %}<span>{{ item.label }}</span>
+          </a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+</nav>
