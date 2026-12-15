@@ -1,10 +1,17 @@
+import secrets
 import uuid
 
 from django.conf import settings
-from django.db import models
+from django.db import IntegrityError, models, router, transaction
 from django.utils import timezone
 
 from .topics import TOPIC_CHOICES
+
+
+def generate_public_reference():
+    alphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+    code = "".join(secrets.choice(alphabet) for _ in range(8))
+    return f"FS-{code[:4]}-{code[4:]}"
 
 
 class Lead(models.Model):
@@ -22,6 +29,7 @@ class Lead(models.Model):
         CLOSED = "closed", "Closed / Lost"
 
     reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    public_reference = models.CharField(max_length=12, unique=True, editable=False)
     idempotency_key = models.UUIDField(unique=True, editable=False)
     fingerprint = models.CharField(max_length=64, editable=False)
     kind = models.CharField(max_length=10, choices=Kind.choices)
@@ -61,6 +69,24 @@ class Lead(models.Model):
     @property
     def reference_id(self):
         return f"FS-{self.reference.hex.upper()}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding or self.public_reference:
+            return super().save(*args, **kwargs)
+
+        using = kwargs.get("using") or (args[2] if len(args) > 2 else None)
+        using = using or router.db_for_write(type(self), instance=self)
+        for attempt in range(5):
+            reference = generate_public_reference()
+            self.public_reference = reference
+            try:
+                with transaction.atomic(using=using):
+                    return super().save(*args, **kwargs)
+            except IntegrityError:
+                self.public_reference = ""
+                # Retry public reference collisions. Let other constraints reach the caller.
+                if attempt == 4 or not Lead.objects.using(using).filter(public_reference=reference).exists():
+                    raise
 
     def __str__(self):
         return self.reference_id

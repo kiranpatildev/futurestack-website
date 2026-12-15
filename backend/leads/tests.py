@@ -10,7 +10,7 @@ from unittest.mock import patch
 import httpx
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
-from django.db import DatabaseError, close_old_connections
+from django.db import DatabaseError, IntegrityError, close_old_connections, transaction
 from django.test import TestCase, TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.urls import reverse
 from django.utils import timezone
@@ -53,7 +53,9 @@ class SubmissionTests(APITestCase):
         response = self.submit()
         lead = Lead.objects.get()
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.json(), {"ok": True, "data": {"reference": lead.reference_id}})
+        self.assertEqual(response.json(), {"ok": True, "data": {"reference": lead.public_reference}})
+        self.assertRegex(lead.public_reference, r"^FS-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$")
+        self.assertNotIn(lead.reference_id, response.content.decode())
         self.assertEqual(lead.kind, Lead.Kind.ENQUIRY)
         self.assertEqual(lead.notification.status, NotificationJob.Status.PENDING)
         self.assertEqual(lead.activities.get().event, "submitted")
@@ -63,8 +65,22 @@ class SubmissionTests(APITestCase):
 
     def test_demo_uses_demo_action_and_stores_correct_kind(self):
         self.turnstile("demo")
-        self.assertEqual(self.submit("submit-demo").status_code, 201)
-        self.assertEqual(Lead.objects.get().kind, Lead.Kind.DEMO)
+        response = self.submit("submit-demo")
+        lead = Lead.objects.get()
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json(), {"ok": True, "data": {"reference": lead.public_reference}})
+        self.assertEqual(lead.kind, Lead.Kind.DEMO)
+
+    def test_public_reference_collision_is_retried_and_uniqueness_is_enforced(self):
+        first = "FS-7K3M-9QX2"
+        second = "FS-8BXZ-PW42"
+        with patch("leads.models.generate_public_reference", side_effect=[first, first, second]):
+            self.assertEqual(self.submit().json()["data"]["reference"], first)
+            self.assertEqual(self.submit().json()["data"]["reference"], second)
+        self.assertEqual(Lead.objects.count(), 2)
+        self.assertEqual(NotificationJob.objects.count(), 2)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Lead.objects.filter(public_reference=second).update(public_reference=first)
 
     def test_idempotent_replay_and_conflicting_payload(self):
         key = uuid.uuid4()
@@ -280,7 +296,7 @@ class PostgresConcurrencyTests(TransactionTestCase):
             try:
                 sync.wait(timeout=5)
                 lead, created = save_lead(key, {**LEAD_DATA, "kind": Lead.Kind.ENQUIRY})
-                return lead.reference_id, created
+                return lead.public_reference, created
             finally:
                 close_old_connections()
 
@@ -314,6 +330,16 @@ class AdminTests(TestCase):
         response = self.client.get(self.list_url)
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, 'value="export_csv"')
+
+    def test_leads_list_displays_and_searches_both_references(self):
+        self.grant("view_lead")
+        self.client.force_login(self.staff)
+        for reference in (self.lead.public_reference.lower(), self.lead.reference_id, self.lead.reference_id[:15]):
+            with self.subTest(reference=reference):
+                response = self.client.get(self.list_url, {"q": reference})
+                self.assertEqual(response.context["cl"].result_count, 1)
+                self.assertContains(response, self.lead.public_reference)
+                self.assertContains(response, self.lead.reference_id)
 
     def test_csv_requires_permission_and_neutralizes_formula_cells(self):
         self.grant("view_lead", "export_lead")

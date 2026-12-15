@@ -248,7 +248,15 @@ h1 em, h2 em, .section-title > span, .contact-band h2 > span { color: var(--head
 .form-error { color: #8b311e; font-size: .91rem; }
 .form-loading { min-height: 490px; }
 .turnstile-slot { position: absolute; }
-.inquiry-form .draft strong { overflow-wrap: anywhere; }
+.inquiry-success { display: grid; gap: 16px; padding: clamp(14px, 2.1vw, 23px); border: 1px solid var(--line); border-top: 2px solid var(--blue); background: var(--paper); scroll-margin-top: 12px; }
+.inquiry-success-heading { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.inquiry-success-heading h2 { font-size: clamp(1.45rem, 2.5vw, 2rem); }
+.inquiry-success-heading p { margin-top: 6px; color: var(--muted); font-size: .95rem; overflow-wrap: anywhere; }
+.inquiry-success-mark { display: grid; place-items: center; width: 34px; height: 34px; flex: none; background: var(--blue); color: var(--white); clip-path: polygon(0 0, 100% 0, 83% 100%, 0 100%); }
+.inquiry-success-reference { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.inquiry-success-reference p { color: var(--muted); font-size: .81rem; }
+.inquiry-success-reference code { font: 500 .95rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.inquiry-success-reference .button { min-width: 104px; min-height: 44px; }
 .contact-privacy { display: grid; gap: 12px; max-width: 66ch; }
 .contact-privacy h2 { font-size: 1.6rem; }
 .contact-privacy a { text-decoration: underline; text-underline-offset: 2px; }

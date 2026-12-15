@@ -1,7 +1,11 @@
 import csv
+from string import hexdigits
 
 from django.contrib import admin, messages
+from django.db.models import CharField, Value
+from django.db.models.functions import Cast, Replace
 from django.http import HttpResponse
+from django.utils.html import format_html
 
 from futurestack.console.presentation import ConsoleModelAdmin, record_cell, status_badge
 
@@ -63,25 +67,35 @@ class LeadAdmin(ConsoleModelAdmin):
     list_description = "Review inbound enquiries, assign owners, and track follow-ups."
     record_title_field = "organization"
     record_reference_field = "reference_id"
-    list_display = ("contact", "pipeline_status", "kind", "interest", "assigned_to", "follow_up", "submitted_at")
+    list_display = (
+        "contact", "pipeline_status", "public_reference", "internal_reference",
+        "kind", "interest", "assigned_to", "follow_up", "submitted_at",
+    )
     list_filter = (LeadPipelineFilter, "kind", "status", "interest", "assigned_to", ("follow_up", admin.EmptyFieldListFilter))
     list_select_related = ("assigned_to",)
-    search_fields = ("reference", "organization", "email", "name")
-    search_help_text = "Search by reference, organisation, contact name, or email."
+    search_fields = ("public_reference", "reference", "organization", "email", "name")
+    search_help_text = "Search by public reference, internal ID, organisation, contact name, or email."
     date_hierarchy = "submitted_at"
-    readonly_fields = ("reference_id", "kind", "name", "organization", "email", "phone", "interest", "message", "submitted_at", "updated_at")
+    readonly_fields = (
+        "public_reference", "internal_reference", "kind", "name", "organization", "email", "phone",
+        "interest", "message", "submitted_at", "updated_at",
+    )
     inlines = (LeadNoteInline, LeadActivityInline)
     actions = ("export_csv",)
     fieldsets = (
         ("Pipeline", {"fields": ("status", "assigned_to", "follow_up")}),
         ("Contact", {"fields": ("organization", ("name", "email"), "phone")}),
         ("Enquiry", {"fields": (("kind", "interest"), "message")}),
-        ("Record details", {"fields": ("reference_id", ("submitted_at", "updated_at"))}),
+        ("Record details", {"fields": (("public_reference", "internal_reference"), ("submitted_at", "updated_at"))}),
     )
 
     @admin.display(description="Organisation / contact", ordering="organization")
     def contact(self, obj):
         return record_cell(obj.organization, f"{obj.name} · {obj.email}")
+
+    @admin.display(description="Internal ID", ordering="reference")
+    def internal_reference(self, obj):
+        return format_html('<span class="console-record-detail">{}</span>', obj.reference_id)
 
     @admin.display(description="Status", ordering="status")
     def pipeline_status(self, obj):
@@ -93,9 +107,16 @@ class LeadAdmin(ConsoleModelAdmin):
         return status_badge(obj.get_status_display(), tone)
 
     def get_search_results(self, request, queryset, search_term):
+        search_term = search_term.strip()
+        results, may_have_duplicates = super().get_search_results(request, queryset, search_term)
         if search_term.upper().startswith("FS-"):
-            search_term = search_term[3:]
-        return super().get_search_results(request, queryset, search_term)
+            internal_term = search_term[3:].replace("-", "")
+            if internal_term and all(character in hexdigits for character in internal_term):
+                internal_matches = queryset.alias(
+                    compact_reference=Replace(Cast("reference", CharField()), Value("-"), Value("")),
+                ).filter(compact_reference__icontains=internal_term)
+                results |= internal_matches
+        return results, may_have_duplicates
 
     def has_add_permission(self, request):
         return False

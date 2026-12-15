@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check, Copy } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { products, solutions } from '@/data/catalog';
@@ -182,17 +182,67 @@ function Form({ initialInterest, demo }: { initialInterest: string; demo: boolea
       </div>
       <div className="full-field form-status" role="status">
         {error && <p className="form-error">{error.message}</p>}
-        {reference && (
-          <div className="draft">
-            <div>
-              <strong>{demo ? 'Demo request received.' : 'Inquiry received.'}</strong>
-              <p>
-                Your reference is <strong>{reference}</strong>.
-              </p>
-            </div>
-          </div>
-        )}
       </div>
+      {reference && <InquirySuccess reference={reference} demo={demo} />}
     </form>
+  );
+}
+
+function InquirySuccess({ reference, demo }: { reference: string; demo: boolean }) {
+  const id = useId();
+  const message = useRef<HTMLElement>(null);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
+
+  useEffect(() => {
+    message.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (copyState !== 'copied') return;
+    const timer = window.setTimeout(() => setCopyState('idle'), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
+
+  async function copyReference() {
+    try {
+      await navigator.clipboard.writeText(reference);
+      setCopyState('copied');
+    } catch {
+      setCopyState('error');
+    }
+  }
+
+  return (
+    <section
+      ref={message}
+      className="full-field inquiry-success"
+      tabIndex={-1}
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-reply`}
+    >
+      <div className="inquiry-success-heading">
+        <span className="inquiry-success-mark" aria-hidden="true"><Check size={20} /></span>
+        <div>
+          <h2 id={`${id}-title`}>{demo ? 'Demo request received' : 'Message received'}</h2>
+          <p id={`${id}-reply`}>{demo
+            ? 'Thank you for your interest in FutureStack. Our team will be in touch to discuss your requirements and arrange a demo.'
+            : 'Thank you for reaching out. Our team will review your enquiry and get back to you.'}</p>
+        </div>
+      </div>
+      <div className="inquiry-success-reference">
+        <div>
+          <p>Reference</p>
+          <code>{reference}</code>
+        </div>
+        <button type="button" className="button button-soft" onClick={copyReference}>
+          {copyState === 'copied' ? 'Copied' : 'Copy'}
+          {copyState === 'copied' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+        </button>
+      </div>
+      <p className={copyState === 'error' ? 'form-error' : 'sr-only'} aria-live="polite" aria-atomic="true">
+        {copyState === 'copied' && 'Reference copied to clipboard.'}
+        {copyState === 'error' && 'Couldn’t copy the reference. You can select and copy it manually.'}
+      </p>
+    </section>
   );
 }

@@ -194,7 +194,7 @@ class SubmitLead(APIView):
         validate_turnstile(token, address, self.kind)
         lead, created = save_lead(key, {**data, "kind": self.kind})
         return Response(
-            {"ok": True, "data": {"reference": lead.reference_id}},
+            {"ok": True, "data": {"reference": lead.public_reference}},
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
             headers={"Cache-Control": "no-store"},
         )
