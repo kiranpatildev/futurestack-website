@@ -406,12 +406,7 @@ export function MisDemo({ expanded, toolbar }: { expanded: boolean; toolbar?: HT
           }
         }}
       >
-        <header className="mis-header">
-          <span className="mis-window-dots" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+        <header className="demo-card-header mis-header">
           <div className="mis-brand">
             <GraduationCap size={20} aria-hidden="true" />
             <span>
@@ -450,9 +445,6 @@ export function MisDemo({ expanded, toolbar }: { expanded: boolean; toolbar?: HT
               <Bell size={16} aria-hidden="true" />
               <i aria-hidden="true" />
             </button>
-            <span className="mis-avatar mis-header-avatar" aria-hidden="true">
-              {initials(role.name)}
-            </span>
           </div>
           <span className="demo-sample-badge">{sampleDataLabel}</span>
           {showNotice && (

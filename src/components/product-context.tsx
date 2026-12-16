@@ -1,12 +1,8 @@
-import Link from 'next/link';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   productContext,
   productContextHeadings,
-  productPrivacyLink,
   productRollout,
-  productTrustDescription,
-  productTrustTopics,
   type Product,
 } from '@/data/catalog';
 import './product-context.css';
@@ -27,28 +23,8 @@ export function ProductContext({ slug }: { slug: Product['slug'] }) {
         <p>{audience}</p>
       </section>
     </div>
-    <ProductTrust slug={slug} />
     <ProductRollout />
   </div>;
-}
-
-function ProductTrust({ slug }: { slug: Product['slug'] }) {
-  return <section className="product-trust" aria-labelledby="product-trust">
-    <h2 id="product-trust">{productContextHeadings.trust}</h2>
-    <dl>
-      {productTrustTopics.map(topic => <div key={topic.id}>
-        <dt>{topic.label}</dt>
-        <dd>
-          <p>{productTrustDescription(topic, slug)}</p>
-          {topic.id === 'privacy' && (
-            <Link className="text-link" href={productPrivacyLink.href} prefetch={false}>
-              {productPrivacyLink.label} <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
-          )}
-        </dd>
-      </div>)}
-    </dl>
-  </section>;
 }
 
 function ProductRollout() {

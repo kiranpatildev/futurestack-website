@@ -101,37 +101,9 @@ export const demoControls = {
   } satisfies Record<Product['slug'], string>,
 } as const;
 
-const confirmProductDetail = 'TODO: confirm';
-
-export const productTrustTopics = [
-  {
-    id: 'hosting', label: 'Data hosting',
-    detail: confirmProductDetail,
-    question: 'Ask about hosting locations and data residency for your institution.',
-  },
-  {
-    id: 'access', label: 'Role-based access',
-    detail: confirmProductDetail,
-    question: 'Check which permissions apply to the people using the product.',
-  },
-  {
-    id: 'audit', label: 'Audit trail',
-    detail: confirmProductDetail,
-    question: 'Confirm which actions can be recorded and how staff can review them.',
-  },
-  {
-    id: 'privacy', label: 'Privacy and data protection',
-    detail: confirmProductDetail,
-    question: 'Discuss how product data is handled, retained and deleted. Our privacy notice covers website enquiries and demo requests.',
-  },
-] as const;
-
-export const productPrivacyLink = { label: 'Website privacy notice', href: '/privacy/' } as const;
-
 export const productContextHeadings = {
   outcomes: 'Key outcomes',
   audience: 'Who it’s for',
-  trust: 'Data and oversight',
   rollout: 'How we get you live',
 } as const;
 
@@ -142,8 +114,7 @@ export const productRollout = [
   { title: 'Rollout', description: 'Introduce it to the wider team and plan what support they need.' },
 ] as const;
 
-type TrustTopic = (typeof productTrustTopics)[number]['id'];
-type ProductContext = { audience: string; outcomes: readonly string[]; trust?: Partial<Record<TrustTopic, string>> };
+type ProductContext = { audience: string; outcomes: readonly string[] };
 
 export const productContext: Record<Product['slug'], ProductContext> = {
   'mis-analytics': {
@@ -152,8 +123,8 @@ export const productContext: Record<Product['slug'], ProductContext> = {
       'Bring academic, administrative and financial work into one view.',
       'See attendance and academic performance across departments.',
       'Find pending requests and review their status.',
+      'Prepare accreditation reports.',
     ],
-    trust: { access: 'The preview shows separate workspaces for staff roles, including principals, department heads and finance teams.' },
   },
   'digital-evaluation': {
     audience: 'Examiners and moderation teams reviewing written assessments.',
@@ -161,8 +132,8 @@ export const productContext: Record<Product['slug'], ProductContext> = {
       'Mark scanned answers against a shared rubric.',
       'Compare examiner and moderator marks before confirming a result.',
       'See which scripts are evaluated and review the distribution of marks.',
+      'Review the audit trail for marking decisions.',
     ],
-    trust: { audit: 'Digital Evaluation includes an audit trail for marking decisions made during evaluation and moderation.' },
   },
   'intelligent-school': {
     audience: 'School administrators, teachers, families and students.',
@@ -171,7 +142,6 @@ export const productContext: Record<Product['slug'], ProductContext> = {
       'Give school staff a class-level view of attendance.',
       'Keep schedules, assignments and notices visible across the school day.',
     ],
-    trust: { access: 'The preview shows separate views for administrators, teachers, parents and students.' },
   },
   'student-performance-ai': {
     audience: 'Teachers deciding where students need more support.',
@@ -198,11 +168,6 @@ export const productContext: Record<Product['slug'], ProductContext> = {
     ],
   },
 };
-
-export function productTrustDescription(topic: (typeof productTrustTopics)[number], slug: Product['slug']) {
-  const detail = productContext[slug].trust?.[topic.id] ?? topic.detail;
-  return detail === confirmProductDetail ? topic.question : detail;
-}
 
 export const productHref = (slug: string) => `/products/${slug}/`;
 export const solutionHref = (slug: string) => `/solutions/${slug}/`;

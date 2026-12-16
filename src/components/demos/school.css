@@ -1,4 +1,3 @@
-.demo-school .live-top { background: #123c33; }
 .school-roles { display: grid; gap: 7px; padding: 13px var(--demo-pad); border-bottom: 1px solid var(--demo-line); background: #f0f7f3; }
 .school-workspace { display: grid; grid-template-columns: 1fr .95fr; align-items: start; gap: clamp(14px, 3vw, 28px); }
 .school-timeline { margin-top: 17px; }

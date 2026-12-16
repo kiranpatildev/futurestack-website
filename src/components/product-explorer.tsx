@@ -51,7 +51,7 @@ export function ProductExplorer() {
           {index === selected && <div className="explorer-content">
             <div className="explorer-header">
               <p className="explorer-description">{product.description}</p>
-              <Link className="button button-primary" aria-label={`Explore product: ${product.name}`} href={productHref(product.slug)} prefetch={false}>Explore product <ArrowUpRight size={16} aria-hidden="true" /></Link>
+              <Link className="text-link" aria-label={`Explore product: ${product.name}`} href={productHref(product.slug)} prefetch={false}>Explore product <ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
             <ProductPreview slug={product.slug} eager={activated} />
           </div>}

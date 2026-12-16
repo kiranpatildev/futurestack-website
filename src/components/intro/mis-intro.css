@@ -5,6 +5,7 @@ html.mis-intro-playing {
 
 html:has(#mis-preview) {
   scroll-padding-top: calc(var(--site-header-height) + 1px);
+  scrollbar-gutter: stable;
 }
 
 .mis-intro-hero,
@@ -326,13 +327,6 @@ html:has(#mis-preview) {
 
 /* The intro focuses the section on arrival. Interactive controls use their own focus indicators. */
 .mis-product-preview:focus-visible { outline: none; }
-.mis-product-preview .product-demo-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .mis-intro-dialog .mis-story-document { animation-duration: var(--story-entry-duration) !important; }

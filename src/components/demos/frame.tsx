@@ -12,11 +12,11 @@ export function DemoFrame({ theme, expanded, icon, name, context, children }: De
   children: ReactNode;
 }) {
   return <section className={`live-workspace demo-${theme}`} data-expanded={expanded} aria-label={`Interactive ${name} product demo`}>
-    <div className="live-top">
+    <header className="demo-card-header">
       <span className="live-brand-mark">{icon}</span>
       <div className="live-brand"><strong>{name}</strong><span>{context}</span></div>
       <span className="demo-sample-badge">{sampleDataLabel}</span>
-    </div>
+    </header>
     {children}
   </section>;
 }

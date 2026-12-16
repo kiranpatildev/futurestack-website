@@ -60,7 +60,7 @@ export default function Home() {
       </section>
       <section id="products" className="section-pad product-section" aria-labelledby="products-heading">
         <div className="shell">
-          <div className="section-intro"><div><Eyebrow>Education products</Eyebrow><h2 id="products-heading" className="section-title">One connected ecosystem.<br /><span>Six ways in.</span></h2></div>
+          <div className="section-intro"><div><Eyebrow>Education products</Eyebrow><h2 id="products-heading" className="section-title">One connected ecosystem. <span>Six ways in.</span></h2></div>
             <p className="section-description">From institutional management and digital evaluation to personalised learning, explore how each product supports a different part of education.</p></div>
           <ProductExplorer />
         </div>

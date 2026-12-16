@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
-import { type Product, type Solution, inquiryHref, walkthrough } from '@/data/catalog';
+import { type Product, type Solution, inquiryHref } from '@/data/catalog';
 import { Eyebrow } from './editorial';
 import { CatalogIcon } from './icons';
 import { ProductContext } from './product-context';
@@ -24,14 +24,15 @@ export function DetailPage({ kind, item, hero }: DetailProps) {
   const demo = kind === 'product' ? demos[item.slug] : null;
   const isMis = kind === 'product' && item.slug === 'mis-analytics';
   return <>
-    {hero ?? <section className={`detail-hero ${product ? '' : 'enterprise-accent'}`}>
+    {hero ?? <section className={`detail-hero ${product ? 'product-hero' : 'enterprise-accent'}`}>
       <div className="shell">
         <Link className="back-link" href={product ? '/products/' : '/solutions/'}><ArrowLeft size={16} aria-hidden="true" /> {product ? 'Education products' : 'Enterprise solutions'}</Link>
         <div className="detail-top">
           <div><Eyebrow>{item.name}</Eyebrow><h1>{item.headline}</h1><p>{item.description}</p>
             <div className="actions">
-              {demo && <a className="button button-primary" href={`#${demo[0]}`}>Try the interactive demo <ArrowDown size={16} aria-hidden="true" /></a>}
-              <Link className={`button ${demo ? 'button-outline' : 'button-primary'}`} href={inquiryHref(item.slug, product)}>{product ? walkthrough.label : 'Discuss your project'} <ArrowUpRight size={18} aria-hidden="true" /></Link>
+              {demo
+                ? <a className="text-link" href={`#${demo[0]}`}>Try the interactive demo <ArrowDown size={16} aria-hidden="true" /></a>
+                : <Link className="button button-primary" href={inquiryHref(item.slug)}>Discuss your project <ArrowUpRight size={18} aria-hidden="true" /></Link>}
             </div>
           </div>
           <div className="detail-emblem" aria-hidden="true"><CatalogIcon name={item.icon} size={98} /></div>
@@ -39,29 +40,24 @@ export function DetailPage({ kind, item, hero }: DetailProps) {
       </div>
     </section>}
     {kind === 'product' && demo && (
-      <section id={demo[0]} className={`section-pad ${demo[0].replace('-preview', '-product-preview')}`}
+      <section id={demo[0]} className={`product-detail-section ${demo[0].replace('-preview', '-product-preview')}`}
         aria-labelledby={`${demo[0]}-heading`} tabIndex={isMis ? -1 : undefined}>
         <div className="shell">
           <div className="product-demo-heading">
-            <div>
-              <h2 className="section-title" id={`${demo[0]}-heading`}>{demo[1]}</h2>
-              <p className="section-description">{demo[2]}</p>
-            </div>
-            {isMis && <Link className="button button-outline" href={inquiryHref(item.slug, true)}>{walkthrough.label} <ArrowUpRight size={16} aria-hidden="true" /></Link>}
+            <h2 className="section-title" id={`${demo[0]}-heading`}>{demo[1]}</h2>
+            <p className="section-description">{demo[2]}</p>
           </div>
           <ProductPreview key={item.slug} slug={item.slug} expanded eager={isMis} />
           <ProductContext slug={item.slug} />
         </div>
       </section>
     )}
-    <section className="paper section-pad">
+    {!product && <><section className="paper section-pad">
       <div className="shell detail-body">
-        <div><Eyebrow>{product ? 'Product scope' : 'Service scope'}</Eyebrow><h2 className="section-title">{product ? 'What it covers.' : 'What we build.'}</h2></div>
-        <div><ul className="capability-list">{item.capabilities.map((capability) => <li key={capability}><Check size={20} aria-hidden="true" />{capability}</li>)}</ul>
-          {product && <p className="availability">Contact us to confirm availability.</p>}
-        </div>
+        <div><Eyebrow>Service scope</Eyebrow><h2 className="section-title">What we build.</h2></div>
+        <ul className="capability-list">{item.capabilities.map((capability) => <li key={capability}><Check size={20} aria-hidden="true" />{capability}</li>)}</ul>
       </div>
     </section>
-    <ContactBand />
+    <ContactBand /></>}
   </>;
 }

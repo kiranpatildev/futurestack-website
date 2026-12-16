@@ -565,7 +565,7 @@ export function EvaluationDemo({ expanded }: { expanded: boolean }) {
   return (
     <section className="eval-demo" aria-label="Interactive Digital Evaluation product demo" data-expanded={expanded}>
       <div className="eval-app">
-        <header className="eval-header">
+        <header className="demo-card-header eval-header">
           <span className="eval-brand-icon">
             <FileCheck2 size={19} aria-hidden="true" />
           </span>

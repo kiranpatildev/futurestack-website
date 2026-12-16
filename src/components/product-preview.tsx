@@ -79,7 +79,7 @@ export function ProductPreview({ slug, expanded = false, eager = false }: { slug
       </figcaption>
     </figure>
     <div className="product-walkthrough">
-      <div className="product-walkthrough-copy">
+      <div>
         <h3>{walkthrough.prompt}</h3>
         <p>{walkthrough.supportingLine}</p>
       </div>
