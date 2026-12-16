@@ -55,28 +55,28 @@ export function ProductPreview({ slug, expanded = false, eager = false }: { slug
   }, [Demo, eager, failed, slug]);
 
   return <div className="product-demo">
-    <div className="product-demo-tools">
-      <p>{demoControls.hints[slug]}</p>
-      <div className="product-demo-actions">
-        {slug === 'mis-analytics' && <div className="product-demo-control-slot" ref={setToolbar} />}
-        <button className="product-demo-reset" type="button" disabled={!Demo} onClick={() => setResetCount(count => count + 1)}>
-          <RotateCcw size={14} aria-hidden="true" /> {demoControls.reset}
-        </button>
-      </div>
-      <span className="sr-only" role="status" aria-atomic="true">
-        {resetCount > 0 && demoControls.announcements[resetCount % 2]}
-      </span>
-    </div>
     <figure className="product-demo-figure">
+      <figcaption>
+        <Info size={16} aria-hidden="true" />
+        <span>{productDemoDisclaimer}</span>
+      </figcaption>
+      <div className="product-demo-tools">
+        <p>{demoControls.hints[slug]}</p>
+        <div className="product-demo-actions">
+          {slug === 'mis-analytics' && <div className="product-demo-control-slot" ref={setToolbar} />}
+          <button className="product-demo-reset" type="button" disabled={!Demo} onClick={() => setResetCount(count => count + 1)}>
+            <RotateCcw size={14} aria-hidden="true" /> {demoControls.reset}
+          </button>
+        </div>
+        <span className="sr-only" role="status" aria-atomic="true">
+          {resetCount > 0 && demoControls.announcements[resetCount % 2]}
+        </span>
+      </div>
       <div className="product-demo-mount" ref={frame} data-product={slug} data-expanded={expanded}>
         {Demo && <Demo key={resetCount} expanded={expanded} toolbar={toolbar} />}
         {!Demo && !failed && <div className="demo-placeholder" aria-hidden="true"><span /><span /><span /></div>}
         {failed && <div className="demo-placeholder" role="status">The interactive demo couldn’t load. <button type="button" className="text-link" onClick={() => window.location.reload()}>Reload this page</button></div>}
       </div>
-      <figcaption>
-        <Info size={16} aria-hidden="true" />
-        <span>{productDemoDisclaimer}</span>
-      </figcaption>
     </figure>
     <div className="product-walkthrough">
       <div>
