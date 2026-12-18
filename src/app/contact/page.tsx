@@ -1,10 +1,10 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { Suspense } from 'react';
 import { Eyebrow } from '@/components/editorial';
 import { InquiryForm } from '@/components/inquiry-form';
 import { walkthrough } from '@/data/catalog';
 
-export const metadata: Metadata = { title: 'Contact', description: walkthrough.contactDescription };
+export const metadata = pageMetadata('/contact/', 'Contact', walkthrough.contactDescription);
 
 export default function ContactPage() {
   return <section className="paper section-pad contact-page"><div className="shell contact-layout">

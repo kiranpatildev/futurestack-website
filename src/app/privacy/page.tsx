@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { LegalPage } from '@/components/legal-page';
 
-export const metadata: Metadata = { title: 'Privacy Policy', robots: { index: false, follow: true } };
+export const metadata = pageMetadata('/privacy/', 'Privacy Policy', 'How FutureStack handles personal information submitted through its website and recruitment forms.', false);
 export default function PrivacyPage() {
   return <LegalPage title="Privacy Policy">
     <div className="contact-privacy">

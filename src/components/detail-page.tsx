@@ -7,6 +7,7 @@ import { CatalogIcon } from './icons';
 import { ProductContext } from './product-context';
 import { ProductPreview } from './product-preview';
 import { ContactBand } from './site-footer';
+import { BreadcrumbStructuredData } from './structured-data';
 
 type DetailProps = { kind: 'product'; item: Product; hero?: ReactNode } | { kind: 'solution'; item: Solution; hero?: never };
 
@@ -24,6 +25,10 @@ export function DetailPage({ kind, item, hero }: DetailProps) {
   const demo = kind === 'product' ? demos[item.slug] : null;
   const isMis = kind === 'product' && item.slug === 'mis-analytics';
   return <>
+    <BreadcrumbStructuredData items={[
+      { name: product ? 'Education products' : 'Enterprise solutions', path: product ? '/products/' : '/solutions/' },
+      { name: item.name, path: `/${product ? 'products' : 'solutions'}/${item.slug}/` },
+    ]} />
     {hero ?? <section className={`detail-hero ${product ? 'product-hero' : 'enterprise-accent'}`}>
       <div className="shell">
         <Link className="back-link" href={product ? '/products/' : '/solutions/'}><ArrowLeft size={16} aria-hidden="true" /> {product ? 'Education products' : 'Enterprise solutions'}</Link>

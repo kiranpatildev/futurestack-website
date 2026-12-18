@@ -1,3 +1,4 @@
+import { pageMetadata, siteTitle, siteDescription } from '@/lib/seo';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -5,6 +6,8 @@ import { Eyebrow, Principles, SolutionList } from '@/components/editorial';
 import { ProductExplorer } from '@/components/product-explorer';
 import { ContactBand } from '@/components/site-footer';
 import { BrandIntro, WatchIntro } from '@/components/intro/brand-intro';
+
+export const metadata = pageMetadata('/', siteTitle, siteDescription);
 
 const educationFlow = [
   ['Run', 'Institution and school operations'],

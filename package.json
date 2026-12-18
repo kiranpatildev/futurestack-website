@@ -24,6 +24,7 @@
     "dev": "next dev",
     "build": "next build && node scripts/fix-static-segments.mjs && node scripts/export-career-chrome.mjs",
     "typecheck": "tsc --noEmit",
+    "check:seo": "node scripts/check-seo.mjs",
     "preview": "node scripts/preview.mjs"
   },
   "engines": {

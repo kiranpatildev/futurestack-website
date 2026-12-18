@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { ArrowLeft } from 'lucide-react';
@@ -7,11 +7,7 @@ import { OpenApplication } from '@/components/careers/open-application';
 import '../../company-editorial.css';
 import '../careers.css';
 
-export const metadata: Metadata = {
-  title: 'Apply to FutureStack',
-  description: 'Express interest in future opportunities at FutureStack LLP.',
-  robots: { index: false, follow: true },
-};
+export const metadata = pageMetadata('/careers/apply/', 'Apply to FutureStack', 'Express interest in future opportunities at FutureStack LLP.', false);
 
 export default function ApplyPage() {
   return <section className="career-apply paper" aria-labelledby="career-apply-title">

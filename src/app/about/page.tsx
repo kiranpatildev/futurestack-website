@@ -1,14 +1,11 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { BrandMark } from '@/components/brand';
 import { Eyebrow } from '@/components/editorial';
 import '../company-editorial.css';
 
-export const metadata: Metadata = {
-  title: 'About FutureStack',
-  description: 'FutureStack LLP builds education products, enterprise technology and practical AI. Learn what we build and how we work.',
-};
+export const metadata = pageMetadata('/about/', 'About FutureStack', 'FutureStack LLP builds education products, enterprise technology and practical AI. Learn what we build and how we work.');
 
 const values = [
   ['Ownership', 'Take responsibility for the decisions we make and the software we ship.'],

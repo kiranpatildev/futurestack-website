@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { Eyebrow } from '@/components/editorial';
@@ -6,7 +6,7 @@ import { CatalogIcon } from '@/components/icons';
 import { ContactBand } from '@/components/site-footer';
 import { products, productHref } from '@/data/catalog';
 
-export const metadata: Metadata = { title: 'Education Products', description: 'Explore six FutureStack products for institution management, evaluation, school operations, learning insights, assessment and tutoring.' };
+export const metadata = pageMetadata('/products/', 'Education Products', 'Explore six FutureStack products for institution management, evaluation, school operations, learning insights, assessment and tutoring.');
 
 export default function ProductsPage() {
   return <>

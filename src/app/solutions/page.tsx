@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { Eyebrow, SolutionList } from '@/components/editorial';
 import { ContactBand } from '@/components/site-footer';
 
-export const metadata: Metadata = { title: 'Enterprise Solutions', description: 'FutureStack builds custom software, AI, data and analytics, and cloud integrations for enterprises.' };
+export const metadata = pageMetadata('/solutions/', 'Enterprise Solutions', 'FutureStack builds custom software, AI, data and analytics, and cloud integrations for enterprises.');
 
 export default function SolutionsPage() {
   return <>

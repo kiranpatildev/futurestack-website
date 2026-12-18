@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
@@ -6,10 +6,7 @@ import { CareerPosition } from '@/components/careers/position';
 import '../../company-editorial.css';
 import '../careers.css';
 
-export const metadata: Metadata = {
-  title: 'Apply for a position',
-  robots: { index: false, follow: true },
-};
+export const metadata = pageMetadata('/careers/position/', 'Apply for a position', 'View a position and apply to FutureStack LLP.', false);
 
 export default function PositionPage() {
   return <section className="shell section-pad career-position">

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, BrainCircuit, BriefcaseBusiness, CloudCog, CodeXml, PenTool } from 'lucide-react';
@@ -8,10 +8,7 @@ import { openingsSitemap } from '@/lib/recruitment';
 import '../company-editorial.css';
 import './careers.css';
 
-export const metadata: Metadata = {
-  title: 'Careers',
-  description: 'Explore areas of work and apply to FutureStack LLP. See current roles or express interest in future opportunities in engineering, AI, design and operations.',
-};
+export const metadata = pageMetadata('/careers/', 'Careers', 'Explore areas of work and apply to FutureStack LLP. See current roles or express interest in future opportunities in engineering, AI, design and operations.');
 
 const departments = [
   { key: 'engineering', name: 'Software Engineering', icon: CodeXml, description: 'Frontend, backend, full-stack development, system architecture and enterprise software.' },

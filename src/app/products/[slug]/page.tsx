@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { DetailPage } from '@/components/detail-page';
 import { products } from '@/data/catalog';
@@ -17,8 +18,8 @@ async function getProduct({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { name, description } = await getProduct(props);
-  return { title: name, description };
+  const { slug, name, description } = await getProduct(props);
+  return pageMetadata(`/products/${slug}/`, name, description);
 }
 
 export default async function ProductPage(props: Props) {

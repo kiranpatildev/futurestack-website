@@ -1,7 +1,7 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 
-export const metadata: Metadata = { title: 'About us', robots: { index: false, follow: true } };
+export const metadata = pageMetadata('/about/', 'About us', 'Learn about FutureStack LLP, our education products and enterprise software.', false);
 
 export default function CompanyRedirect() {
   return <section className="shell section-pad">
