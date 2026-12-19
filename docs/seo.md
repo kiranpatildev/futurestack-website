@@ -18,6 +18,10 @@ Keep its Nginx proxy route in place and configure the existing backend
 `PUBLIC_SITE_ORIGIN` to the same production origin. Draft, closed and expired
 roles continue to follow the existing Django publication rules.
 
+The careers sitemap always includes the public `/careers/` landing page, including
+when the database has no jobs or all jobs are inactive. Active job URLs are added
+alongside it. This keeps the sitemap valid throughout the hiring cycle.
+
 Application forms, the legacy position wrapper, privacy, terms and the company
 redirect retain their existing `noindex` policy and stay outside the sitemap.
 Robots.txt allows these pages to be crawled so their `noindex` instructions can be

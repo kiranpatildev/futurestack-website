@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 import httpx
 from django.contrib.auth import get_user_model
@@ -11,7 +12,7 @@ from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.db import close_old_connections, connection, connections
-from django.test import TransactionTestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APITestCase
@@ -22,6 +23,38 @@ from leads.notifications import process_next
 
 from .api import PRIVACY_VERSION, resume_limit, save_application
 from .models import CandidateApplication, CandidateNote, CandidateResume, Job, RecruitmentSettings, SubmissionKey
+
+
+@override_settings(PUBLIC_SITE_ORIGIN="https://futurestack.example")
+class CareersSitemapTests(TestCase):
+    def sitemap_locations(self):
+        response = self.client.get(reverse("career-sitemap"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/xml")
+        root = ElementTree.fromstring(response.content)
+        self.assertEqual(root.tag, "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset")
+        return [node.text for node in root.findall("{*}url/{*}loc")]
+
+    def test_empty_database_includes_public_careers_page(self):
+        self.assertFalse(Job.objects.exists())
+        self.assertEqual(self.sitemap_locations(), ["https://futurestack.example/careers/"])
+
+    def test_only_active_jobs_appear_alongside_careers_page(self):
+        for slug, status, deadline in [
+            ("active", Job.State.OPEN, None),
+            ("future-deadline", Job.State.OPEN, timezone.now() + timedelta(days=1)),
+            ("expired", Job.State.OPEN, timezone.now() - timedelta(days=1)),
+            ("draft", Job.State.DRAFT, None),
+            ("closed", Job.State.CLOSED, None),
+        ]:
+            Job.objects.create(title=slug, slug=slug, status=status, deadline=deadline)
+        self.assertCountEqual(self.sitemap_locations(), [
+            "https://futurestack.example/careers/",
+            "https://futurestack.example/careers/roles/active/",
+            "https://futurestack.example/careers/roles/future-deadline/",
+        ])
+        Job.objects.filter(status=Job.State.OPEN).update(status=Job.State.CLOSED)
+        self.assertEqual(self.sitemap_locations(), ["https://futurestack.example/careers/"])
 
 def sample_pdf():
     pdf = b"%PDF-1.7\n"

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>{{ origin }}/careers/</loc></url>
 {% for job in jobs %}<url><loc>{{ origin }}{{ job.get_absolute_url }}</loc><lastmod>{{ job.updated_at|date:'c' }}</lastmod></url>{% endfor %}
 </urlset>
