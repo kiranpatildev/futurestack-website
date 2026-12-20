@@ -9,7 +9,7 @@ import { ProductPreview } from './product-preview';
 import { ContactBand } from './site-footer';
 import { BreadcrumbStructuredData } from './structured-data';
 
-type DetailProps = { kind: 'product'; item: Product; hero?: ReactNode } | { kind: 'solution'; item: Solution; hero?: never };
+type DetailProps = { kind: 'product'; item: Product; hero?: ReactNode; afterOutcomes?: ReactNode } | { kind: 'solution'; item: Solution; hero?: never; afterOutcomes?: never };
 
 const demos = {
   'mis-analytics': ['mis-preview', 'Explore the MIS', 'See how eight roles work across the same institution.'],
@@ -20,7 +20,7 @@ const demos = {
   'ai-student-tutor': ['tutor-preview', 'Take the next step yourself.', 'Balance an equation, ask for a hint and practice with feedback that responds to your answer.'],
 } as const satisfies Record<Product['slug'], readonly [string, string, string]>;
 
-export function DetailPage({ kind, item, hero }: DetailProps) {
+export function DetailPage({ kind, item, hero, afterOutcomes }: DetailProps) {
   const product = kind === 'product';
   const demo = kind === 'product' ? demos[item.slug] : null;
   const isMis = kind === 'product' && item.slug === 'mis-analytics';
@@ -53,7 +53,7 @@ export function DetailPage({ kind, item, hero }: DetailProps) {
             <p className="section-description">{demo[2]}</p>
           </div>
           <ProductPreview key={item.slug} slug={item.slug} expanded eager={isMis} />
-          <ProductContext slug={item.slug} />
+          <ProductContext slug={item.slug} afterOutcomes={afterOutcomes} />
         </div>
       </section>
     )}

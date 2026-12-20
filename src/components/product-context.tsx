@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import type { ReactNode } from 'react';
 import {
   productContext,
   productContextHeadings,
@@ -7,7 +8,7 @@ import {
 } from '@/data/catalog';
 import './product-context.css';
 
-export function ProductContext({ slug }: { slug: Product['slug'] }) {
+export function ProductContext({ slug, afterOutcomes }: { slug: Product['slug']; afterOutcomes?: ReactNode }) {
   const { audience, outcomes } = productContext[slug];
 
   return <div className="product-context">
@@ -18,6 +19,7 @@ export function ProductContext({ slug }: { slug: Product['slug'] }) {
           {outcomes.map(outcome => <li key={outcome}><Check size={17} aria-hidden="true" />{outcome}</li>)}
         </ul>
       </section>
+      {afterOutcomes}
       <section className="product-audience" aria-labelledby="product-audience">
         <h2 id="product-audience">{productContextHeadings.audience}</h2>
         <p>{audience}</p>
