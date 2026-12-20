@@ -119,12 +119,7 @@ type ProductContext = { audience: string; outcomes: readonly string[] };
 export const productContext: Record<Product['slug'], ProductContext> = {
   'mis-analytics': {
     audience: 'Institution leaders, department teams and finance staff.',
-    outcomes: [
-      'Bring academic, administrative and financial work into one view.',
-      'See attendance and academic performance across departments.',
-      'Find pending requests and review their status.',
-      'Prepare accreditation reports.',
-    ],
+    outcomes: [],
   },
   'digital-evaluation': {
     audience: 'Examiners and moderation teams reviewing written assessments.',

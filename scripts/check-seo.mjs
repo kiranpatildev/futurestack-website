@@ -17,10 +17,10 @@ assert(!/<lastmod>/.test(sitemap), 'Modification dates require a real content ti
 
 const titles = new Set();
 const icons = [
-  { path: '/favicon.ico', rel: 'icon', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
-  { path: '/favicon-48x48.png', rel: 'icon', type: 'image/png', sizes: '48x48', size: 48 },
-  { path: '/favicon-192x192.png', rel: 'icon', type: 'image/png', sizes: '192x192', size: 192 },
-  { path: '/apple-touch-icon.png', rel: 'apple-touch-icon', type: 'image/png', sizes: '180x180', size: 180 },
+  { path: '/favicon.ico' },
+  { path: '/favicon-48x48.png', size: 48 },
+  { path: '/favicon-192x192.png', size: 192 },
+  { path: '/apple-touch-icon.png', size: 180 },
 ];
 const disallowedPaths = [...robots.matchAll(/^Disallow:\s*(\S+)/gm)].map(match => match[1]);
 for (const icon of icons) {
@@ -60,10 +60,12 @@ for (const url of urls) {
   assert(/<meta property="og:image" content="https:\/\/futurestack.tech\/images\/futurestack-social.png"/.test(html), `Social image: ${path}`);
   assert(html.includes('name="twitter:card" content="summary_large_image"'), `Twitter card: ${path}`);
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map(match => match[0]);
-  for (const icon of icons) {
-    assert(links.some(link => link.includes(`rel="${icon.rel}"`) && link.includes(`href="${icon.path}"`)
-      && link.includes(`type="${icon.type}"`) && link.includes(`sizes="${icon.sizes}"`)), `Icon metadata: ${path} ${icon.path}`);
-  }
+  const tabIcons = links.filter(link => /\brel="(?:shortcut )?icon"/.test(link));
+  assert.equal(tabIcons.length, 1, `One browser tab icon: ${path}`);
+  assert.match(tabIcons[0], /\bhref="\/icon\.svg\?tab"/, `Original SVG tab icon: ${path}`);
+  assert.match(tabIcons[0], /\btype="image\/svg\+xml"/);
+  assert(links.some(link => link.includes('rel="apple-touch-icon"') && link.includes('href="/apple-touch-icon.png"')
+    && link.includes('sizes="180x180"')), `Apple touch icon: ${path}`);
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map(match => JSON.parse(match[1]));
   const organization = schemas.flatMap(schema => schema['@graph'] ?? []).find(node => node['@type'] === 'Organization');
@@ -97,6 +99,8 @@ await checkDirectory(fileURLToPath(root));
 const image = await readFile(new URL('images/futurestack-social.png', root));
 assert.equal(image.readUInt32BE(16), 1200);
 assert.equal(image.readUInt32BE(20), 630);
+assert.equal(await read('icon.svg'), await readFile(new URL('../src/app/icon.svg', import.meta.url), 'utf8'), 'Original tab SVG is preserved in the export');
+assert(!disallowedPaths.some(path => '/icon.svg'.startsWith(path)), 'Tab SVG can be crawled');
 assert.equal(await read('futurestack-icon-black.svg'), await readFile(new URL('../public/futurestack-icon-black.svg', import.meta.url), 'utf8'), 'Original logo is preserved in the export');
 assert(!disallowedPaths.some(path => '/futurestack-icon-black.svg'.startsWith(path)), 'Organization logo can be crawled');
 console.log(`SEO checks passed for ${urls.length} public pages and 5 excluded routes.`);

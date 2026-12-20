@@ -58,9 +58,9 @@ result.
 ## Favicons and Google Search branding
 
 The official source is `public/futurestack-icon-black.svg`. The favicon files
-are rasterizations of this exact mark, with white padding for legibility; its
-paths, proportions and brand color are preserved. The original SVG assets remain
-available. No new logo or font was introduced.
+are rasterizations of this exact mark with transparent padding so the browser
+tab color shows through. The Apple touch icon uses a white canvas. The mark's
+paths, proportions and brand color are preserved.
 
 The generated assets are `public/favicon.ico` (16/32/48px PNG frames),
 `public/favicon-48x48.png`, `public/favicon-192x192.png`, and
@@ -68,8 +68,9 @@ The generated assets are `public/favicon.ico` (16/32/48px PNG frames),
 static export. To regenerate them, run `node scripts/generate-favicons.mjs`.
 The script uses Sharp already installed by Next.js; no dependency is added.
 
-Root Next.js metadata advertises stable ICO/PNG favicon URLs and the Apple touch
-icon. The existing Organization JSON-LD already identifies FutureStack, the
+Next.js advertises `src/app/icon.svg` as the sole browser tab icon, with
+separate Apple touch metadata. The ICO and PNG files remain available at
+their public URLs. The existing Organization JSON-LD identifies FutureStack, the
 HTTPS website URL and the official `/futurestack-icon-black.svg` logo. It is
 retained, alongside the existing per-page canonical URLs and social metadata.
 Robots.txt permits all these assets; only `/admin/` and `/api/` are disallowed.

@@ -13,12 +13,12 @@ export function ProductContext({ slug, afterOutcomes }: { slug: Product['slug'];
 
   return <div className="product-context">
     <div className="product-context-summary">
-      <section aria-labelledby="product-outcomes">
+      {outcomes.length > 0 && <section aria-labelledby="product-outcomes">
         <h2 id="product-outcomes">{productContextHeadings.outcomes}</h2>
         <ul>
           {outcomes.map(outcome => <li key={outcome}><Check size={17} aria-hidden="true" />{outcome}</li>)}
         </ul>
-      </section>
+      </section>}
       {afterOutcomes}
       <section className="product-audience" aria-labelledby="product-audience">
         <h2 id="product-audience">{productContextHeadings.audience}</h2>

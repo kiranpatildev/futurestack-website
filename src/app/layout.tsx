@@ -23,12 +23,8 @@ export const metadata: Metadata = {
   description: siteDescription,
   applicationName: 'FutureStack',
   icons: {
-    icon: [
-      { url: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
-      { url: '/favicon-48x48.png', type: 'image/png', sizes: '48x48' },
-      { url: '/favicon-192x192.png', type: 'image/png', sizes: '192x192' },
-    ],
-    shortcut: '/favicon.ico',
+    // Use a dedicated URL for the original SVG so Chrome refreshes old tab icons.
+    icon: { url: '/icon.svg?tab', type: 'image/svg+xml', sizes: 'any' },
     apple: { url: '/apple-touch-icon.png', type: 'image/png', sizes: '180x180' },
   },
   openGraph: { type: 'website', siteName: 'FutureStack', locale: 'en', title: siteTitle, description: siteDescription, images: [socialImage] },

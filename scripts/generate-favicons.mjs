@@ -7,12 +7,12 @@ import sharp from 'sharp';
 const source = await readFile(new URL('../public/futurestack-icon-black.svg', import.meta.url));
 const publicRoot = new URL('../public/', import.meta.url);
 
-async function render(size) {
+async function render(size, background = { r: 0, g: 0, b: 0, alpha: 0 }) {
   const inset = Math.round(size / 8);
   const mark = await sharp(source, { density: 384 })
     .resize(size - inset * 2, size - inset * 2)
     .png().toBuffer();
-  return sharp({ create: { width: size, height: size, channels: 3, background: '#ffffff' } })
+  return sharp({ create: { width: size, height: size, channels: 4, background } })
     .composite([{ input: mark, left: inset, top: inset }])
     .png({ compressionLevel: 9, palette: true, effort: 10, dither: 0 }).toBuffer();
 }
@@ -20,12 +20,16 @@ async function render(size) {
 for (const [name, size] of [
   ['favicon-48x48.png', 48],
   ['favicon-192x192.png', 192],
-  ['apple-touch-icon.png', 180],
 ]) {
   const png = await render(size);
   await writeFile(new URL(name, publicRoot), png);
   console.log(`${name}: ${size}×${size}, ${png.length} bytes`);
 }
+
+// Keep the Apple home screen artwork on its existing opaque white canvas.
+const appleIcon = await render(180, '#ffffff');
+await writeFile(new URL('apple-touch-icon.png', publicRoot), appleIcon);
+console.log(`apple-touch-icon.png: 180×180, ${appleIcon.length} bytes`);
 
 // An ICO directory wrapping PNG frames keeps the file compact and supports
 // standard 16px browser tabs, 32px displays and 48px search-result surfaces.
