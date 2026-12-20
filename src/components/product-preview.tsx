@@ -15,7 +15,14 @@ const demos = {
   'ai-student-tutor': () => import('./demos/tutor').then(module => module.default),
 } satisfies Record<Product['slug'], () => Promise<Demo>>;
 
-export function ProductPreview({ slug, expanded = false, eager = false }: { slug: Product['slug']; expanded?: boolean; eager?: boolean }) {
+type ProductPreviewProps = {
+  slug: Product['slug'];
+  expanded?: boolean;
+  eager?: boolean;
+  showWalkthrough?: boolean;
+};
+
+export function ProductPreview({ slug, expanded = false, eager = false, showWalkthrough = true }: ProductPreviewProps) {
   const frame = useRef<HTMLDivElement>(null);
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
   const [Demo, setDemo] = useState<Demo>();
@@ -78,7 +85,7 @@ export function ProductPreview({ slug, expanded = false, eager = false }: { slug
         {failed && <div className="demo-placeholder" role="status">The interactive demo couldn’t load. <button type="button" className="text-link" onClick={() => window.location.reload()}>Reload this page</button></div>}
       </div>
     </figure>
-    <div className="product-walkthrough">
+    {showWalkthrough && <div className="product-walkthrough">
       <div>
         <h3>{walkthrough.prompt}</h3>
         <p>{walkthrough.supportingLine}</p>
@@ -86,6 +93,6 @@ export function ProductPreview({ slug, expanded = false, eager = false }: { slug
       <Link className="button button-primary" href={inquiryHref(slug, true)} prefetch={false}>
         {walkthrough.label} <ArrowUpRight size={16} aria-hidden="true" />
       </Link>
-    </div>
+    </div>}
   </div>;
 }

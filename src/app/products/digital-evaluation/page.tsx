@@ -1,11 +1,10 @@
-import { ArrowDown, ArrowUpRight, Check, ChevronDown, Info } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, ChevronDown } from 'lucide-react';
 import { Eyebrow } from '@/components/editorial';
+import { ProductPreview } from '@/components/product-preview';
 import { BreadcrumbStructuredData } from '@/components/structured-data';
-import { inquiryHref, productContextHeadings, productDemoDisclaimer, productRollout, walkthrough } from '@/data/catalog';
+import { inquiryHref, productContextHeadings, productRollout, walkthrough } from '@/data/catalog';
 import { pageMetadata } from '@/lib/seo';
 import { capabilities, cycle, flow, questions, rollout } from './content';
-import { DemoLoader } from './demo-loader';
-import { Desk, initial } from './desk';
 import '@/components/product-context.css';
 import './evaluation.css';
 
@@ -44,12 +43,9 @@ export default function DigitalEvaluationPage() {
       <p>Use it on its own or inside FutureStack MIS.</p>
     </section>
 
-    <section className="shell product-demo" id="evaluation-preview" aria-labelledby="de-preview-title" tabIndex={-1}>
+    <section className="shell evaluation-product-preview" id="evaluation-preview" aria-labelledby="de-preview-title" tabIndex={-1}>
       <h2 className="sr-only" id="de-preview-title">Interactive evaluation demo</h2>
-      <figure>
-        <figcaption><Info size={16} aria-hidden="true" /><span>{productDemoDisclaimer}</span></figcaption>
-        <DemoLoader><Desk state={initial} /></DemoLoader>
-      </figure>
+      <ProductPreview slug="digital-evaluation" expanded showWalkthrough={false} />
     </section>
 
     <section className="shell de-section de-flow">
