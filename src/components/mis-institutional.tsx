@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Activity, Archive, BookOpen, BriefcaseBusiness, CreditCard, DatabaseBackup, GraduationCap, Headset, IdCard, Info, LifeBuoy, MessagesSquare, Network, ServerCog, ShieldCheck } from 'lucide-react';
+import type { CSSProperties } from 'react';
+import { Activity, Archive, ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, ChevronLeft, ChevronRight, CreditCard, DatabaseBackup, GraduationCap, Headset, IdCard, Info, LifeBuoy, MessagesSquare, Network, ServerCog, ShieldCheck } from 'lucide-react';
 import { inquiryHref } from '@/data/catalog';
 import { misInstitutional, type InstitutionalIcon } from '@/data/mis-institutional';
 import { Eyebrow } from './editorial';
@@ -23,8 +24,9 @@ function InstitutionalIconTile({ name, size = 21 }: { name: InstitutionalIcon; s
 }
 
 function Capabilities({ items }: { items: { text: string; hosting: boolean }[] }) {
-  return <ul className="mis-institutional-capabilities">{items.map(item => <li key={item.text}>
-    <span>{item.text}{item.hosting && <small className="mis-hosting-tag">{misInstitutional.security.hostingLabel}</small>}</span>
+  const columns = { '--mis-checklist-rows': Math.ceil(items.length / 2) } as CSSProperties;
+  return <ul className="mis-institutional-capabilities" style={columns}>{items.map(item => <li key={item.text}>
+    <span>{item.text}</span>
   </li>)}</ul>;
 }
 
@@ -34,7 +36,7 @@ export function MisInstitutionalSections() {
     <style>{styles}</style>
     <svg width="0" height="0" className="mis-icon-definitions" aria-hidden="true"><defs>{Object.entries(icons).map(([name, Icon]) => <symbol id={`mis-symbol-${name}`} key={name} viewBox="0 0 24 24"><Icon size={24} aria-hidden="true" /></symbol>)}</defs></svg>
     <MisCapabilityController />
-    <noscript><style>{'.mis-capability-panel{display:block;position:static;width:auto;max-height:none;margin:24px 0;transform:none;opacity:1}.mis-capability-trigger,.mis-panel-close,.mis-panel-actions button{display:none}'}</style></noscript>
+    <noscript><style>{'.mis-capability-panel{display:block;position:static;width:auto;height:auto;min-height:0;max-height:none;margin:24px 0;overflow:visible;transform:none;opacity:1}.mis-panel-content{overflow:visible}.mis-capability-trigger,.mis-panel-close,.mis-panel-actions button{display:none}'}</style></noscript>
     <section id="security-reliability" className="mis-institutional-section" aria-labelledby="mis-security-heading">
       <header className="mis-institutional-intro">
         <div><Eyebrow>{security.eyebrow}</Eyebrow><h2 id="mis-security-heading" className="section-title">{security.heading}</h2></div>
@@ -45,30 +47,41 @@ export function MisInstitutionalSections() {
         <span className="mis-security-index">{card.index}</span>
         <h3 id={`mis-security-${card.index}`}>{card.title}</h3>
         <button type="button" className="mis-capability-trigger" data-mis-open={`mis-panel-${card.index}`}
-          aria-label={`${security.detailsLabel} in ${card.title}, ${card.capabilities.length} ${security.panel.capabilitiesLabel}`}>
-          <span className="mis-capability-label">{security.detailsLabel}</span><span className="mis-capability-count">{card.capabilities.length}</span>
-          <span className="mis-capability-arrow" aria-hidden="true">›</span>
+          aria-label={`${security.detailsLabel} in ${card.title}`}>
+          <span className="mis-capability-label">{security.detailsLabel}</span>
+          <span className="mis-capability-arrow"><ArrowRight size={16} aria-hidden="true" /></span>
         </button>
       </article>)}</div>
       {security.cards.map((card, index) => {
         const previous = security.cards[(index + security.cards.length - 1) % security.cards.length];
         const next = security.cards[(index + 1) % security.cards.length];
+        const mainItems = card.capabilities.filter(item => !item.hosting);
+        const hostingItems = card.capabilities.filter(item => item.hosting);
         return <dialog key={card.index} id={`mis-panel-${card.index}`} className="mis-capability-panel" aria-labelledby={`mis-panel-heading-${card.index}`}>
           <header className="mis-panel-header">
             <span className="mis-security-icon"><InstitutionalIconTile name={card.icon} /></span>
-            <span className="mis-security-index">{card.index} / {String(security.cards.length).padStart(2, '0')}</span>
             <button type="button" className="mis-panel-close" data-mis-close="" autoFocus aria-label={security.panel.closeLabel}><span aria-hidden="true">×</span></button>
             <h3 id={`mis-panel-heading-${card.index}`}>{card.title}</h3>
+            <p className="mis-panel-description">{card.description}</p>
           </header>
-          <p className="mis-panel-description">{card.description}</p>
-          <Capabilities items={card.capabilities} />
+          <div className="mis-panel-content">
+            <Capabilities items={mainItems} />
+            {hostingItems.length > 0 && <section className="mis-panel-hosting" aria-labelledby={`mis-hosting-heading-${card.index}`}>
+              <div className="mis-panel-hosting-heading"><Info size={18} aria-hidden="true" /><h4 id={`mis-hosting-heading-${card.index}`}>{security.panel.hostingHeading}</h4></div>
+              <p>{security.panel.hostingDescription}</p>
+              <Capabilities items={hostingItems} />
+            </section>}
+          </div>
           <footer className="mis-panel-footer">
-            <p className="mis-institutional-note">{security.note}</p>
             <nav className="mis-panel-actions" aria-label={card.title}>
-              <button type="button" data-mis-open={`mis-panel-${previous.index}`}><span aria-hidden="true">←</span>{security.panel.previousLabel}</button>
-              <button type="button" data-mis-open={`mis-panel-${next.index}`}>{security.panel.nextLabel}<span aria-hidden="true">→</span></button>
-              <Link href="/contact/?interest=mis-analytics" prefetch={false}>{security.panel.contactLabel}<span aria-hidden="true">↗</span></Link>
+              <button type="button" data-mis-open={`mis-panel-${previous.index}`} aria-label={`${security.panel.previousLabel}: ${previous.title}`}><ChevronLeft size={18} aria-hidden="true" /></button>
+              <span className="mis-security-index">{card.index} / {String(security.cards.length).padStart(2, '0')}</span>
+              <button type="button" data-mis-open={`mis-panel-${next.index}`} aria-label={`${security.panel.nextLabel}: ${next.title}`}><ChevronRight size={18} aria-hidden="true" /></button>
             </nav>
+            <div className="mis-panel-contact">
+              <p>{security.panel.scopeNote}</p>
+              <Link href="/contact/?interest=mis-analytics" prefetch={false}>{security.panel.contactLabel}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+            </div>
           </footer>
         </dialog>;
       })}

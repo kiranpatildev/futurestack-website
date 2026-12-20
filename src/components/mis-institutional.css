@@ -14,7 +14,7 @@ html:has(.mis-institutional) { scrollbar-gutter: stable; }
 .mis-institutional .mis-institutional-note { display: flex; align-items: flex-start; gap: var(--space-2); color: var(--muted); font-size: var(--type-small); line-height: 1.5; text-wrap: pretty; }
 .mis-institutional-note svg { flex: none; margin-block-start: 3px; }
 .mis-security-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: var(--space-4); margin-block-start: var(--space-6); }
-.mis-security-card { position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-rows: 40px 1fr auto; gap: var(--space-3); min-width: 0; height: 200px; padding: var(--space-4) var(--space-6) 0; border: var(--product-demo-border); border-radius: var(--product-demo-radius); background: var(--white); }
+.mis-security-card { position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-rows: 40px 1fr auto; gap: var(--space-2); min-width: 0; height: 188px; padding: var(--space-4) var(--space-6) 0; border: var(--product-demo-border); border-radius: var(--product-demo-radius); background: var(--white); }
 .mis-security-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--space-2); background: var(--accent-tint); color: var(--blue); }
 .mis-security-index { align-self: center; color: var(--muted); font: 400 .75rem/1.4 var(--mono); font-variant-numeric: tabular-nums; }
 .mis-security-card h3 { grid-column: 1 / -1; align-self: center; font-size: 1.125rem; font-weight: 550; line-height: 1.25; letter-spacing: -.015em; text-wrap: balance; }
@@ -22,26 +22,36 @@ html:has(.mis-institutional) { scrollbar-gutter: stable; }
 .mis-capability-trigger::after { content: ''; position: absolute; inset: 0; border-radius: var(--product-demo-radius); }
 .mis-security-card:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 4px; }
 .mis-capability-trigger:focus-visible { outline: none; }
-.mis-capability-count { padding: 1px 6px; border-radius: var(--space-1); background: var(--accent-tint); font-size: .75rem; font-variant-numeric: tabular-nums; }
-.mis-capability-arrow { font-size: 1.25rem; font-weight: 400; display: grid; place-items: center; width: 28px; height: 28px; margin-inline-start: auto; border: 1px solid var(--accent-line); border-radius: 50%; }
+.mis-capability-arrow { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-inline-start: auto; border: 1px solid var(--accent-line); border-radius: 50%; }
 .mis-institutional .mis-capability-arrow svg { margin: 0; color: inherit; }
-.mis-capability-panel { max-width: 720px; margin-block: var(--space-6); padding: var(--space-8); border: var(--product-demo-border); border-radius: var(--product-demo-radius); background: var(--white); color: var(--ink); font-family: var(--sans); }
-.mis-panel-header { display: grid; grid-template-columns: 40px 1fr 40px; gap: var(--space-3); align-items: center; }
+.mis-capability-panel { max-width: 720px; margin-block: var(--space-6); padding: 0; border: var(--product-demo-border); border-radius: var(--product-demo-radius); background: var(--white); color: var(--ink); font-family: var(--sans); }
+.mis-panel-header { display: grid; flex: none; grid-template-columns: 1fr 40px; gap: var(--space-3); align-items: center; padding: var(--space-6) var(--space-8); }
 .mis-panel-header h3 { grid-column: 1 / -1; font-size: var(--type-subsection); line-height: 1.2; letter-spacing: var(--tracking-section); }
 .mis-panel-close { font-size: 1.5rem; font-weight: 400; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: var(--space-2); color: var(--ink); }
-.mis-panel-description { margin-block-start: var(--space-3); color: var(--muted); line-height: 1.5; }
-.mis-institutional .mis-institutional-capabilities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-6); margin-block-start: var(--space-6); }
+.mis-panel-description { grid-column: 1 / -1; color: var(--muted); font-size: var(--type-small); line-height: 1.5; }
+.mis-panel-content { min-height: 0; flex: 1; padding: 0 var(--space-8) var(--space-6); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.mis-institutional .mis-institutional-capabilities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--mis-checklist-rows), auto); grid-auto-flow: column; gap: 0 var(--space-6); margin: 0; }
 .mis-institutional .mis-institutional-capabilities li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: var(--space-2); padding-block: var(--space-3); border-block-start: 1px solid var(--line); font-size: var(--type-small); line-height: 1.5; }
 .mis-institutional-capabilities li > span { min-width: 0; overflow-wrap: anywhere; }
 .mis-institutional-capabilities li::before { content: ''; width: 5px; height: 8px; margin: 6px 4px 0 2px; border: solid var(--blue); border-width: 0 1px 1px 0; transform: rotate(45deg); }
-.mis-hosting-tag { display: inline-block; margin-inline-start: var(--space-1); padding: 1px var(--space-1); border: 1px solid var(--line); border-radius: var(--space-1); background: var(--paper); color: var(--muted); font-size: .6875rem; line-height: 1.5; }
-.mis-panel-footer { margin-block-start: var(--space-4); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
-.mis-panel-actions { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; margin-block-start: var(--space-3); }
-.mis-panel-actions :is(button, a) { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; color: var(--blue); font-size: var(--type-small); }
-.mis-panel-actions a { margin-inline-start: auto; }
+.mis-panel-hosting { margin-block-start: var(--space-6); padding: var(--space-4); border: 1px solid var(--accent-line); border-radius: var(--space-2); background: var(--accent-tint); }
+.mis-panel-hosting-heading { display: flex; align-items: center; gap: var(--space-2); color: var(--blue); }
+.mis-panel-hosting-heading svg { flex: none; }
+.mis-panel-hosting h4 { font-size: var(--type-small); font-weight: 550; line-height: 1.4; }
+.mis-panel-hosting > p { margin-block: var(--space-2) var(--space-3); color: var(--muted); font-size: var(--type-small); line-height: 1.5; }
+.mis-institutional .mis-panel-hosting li { border-color: var(--accent-line); }
+.mis-panel-footer { display: flex; flex: none; justify-content: space-between; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-8); border-block-start: 1px solid var(--line); background: var(--paper); }
+.mis-panel-actions { display: flex; gap: var(--space-2); align-items: center; flex: none; }
+.mis-panel-actions button { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: var(--space-2); color: var(--blue); background: var(--white); }
+.mis-panel-actions .mis-security-index { min-width: 7ch; text-align: center; }
+.mis-panel-contact { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); min-width: 0; }
+.mis-panel-contact p { color: var(--muted); font-size: .8125rem; line-height: 1.5; }
+.mis-panel-contact a { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-4); border-radius: var(--space-2); background: var(--blue); color: var(--white); font-size: var(--type-small); font-weight: 550; text-align: center; }
+.mis-panel-contact a svg { flex: none; }
 @supports selector(:modal) {
   body:has(.mis-capability-panel:modal) { overflow: hidden; }
-  .mis-capability-panel { position: fixed; inset: 0; width: min(720px, calc(100% - var(--space-8))); max-height: calc(100dvh - var(--space-8)); margin: auto; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 8px 32px color-mix(in srgb, var(--ink) 12%, transparent); }
+  .mis-capability-panel { position: fixed; inset: 0; width: min(720px, calc(100% - var(--space-8))); height: min(88dvh, 760px); min-height: min(88dvh, 760px); max-height: min(88dvh, 760px); margin: auto; overflow: hidden; box-shadow: 0 8px 32px color-mix(in srgb, var(--ink) 12%, transparent); }
+  .mis-capability-panel:modal { display: flex; flex-direction: column; }
   .mis-capability-panel::backdrop { background: color-mix(in srgb, var(--ink) 34%, transparent); }
 }
 @supports not selector(:modal) {
@@ -101,9 +111,17 @@ html:has(.mis-institutional) { scrollbar-gutter: stable; }
   .mis-security-card h3 { grid-column: auto; font-size: 1rem; text-wrap: pretty; }
   .mis-capability-trigger { grid-column: auto; border: 0; }
   .mis-capability-arrow { width: 24px; height: 24px; }
-  .mis-institutional .mis-institutional-capabilities { grid-template-columns: 1fr; }
-  .mis-capability-panel { padding: var(--space-6) var(--space-4); }
-  .mis-panel-actions a { margin-inline-start: 0; flex-basis: 100%; }
+  .mis-institutional .mis-institutional-capabilities { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
+  .mis-panel-header { padding: var(--space-4) max(var(--space-4), env(safe-area-inset-right)) var(--space-4) max(var(--space-4), env(safe-area-inset-left)); }
+  .mis-panel-header h3 { font-size: clamp(1.3rem, 5.5vw, 1.65rem); }
+  .mis-panel-content { padding: 0 max(var(--space-4), env(safe-area-inset-right)) var(--space-4) max(var(--space-4), env(safe-area-inset-left)); }
+  .mis-panel-hosting { padding: var(--space-3); }
+  .mis-panel-footer { flex-direction: column; align-items: stretch; gap: var(--space-3); padding: var(--space-3) max(var(--space-4), env(safe-area-inset-right)) max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left)); }
+  .mis-panel-contact { order: -1; align-items: stretch; }
+  .mis-panel-contact p { text-align: center; }
+  .mis-panel-actions { justify-content: center; }
+  .mis-panel-actions button, .mis-panel-close { width: 44px; height: 44px; }
+  .mis-panel-header { grid-template-columns: 1fr 44px; }
   .mis-institutional .mis-ecosystem-group ul { grid-template-columns: 1fr; gap: 0; }
   .mis-ecosystem-group header { grid-template-columns: 40px 1fr; }
   .mis-ecosystem-group header .mis-security-icon { grid-row: span 2; }
@@ -117,15 +135,16 @@ html:has(.mis-institutional) { scrollbar-gutter: stable; }
   .mis-targets-card :is(th, td) { padding: var(--space-3); }
   .mis-institutional .mis-institutional-cta { padding: var(--space-4); }
   @supports selector(:modal) {
-    .mis-capability-panel { inset: auto 0 0; width: 100%; max-height: 88dvh; margin: 0; border-end-start-radius: 0; border-end-end-radius: 0; }
+    .mis-capability-panel { inset: auto 0 0; width: 100%; margin: 0; border-end-start-radius: 0; border-end-end-radius: 0; }
   }
 }
 @media (hover: hover) {
-  .mis-security-card, .mis-security-icon, .mis-capability-arrow, .mis-panel-close, .mis-panel-actions :is(a, button) { transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
+  .mis-security-card, .mis-security-icon, .mis-capability-arrow, .mis-panel-close, .mis-panel-actions button, .mis-panel-contact a { transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
   .mis-security-card:hover { transform: translateY(-1px); border-color: var(--heading-muted); box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 4%, transparent); }
   .mis-security-card:hover :is(.mis-security-icon, .mis-capability-arrow) { background: var(--blue); color: var(--white); }
   .mis-security-card:hover .mis-capability-arrow { transform: translateX(2px); }
-  .mis-panel-close:hover, .mis-panel-actions :is(a, button):hover { background: var(--accent-tint); }
+  .mis-panel-close:hover, .mis-panel-actions button:hover { background: var(--accent-tint); border-color: var(--accent-line); }
+  .mis-panel-contact a:hover { background: color-mix(in srgb, var(--blue) 90%, var(--ink)); }
 }
 @supports (transition-behavior: allow-discrete) and selector(:modal) {
   @media (prefers-reduced-motion: no-preference) {

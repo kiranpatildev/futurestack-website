@@ -5,8 +5,11 @@ export type InstitutionalIcon = 'shield' | 'backup' | 'server' | 'activity' | 'r
 type MisInstitutionalContent = {
   security: {
     eyebrow: string; heading: string; intro: string; note: string;
-    detailsLabel: string; hostingLabel: string;
-    panel: { closeLabel: string; previousLabel: string; nextLabel: string; contactLabel: string; capabilitiesLabel: string };
+    detailsLabel: string;
+    panel: {
+      closeLabel: string; previousLabel: string; nextLabel: string; contactLabel: string;
+      scopeNote: string; hostingHeading: string; hostingDescription: string;
+    };
     cards: { index: string; icon: InstitutionalIcon; title: string; description: string; capabilities: Capability[] }[];
   };
   ecosystem: {
@@ -30,7 +33,6 @@ export const misInstitutional: MisInstitutionalContent = {
     "intro": "FutureStack is built to support the security, infrastructure and operational requirements of higher education institutions.",
     "note": "Capabilities are configured to each institution's requirements and deployment model.",
     "detailsLabel": "What's included",
-    "hostingLabel": "Depends on hosting",
     "cards": [
       {
         "index": "01",
@@ -334,7 +336,9 @@ export const misInstitutional: MisInstitutionalContent = {
       "previousLabel": "Previous",
       "nextLabel": "Next",
       "contactLabel": "Discuss this with our team",
-      "capabilitiesLabel": "capabilities"
+      "scopeNote": "Scope is tailored to each institution.",
+      "hostingHeading": "Depends on your hosting setup",
+      "hostingDescription": "These depend on the hosting environment chosen for your deployment."
     }
   },
   "ecosystem": {
