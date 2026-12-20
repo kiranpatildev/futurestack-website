@@ -22,6 +22,15 @@ export const metadata: Metadata = {
   title: { default: siteTitle, template: '%s | FutureStack' },
   description: siteDescription,
   applicationName: 'FutureStack',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
+      { url: '/favicon-48x48.png', type: 'image/png', sizes: '48x48' },
+      { url: '/favicon-192x192.png', type: 'image/png', sizes: '192x192' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: { url: '/apple-touch-icon.png', type: 'image/png', sizes: '180x180' },
+  },
   openGraph: { type: 'website', siteName: 'FutureStack', locale: 'en', title: siteTitle, description: siteDescription, images: [socialImage] },
   twitter: { card: 'summary_large_image', title: siteTitle, description: siteDescription, images: [socialImage] },
 };

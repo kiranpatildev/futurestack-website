@@ -16,6 +16,36 @@ assert(robots.includes(`Sitemap: ${origin}/careers-sitemap.xml`));
 assert(!/<lastmod>/.test(sitemap), 'Modification dates require a real content timestamp');
 
 const titles = new Set();
+const icons = [
+  { path: '/favicon.ico', rel: 'icon', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
+  { path: '/favicon-48x48.png', rel: 'icon', type: 'image/png', sizes: '48x48', size: 48 },
+  { path: '/favicon-192x192.png', rel: 'icon', type: 'image/png', sizes: '192x192', size: 192 },
+  { path: '/apple-touch-icon.png', rel: 'apple-touch-icon', type: 'image/png', sizes: '180x180', size: 180 },
+];
+const disallowedPaths = [...robots.matchAll(/^Disallow:\s*(\S+)/gm)].map(match => match[1]);
+for (const icon of icons) {
+  assert(!disallowedPaths.some(path => icon.path.startsWith(path)), `Crawler access: ${icon.path}`);
+  const data = await readFile(new URL(icon.path.slice(1), root));
+  if (icon.size) {
+    assert.equal(data.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `PNG signature: ${icon.path}`);
+    assert.equal(data.readUInt32BE(16), icon.size, `PNG width: ${icon.path}`);
+    assert.equal(data.readUInt32BE(20), icon.size, `PNG height: ${icon.path}`);
+  } else {
+    assert.equal(data.readUInt32LE(0), 65536, 'ICO reserved bytes and image type');
+    assert.equal(data.readUInt16LE(4), 3, 'Three ICO resolutions');
+    for (const [index, size] of [16, 32, 48].entries()) {
+      const entry = 6 + index * 16;
+      assert.equal(data[entry], size, 'ICO frame width');
+      assert.equal(data[entry + 1], size, 'ICO frame height');
+      const length = data.readUInt32LE(entry + 8), offset = data.readUInt32LE(entry + 12);
+      assert(offset + length <= data.length, 'ICO frame is complete');
+      const frame = data.subarray(offset, offset + length);
+      assert.equal(frame.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'ICO PNG frame');
+      assert.equal(frame.readUInt32BE(16), size);
+      assert.equal(frame.readUInt32BE(20), size);
+    }
+  }
+}
 for (const url of urls) {
   assert(url.startsWith(`${origin}/`) && url.endsWith('/'), `Production URL: ${url}`);
   const path = new URL(url).pathname;
@@ -29,9 +59,18 @@ for (const url of urls) {
   assert(html.includes(`property="og:url" content="${url}"`), `Social URL: ${path}`);
   assert(/<meta property="og:image" content="https:\/\/futurestack.tech\/images\/futurestack-social.png"/.test(html), `Social image: ${path}`);
   assert(html.includes('name="twitter:card" content="summary_large_image"'), `Twitter card: ${path}`);
+  const links = [...html.matchAll(/<link\b[^>]*>/g)].map(match => match[0]);
+  for (const icon of icons) {
+    assert(links.some(link => link.includes(`rel="${icon.rel}"`) && link.includes(`href="${icon.path}"`)
+      && link.includes(`type="${icon.type}"`) && link.includes(`sizes="${icon.sizes}"`)), `Icon metadata: ${path} ${icon.path}`);
+  }
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map(match => JSON.parse(match[1]));
-  assert(schemas.some(schema => schema['@graph']?.some(node => node['@type'] === 'Organization')), `Organization: ${path}`);
+  const organization = schemas.flatMap(schema => schema['@graph'] ?? []).find(node => node['@type'] === 'Organization');
+  assert(organization, `Organization: ${path}`);
+  assert.equal(organization.name, 'FutureStack');
+  assert.equal(organization.url, `${origin}/`);
+  assert.equal(organization.logo, `${origin}/futurestack-icon-black.svg`, 'Official Organization logo');
   if (/^\/(products|solutions)\/[^/]+\/$/.test(path)) {
     assert(schemas.some(schema => schema['@type'] === 'BreadcrumbList'), `Breadcrumbs: ${path}`);
   }
@@ -58,4 +97,6 @@ await checkDirectory(fileURLToPath(root));
 const image = await readFile(new URL('images/futurestack-social.png', root));
 assert.equal(image.readUInt32BE(16), 1200);
 assert.equal(image.readUInt32BE(20), 630);
+assert.equal(await read('futurestack-icon-black.svg'), await readFile(new URL('../public/futurestack-icon-black.svg', import.meta.url), 'utf8'), 'Original logo is preserved in the export');
+assert(!disallowedPaths.some(path => '/futurestack-icon-black.svg'.startsWith(path)), 'Organization logo can be crawled');
 console.log(`SEO checks passed for ${urls.length} public pages and 5 excluded routes.`);

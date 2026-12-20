@@ -54,3 +54,42 @@ eligible countries from it.
 Sitemap submission helps discovery. Google decides whether and when to index each
 page. Structured data describes existing content and does not guarantee a rich
 result.
+
+## Favicons and Google Search branding
+
+The official source is `public/futurestack-icon-black.svg`. The favicon files
+are rasterizations of this exact mark, with white padding for legibility; its
+paths, proportions and brand color are preserved. The original SVG assets remain
+available. No new logo or font was introduced.
+
+The generated assets are `public/favicon.ico` (16/32/48px PNG frames),
+`public/favicon-48x48.png`, `public/favicon-192x192.png`, and
+`public/apple-touch-icon.png` (180px). They are checked in and copied to the
+static export. To regenerate them, run `node scripts/generate-favicons.mjs`.
+The script uses Sharp already installed by Next.js; no dependency is added.
+
+Root Next.js metadata advertises stable ICO/PNG favicon URLs and the Apple touch
+icon. The existing Organization JSON-LD already identifies FutureStack, the
+HTTPS website URL and the official `/futurestack-icon-black.svg` logo. It is
+retained, alongside the existing per-page canonical URLs and social metadata.
+Robots.txt permits all these assets; only `/admin/` and `/api/` are disallowed.
+
+After building, `npm run check:seo` verifies icon references across all sitemap
+pages, PNG dimensions, ICO frames, Organization identity/logo and crawler access.
+The local preview serves ICO files as `image/x-icon` and PNG files as `image/png`.
+
+Deploy the complete `out/` directory, including the four files at its root.
+Check that each public URL returns HTTP 200 with an image content type:
+
+- `https://futurestack.tech/favicon.ico`
+- `https://futurestack.tech/favicon-48x48.png`
+- `https://futurestack.tech/favicon-192x192.png`
+- `https://futurestack.tech/apple-touch-icon.png`
+
+Then inspect `https://futurestack.tech/` in Google Search Console and request
+indexing. Keep the asset URLs stable. Google may take days to weeks to refresh
+the favicon and does not guarantee display. The favicon head links govern search
+favicon eligibility; Organization data describes the brand separately.
+
+References: [Google favicon guidance](https://developers.google.com/search/docs/appearance/favicon-in-search)
+and [Organization structured data](https://developers.google.com/search/docs/appearance/structured-data/organization).
