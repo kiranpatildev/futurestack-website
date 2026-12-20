@@ -7,7 +7,7 @@ import { products } from '@/data/catalog';
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return products.filter(({ slug }) => slug !== 'mis-analytics').map(({ slug }) => ({ slug }));
+  return products.filter(({ slug }) => slug !== 'mis-analytics' && slug !== 'digital-evaluation').map(({ slug }) => ({ slug }));
 }
 
 async function getProduct({ params }: Props) {
