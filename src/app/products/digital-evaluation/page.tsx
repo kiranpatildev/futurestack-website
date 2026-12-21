@@ -92,7 +92,7 @@ export default function DigitalEvaluationPage() {
       </div>
     </section>
 
-    <section className="shell de-section de-later de-fit">
+    <section className="shell de-section de-fit">
       <h2 className="section-title">Stands alone. Plugs into MIS.</h2>
       <div className="de-options">
         <article><h3>On its own</h3><p>Run evaluation and results without another FutureStack product.</p></article>
@@ -106,16 +106,16 @@ export default function DigitalEvaluationPage() {
       </div>)}</div>
     </section>
 
-    <section className="shell de-later de-audience">
+    <section className="shell de-audience">
       <h2>{productContextHeadings.audience}</h2>
       <ul className="de-chips">{['Controllers of examinations', 'Exam cells', 'Examiners', 'Moderators'].map(role => <li key={role}>{role}</li>)}</ul>
     </section>
-    <section className="shell de-section de-later product-rollout">
+    <section className="shell de-section product-rollout">
       <h2>{productContextHeadings.rollout}</h2>
       <ol>{productRollout.map(({ title }, index) => <li key={title}><h3>{title}</h3><p>{rollout[index]}</p></li>)}</ol>
     </section>
 
-    <section className="paper de-section de-later">
+    <section className="paper de-section">
       <div className="shell de-faq">
         <h2 className="section-title">Common questions.</h2>
         <div>{questions.map(([question, answer]) => <details key={question}>
@@ -123,7 +123,7 @@ export default function DigitalEvaluationPage() {
         </details>)}</div>
       </div>
     </section>
-    <section className="shell de-section de-later">
+    <section className="shell de-section">
       <div className="product-walkthrough"><h2>{walkthrough.prompt}</h2><Walkthrough /></div>
     </section>
   </div>;

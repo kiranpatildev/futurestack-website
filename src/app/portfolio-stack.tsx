@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import { productHref, products, type Product } from '@/data/catalog';
 
 const taglines = {
@@ -25,15 +25,9 @@ function StackFigure() {
         <path className="slab-right" d="M135 -9 0 54V77L131 11.5Q135 9.5 135 5Z" />
         <path className="slab-top" d="M-135 -9 0 -76.5 135 -9 0 58.5Z" />
       </g>
-      <radialGradient id="stack-shadow">
-        <stop stopColor="var(--demo-chrome)" stopOpacity=".22" />
-        <stop offset="1" stopColor="var(--demo-chrome)" stopOpacity="0" />
-      </radialGradient>
     </defs>
-    <ellipse cx="158" cy="461" rx="158" ry="43" fill="url(#stack-shadow)" />
     {layers.map(({ title, href }, i) => {
       const base = i === layers.length - 1;
-      const edge = base ? 150 : 135;
       const y = 84 + i * 56;
       return <g key={title} className="portfolio-layer" data-level={i} transform={`translate(158 ${y})`}>
         <g className="portfolio-slab">
@@ -44,11 +38,6 @@ function StackFigure() {
             </g>}
           </g>
         </g>
-        <g className="portfolio-leader">
-          <path d={`M${edge + 6} 0H188`} stroke="currentColor" />
-          <circle cx={edge + 6} r="2.3" fill="currentColor" />
-        </g>
-        {/* The visible faces move while the pointer target stays in place. */}
         <a href={href} tabIndex={-1} className="portfolio-slab-link">
           <path className="portfolio-hit" transform={base ? 'scale(1.111)' : undefined}
             d="M-135 -9 0 -76.5 135 -9V5Q135 9.5 131 11.5L0 77-131 11.5Q-135 9.5 -135 5Z" />
@@ -62,7 +51,14 @@ export function PortfolioStack() {
   const arrow = <ArrowUpRight size={15} aria-hidden="true" />;
   return <div className="portfolio">
     <h2 className="sr-only">Products and services</h2>
-    <StackFigure />
+    <div className="portfolio-visual">
+      <StackFigure />
+      <label className="portfolio-pause">
+        <input className="sr-only" type="checkbox" aria-label="Pause stack animation" />
+        <Pause size={14} aria-hidden="true" />
+        <Play size={14} aria-hidden="true" />
+      </label>
+    </div>
     <ol className="portfolio-labels">
       {layers.map(({ title, line, href }, i) => <li key={href}>
         <a href={href} data-label={i}>

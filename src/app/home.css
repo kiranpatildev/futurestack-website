@@ -19,8 +19,9 @@
   align-items: stretch;
   justify-self: end;
   width: min(100%, 33rem);
-  background: radial-gradient(ellipse at 26% 53%, var(--accent-tint), transparent 63%);
 }
+.portfolio-visual { position: relative; z-index: 1; min-width: 0; pointer-events: none; }
+.portfolio-pause { display: none; }
 .portfolio-figure {
   display: block;
   width: 100%;
@@ -28,29 +29,26 @@
   min-width: 0;
   overflow: visible;
 }
-.portfolio-slab, .portfolio-leader { pointer-events: none; }
 .slab-left { fill: color-mix(in srgb, var(--face) 76%, var(--demo-chrome)); }
 .slab-right { fill: color-mix(in srgb, var(--face) 55%, var(--ink)); }
 .slab-top { fill: var(--face); }
 .slab-mark { fill: var(--mark, var(--blue)); }
 
-.portfolio-layer[data-level="0"] { --face: #dce5ff; --entry-offset: 210px; --entry-delay: 90ms; }
-.portfolio-layer[data-level="1"] { --face: #b6c9ff; --entry-offset: 175px; --entry-delay: 75ms; }
-.portfolio-layer[data-level="2"] { --face: #8ba8ff; --entry-offset: 140px; --entry-delay: 60ms; }
-.portfolio-layer[data-level="3"] { --face: #6286fb; --entry-offset: 105px; --entry-delay: 45ms; }
-.portfolio-layer[data-level="4"] { --face: #405eee; --entry-offset: 70px; --entry-delay: 30ms; }
-.portfolio-layer[data-level="5"] { --face: #273de3; --entry-offset: 35px; --entry-delay: 15ms; }
-.portfolio-layer[data-level="6"] { --face: var(--blue); }
+.portfolio-layer[data-level="0"] { --face: #dce5ff; --step: 6; }
+.portfolio-layer[data-level="1"] { --face: #b6c9ff; --step: 5; }
+.portfolio-layer[data-level="2"] { --face: #8ba8ff; --step: 4; }
+.portfolio-layer[data-level="3"] { --face: #6286fb; --step: 3; }
+.portfolio-layer[data-level="4"] { --face: #405eee; --step: 2; }
+.portfolio-layer[data-level="5"] { --face: #273de3; --step: 1; }
+.portfolio-layer[data-level="6"] { --face: var(--blue); --step: 0; }
 
-.portfolio-hit { fill: transparent; cursor: pointer; }
+.portfolio-hit { fill: transparent; pointer-events: fill; cursor: pointer; }
 /* SVG links duplicate the keyboard-accessible label links. Chrome draws a
    rectangular outline on mouse focus even for links with tabindex="-1". */
 .portfolio-figure .portfolio-slab-link:focus {
   outline: none;
 }
 .portfolio-labels a:focus-visible { outline-offset: 1px; }
-.portfolio-slab { transform: translateY(var(--lift, 0)); }
-.portfolio-leader { color: var(--rail-color, #9198af); }
 
 .portfolio-labels {
   display: grid;
@@ -59,6 +57,7 @@
   min-width: 0;
 }
 .portfolio-labels a {
+  position: relative;
   display: grid;
   grid-template-columns: 14px minmax(0, 1fr) auto;
   align-items: center;
@@ -74,6 +73,22 @@
 .portfolio-labels strong + span { display: block; color: var(--muted); font-size: .8125rem; margin-top: 3px; }
 .portfolio-labels li + li { border-top: 1px solid var(--line); }
 .portfolio-labels a svg { transform: translate(var(--arrow-x, 0), var(--arrow-y, 0)); }
+
+/* The connectors stay anchored to the labels and extend behind the moving stack. */
+@media (min-width: 600px) {
+  .portfolio-labels a::before {
+    content: '';
+    position: absolute;
+    right: calc(100% + 4px);
+    top: calc(50% - 2px);
+    width: 100px;
+    height: 5px;
+    pointer-events: none;
+    color: var(--rail-color, #9198af);
+    background: radial-gradient(circle, currentColor 2px, transparent 2.5px) right center / 5px 5px no-repeat,
+                linear-gradient(currentColor, currentColor) left center / calc(100% - 2px) 1px no-repeat;
+  }
+}
 
 .portfolio:has([data-label="0"]:is(:hover, :focus-visible), [data-level="0"] .portfolio-slab-link:hover) :is([data-level="0"], [data-label="0"]),
 .portfolio:has([data-label="1"]:is(:hover, :focus-visible), [data-level="1"] .portfolio-slab-link:hover) :is([data-level="1"], [data-label="1"]),
@@ -96,26 +111,48 @@
     transform: translate(var(--slide, 0), var(--lift, 0));
     transition: transform 260ms var(--ease);
   }
-  .portfolio-layer { --wave-delay: calc(850ms + 24 * var(--entry-delay, 0ms)); }
   .portfolio-face {
-    animation: stack-rise 640ms var(--ease) var(--entry-delay, 0ms) backwards,
-               stack-wave 1.65s ease-in-out var(--wave-delay);
+    animation: stack-rise 640ms var(--ease) calc(var(--step) * 15ms) backwards;
   }
-  .portfolio-leader circle { animation: stack-signal 1.65s ease-in-out var(--wave-delay); }
+  .portfolio-labels a::before { animation: stack-connect 320ms ease-out 400ms backwards; }
+  /* Animate the whole SVG in screen pixels so the orbit stays circular
+     even when the responsive viewBox scales its axes differently. */
+  .portfolio-figure {
+    --radius: 18px;
+    animation: stack-orbit 5.6s linear infinite;
+  }
+  .portfolio:has(.portfolio-pause input:checked, .portfolio-slab-link:hover, [data-label]:is(:hover, :focus-visible)) .portfolio-figure,
+  .intro-playing .portfolio-figure {
+    animation-play-state: paused;
+  }
   .portfolio-labels a svg { transition: transform 180ms var(--ease); }
+  .portfolio-pause {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--muted);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .portfolio-pause:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .portfolio-pause input:checked + svg,
+  .portfolio-pause input:not(:checked) ~ svg:last-child { display: none; }
+  @media (hover: hover) {
+    .portfolio-pause:hover { color: var(--accent); border-color: currentColor; }
+  }
   @keyframes stack-rise {
-    from { translate: 0 var(--entry-offset, 0); opacity: .35; }
+    from { translate: 0 calc(var(--step) * 35px); opacity: .35; }
   }
-  @keyframes stack-wave {
-    0%, 100% { translate: 0 0; }
-    45% { translate: -4px -7px; }
-    76% { translate: 1px 1px; }
-  }
-  @keyframes stack-signal {
-    0%, 100% { opacity: 1; translate: 0 0; }
-    45% { opacity: 1; translate: 14px 0; }
-    70% { opacity: 0; translate: 24px 0; }
-    71% { opacity: 0; translate: 0 0; }
+  @keyframes stack-connect { from { opacity: 0; } }
+  @keyframes stack-orbit {
+    from { transform: rotate(0turn) translateX(var(--radius)) rotate(0turn); }
+    to { transform: rotate(1turn) translateX(var(--radius)) rotate(-1turn); }
   }
 }
 
@@ -129,12 +166,8 @@
   .portfolio-hero .hero-intro-row { flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
   .portfolio-hero .hero-message h1 { font-size: clamp(2.1rem, 9.4vw, 3.5rem); }
   .hero-message .hero-aside { margin-top: var(--space-4); }
-  .portfolio {
-    grid-template-columns: minmax(0, 1fr);
-    background: radial-gradient(ellipse 52% 132px at center 112px, var(--accent-tint), transparent);
-  }
-  .portfolio-figure { width: 168px; height: auto; justify-self: center; margin-left: 16px; }
-  .portfolio-leader { display: none; }
+  .portfolio { grid-template-columns: minmax(0, 1fr); }
+  .portfolio-figure { --radius: 10px; width: 168px; height: auto; margin: 8px auto; position: relative; left: 8px; }
   .portfolio-labels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: minmax(60px, auto);

@@ -34,7 +34,7 @@ export const viewport: Viewport = { themeColor: '#ffffff' };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" id="top" className={`${instrument.variable} ${editorial.variable} ${plex.variable}`}>
+    <html lang="en" id="top" data-scroll-behavior="smooth" className={`${instrument.variable} ${editorial.variable} ${plex.variable}`}>
       <body>
         <SiteStructuredData />
         <a className="skip-link" href="#main">Skip to content</a>

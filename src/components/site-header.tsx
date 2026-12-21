@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { demoExplorer, products, productHref, solutions, solutionHref } from '@/data/catalog';
 import { Brand } from './brand';
+import { PageLink } from './page-link';
 
 const sections = [
   { label: 'Products', title: 'Education products', href: '/products/', items: products, getHref: productHref },
@@ -68,10 +69,10 @@ export function SiteHeader() {
               <div className={`nav-panel ${index === 1 ? 'nav-panel-enterprise' : ''}`} id={`nav-panel-${index}`} hidden={expanded !== index}>
                 <div className="shell nav-panel-inner">
                   <div className="nav-panel-top"><span className="eyebrow"><span className="section-tick" />{title}</span>
-                    <Link href={href} onClick={close} prefetch={false}>View all {label.toLowerCase()} <ArrowUpRight size={14} aria-hidden="true" /></Link></div>
-                  <ul>{items.map((item) => <li key={item.slug}><Link href={getHref(item.slug)} onClick={close} prefetch={false}>
+                    <PageLink href={href} onClick={close} prefetch={false}>View all {label.toLowerCase()} <ArrowUpRight size={14} aria-hidden="true" /></PageLink></div>
+                  <ul>{items.map((item) => <li key={item.slug}><PageLink href={getHref(item.slug)} onClick={close} prefetch={false}>
                     <span>{item.name}</span><small>{item.description}</small>
-                  </Link></li>)}</ul>
+                  </PageLink></li>)}</ul>
                 </div>
               </div>
             </div>
