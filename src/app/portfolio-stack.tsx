@@ -14,10 +14,13 @@ const order = [
   ['intelligent-school', 'Every school, connected.'],
 ] as const;
 const chapters = order.map(([slug, line]) => ({
-  ...products.find(product => product.slug === slug)!, line, target: slug,
+  ...products.find(product => product.slug === slug)!, line,
 }));
-const layers = [...chapters, {
-  slug: 'custom-software', target: 'solutions', name: 'Custom software & AI', line: 'Software built around your work.',
+const layers = [...chapters.map(chapter => ({
+  ...chapter, href: productHref(chapter.slug), action: 'Explore product',
+})), {
+  slug: 'custom-software', name: 'Custom software & AI', line: 'Software built around your work.',
+  href: '/solutions/', action: 'Explore solutions',
 }];
 
 export function PortfolioStack({ intro }: { intro: boolean }) {
@@ -57,12 +60,12 @@ export function PortfolioStack({ intro }: { intro: boolean }) {
             {name}<ChevronRight size={16} />
           </button>)}
         </div>
-        {layers.map(({slug,target,name,line}) => <div key={slug} hidden className="layer-preview"
+        {layers.map(({slug,href,action,name,line}) => <div key={slug} hidden className="layer-preview"
           id={'preview-'+slug} role="region" aria-labelledby={'label-'+slug}>
           <button type="button" className="layer-close" aria-label="Close preview"><X size={18}/></button>
           <h2 id={'label-'+slug}>{name}</h2>
           <p>{line}</p>
-          <a className="button button-primary" href={'#'+target}>See how it works <ArrowDown size={15}/></a>
+          <a className="button button-primary" href={href}>{action} <ArrowUpRight size={15}/></a>
           <a className="text-link" href={inquiryHref(slug,true)}>Book a walkthrough <ArrowUpRight size={14}/></a>
         </div>)}
       </div>
