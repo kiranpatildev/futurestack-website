@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { introStartupScript } from '@/components/intro/startup';
 import { SiteStructuredData } from '@/components/structured-data';
 import { siteOrigin, siteTitle, siteDescription, socialImage } from '@/lib/seo';
 import './globals.css';
@@ -34,12 +33,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#ffffff' };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const introEnabled = process.env.NEXT_PUBLIC_INTRO !== 'off';
   return (
-    <html lang="en" id="top" className={`${instrument.variable} ${editorial.variable} ${plex.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: introStartupScript(introEnabled) }} />
-      </head>
+    <html lang="en" id="top" className={`${instrument.variable} ${editorial.variable} ${plex.variable}`}>
       <body>
         <SiteStructuredData />
         <a className="skip-link" href="#main">Skip to content</a>

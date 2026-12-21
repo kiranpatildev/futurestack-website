@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { scenes, INTRO_SPEED, timing } from './config';
 import type { IntroPlayer } from './motion';
-import { introSessionKey, introStartupClass } from './startup';
 import './intro.css';
 
 const replayEvent = 'futurestack:play-intro';
@@ -51,7 +50,6 @@ export function BrandIntro() {
       else root.classList.remove('intro-landing');
     }
     function skip() {
-      root.classList.remove(introStartupClass);
       close();
     }
     function click(event: MouseEvent) {
@@ -59,7 +57,7 @@ export function BrandIntro() {
       skip();
     }
     function key(event: KeyboardEvent) {
-      if (!dialog?.open && !root.classList.contains(introStartupClass)) return;
+      if (!dialog?.open) return;
       if (
         event.key !== 'Escape' &&
         event.target instanceof Element &&
@@ -72,36 +70,25 @@ export function BrandIntro() {
         skip();
       }
     }
-    async function begin(automatic: boolean) {
+    async function replay() {
       if (starting || dialog?.open || preference.matches) return;
-      if (automatic && !root.classList.contains(introStartupClass)) return;
       starting = true;
       try {
         const { runIntro } = await import('./motion');
         if (disposed || preference.matches || !dialog || !mark) return;
-        if (automatic && !root.classList.contains(introStartupClass)) return;
         clearTimeout(revealTimer);
         root.classList.remove('intro-landing');
         setPaused(false);
         root.style.setProperty('--intro-gutter', `${window.innerWidth - root.clientWidth}px`);
         dialog.showModal();
         root.classList.add('intro-playing');
-        try {
-          sessionStorage.setItem(introSessionKey, '1');
-        } catch {
-          /* The intro can still play if browser storage is disabled. */
-        }
         dialog.querySelector<HTMLButtonElement>('.intro-skip')?.focus({ preventScroll: true });
         player.current = runIntro(dialog, mark, () => close(true), setPaused);
       } catch {
         skip();
       } finally {
-        if (automatic && !disposed) root.classList.remove(introStartupClass);
         starting = false;
       }
-    }
-    function replay() {
-      void begin(false);
     }
     function motionPreference() {
       root.classList.toggle('intro-available', !preference.matches);
@@ -113,7 +100,6 @@ export function BrandIntro() {
     window.addEventListener('keydown', key, true);
     preference.addEventListener('change', motionPreference);
     window.addEventListener('pagehide', skip);
-    void begin(true);
     return () => {
       disposed = true;
       clearTimeout(revealTimer);

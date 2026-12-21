@@ -6,6 +6,8 @@ import { Eyebrow, Principles, SolutionList } from '@/components/editorial';
 import { ProductExplorer } from '@/components/product-explorer';
 import { ContactBand } from '@/components/site-footer';
 import { BrandIntro, WatchIntro } from '@/components/intro/brand-intro';
+import { PortfolioStack } from './portfolio-stack';
+import './home.css';
 
 export const metadata = pageMetadata('/', siteTitle, siteDescription);
 
@@ -19,20 +21,27 @@ export default function Home() {
   const introEnabled = process.env.NEXT_PUBLIC_INTRO !== 'off';
   return (
     <>
-      <section className="hero" aria-labelledby="home-heading">
+      <section className="hero portfolio-hero" aria-labelledby="home-heading">
         <div className="shell">
           <div className="hero-intro-row"><Eyebrow>Software engineering · Education · AI</Eyebrow>
             {introEnabled && <WatchIntro />}</div>
           <div className="hero-layout">
-            <h1 id="home-heading">{['Building technology', 'for a world', 'moving forward.'].map(line => <span className="hero-line" key={line}><b>{line} </b></span>)}</h1>
-            <div className="hero-aside">
-              <p>FutureStack builds intelligent software products and custom technology for how people learn, work and operate.</p>
-              <div className="actions"><Link className="button button-primary" href="#products">Explore products <ArrowDown size={16} aria-hidden="true" /></Link>
-                <Link className="button button-soft" href="/contact/">Talk to our team <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+            <div className="hero-message">
+              <h1 id="home-heading">
+                <span className="hero-line"><b>Building technology</b></span>{' '}
+                <span className="hero-line"><b>for a world</b></span>{' '}
+                <span className="hero-line"><b>moving forward.</b></span>
+              </h1>
+              <div className="hero-aside">
+                <p>FutureStack builds intelligent software products and custom technology for how people learn, work and operate.</p>
+                <div className="actions"><Link className="button button-primary" href="#products">Explore products <ArrowDown size={16} aria-hidden="true" /></Link>
+                  <Link className="button button-soft" href="/contact/">Talk to our team <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+              </div>
             </div>
+            <PortfolioStack />
           </div>
           <div className="hero-photo">
-            <Image src="/images/futurestack-architecture.webp" alt="" fill preload sizes="(max-width: 640px) 90vw, (max-width: 1600px) 90vw, 1440px" />
+            <Image src="/images/futurestack-architecture.webp" alt="" fill sizes="(max-width: 640px) 90vw, (max-width: 1600px) 90vw, 1440px" />
           </div>
         </div>
       </section>

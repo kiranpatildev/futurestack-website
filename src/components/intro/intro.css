@@ -2,15 +2,6 @@ html.intro-playing {
   overflow: hidden;
   padding-inline-end: var(--intro-gutter, 0px);
 }
-@media (prefers-reduced-motion: no-preference) {
-  html.intro-starting::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    background: #faf9f6;
-  }
-}
 .brand-intro {
   position: fixed;
   inset: 0;
