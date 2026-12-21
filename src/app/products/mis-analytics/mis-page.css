@@ -185,6 +185,7 @@ html:has(#mis-preview) {
 }
 
 /* Page content below the unchanged walkthrough. */
+.institution-security .mis-institutional-section:last-child { padding-block: var(--group-space) var(--section-space); }
 .institution-guide > section {
   content-visibility: auto;
   contain-intrinsic-block-size: auto 260px;
@@ -192,33 +193,29 @@ html:has(#mis-preview) {
 }
 .institution-guide h2:not(.section-title) { font-size: var(--type-subsection); line-height: 1.12; letter-spacing: var(--tracking-section); }
 .institution-guide p { max-width: 65ch; color: var(--muted); text-wrap: pretty; }
-.institution-guide .institution-outcomes, .institution-guide .institution-faq { padding-block: var(--section-space); contain-intrinsic-block-size: auto 360px; }
-.institution-tiles {
+.institution-guide .institution-roles, .institution-guide .institution-faq { padding-block: var(--section-space); contain-intrinsic-block-size: auto 420px; }
+.institution-roles > div, .institution-faq > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-6); }
+.institution-roles .section-description { max-width: 30ch; margin-top: var(--space-4); }
+.institution-teams li {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-4);
-  margin-top: var(--space-8);
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--line);
 }
-.institution-tiles article {
-  padding: clamp(18px, 2vw, 32px);
-  border: var(--product-demo-border);
-  border-radius: var(--product-demo-radius);
-  background: var(--white);
-}
-.institution-tiles svg, .institution-module > div > svg, .institution-module .text-link { color: var(--blue); }
-.institution-tiles h3 { margin-block: var(--space-6) var(--space-2); font-size: clamp(1.2rem, 1.6vw, 1.5rem); letter-spacing: -.02em; line-height: 1.15; }
-.institution-tiles p, .institution-roles li { font-size: var(--type-small); }
-.institution-roles, .institution-faq > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-6); }
-.institution-roles ul { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-.institution-roles > div > ul li { background: var(--panel); border-radius: 99px; padding: var(--space-2) var(--space-4); }
-.institution-roles details { margin-top: var(--space-2); }
-.institution-roles details ul { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--space-2); }
+.institution-teams li:first-child { padding-top: 0; }
+.institution-teams svg, .institution-module > div > svg, .institution-module .text-link { color: var(--blue); }
+.institution-teams h3 { font-size: var(--type-lead); font-weight: 550; line-height: 1.2; letter-spacing: -.02em; }
+.institution-teams p { margin-top: var(--space-1); }
+.institution-roles dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); margin-top: var(--space-3); }
+.institution-roles dt { font-weight: 550; }
+.institution-roles dd { color: var(--muted); font-size: var(--type-small); }
 .institution-guide summary { display: flex; align-items: center; min-height: 44px; gap: var(--space-2); cursor: pointer; }
 .institution-guide summary::-webkit-details-marker { display: none; }
 .institution-guide summary svg { flex: none; color: var(--blue); }
 .institution-guide details[open] svg { transform: rotate(180deg); }
-.institution-roles summary { width: fit-content; color: var(--blue); font-size: var(--type-small); font-weight: 600; }
-.institution-guide .institution-module { padding-block: 0; contain-intrinsic-block-size: auto 155px; }
+.institution-roles summary { justify-content: space-between; margin-top: var(--space-2); color: var(--blue); font-weight: 550; }
+.institution-guide .institution-module { padding-block-end: 0; contain-intrinsic-block-size: auto 200px; }
 .institution-module > div {
   display: flex; align-items: center; gap: var(--space-6);
   border-radius: var(--product-demo-radius); background: var(--accent-tint);
@@ -236,11 +233,10 @@ html:has(#mis-preview) {
 .institution-faq p { padding-bottom: var(--space-4); }
 .institution-close { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }
 .institution-close .button { flex: none; }
-@media (max-width: 1099px) {
-  .institution-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 850px) {
-  .institution-roles, .institution-faq > div { grid-template-columns: 1fr; }
+  .institution-roles > div, .institution-faq > div { grid-template-columns: 1fr; }
+  .institution-roles .section-description { max-width: 55ch; margin-top: var(--space-2); }
+  .institution-teams li:first-child { border-top: 1px solid var(--line); padding-top: var(--space-6); }
   .institution-module > div { flex-wrap: wrap; gap: var(--space-4); }
   .institution-module .text-link { margin: 0; }
   .institution-module > div > div { flex: 1 1 70%; }
@@ -266,7 +262,6 @@ html:has(#mis-preview) {
   .iv-card p { font-size: .875rem; }
   .iv-card dt { font-size: .725rem; }
   .iv-card dl div + div { padding-left: 7px; }
-  .institution-tiles { grid-template-columns: 1fr; }
-  .institution-roles details ul { grid-template-columns: 1fr; }
-  .institution-guide .institution-outcomes { contain-intrinsic-block-size: auto 830px; }
+  .institution-roles dl { grid-template-columns: 1fr; }
+  .institution-guide .institution-roles { contain-intrinsic-block-size: auto 620px; }
 }

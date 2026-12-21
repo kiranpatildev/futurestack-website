@@ -1,5 +1,6 @@
-import { ArrowDown, ArrowUpRight, BookOpenCheck, ChartNoAxesCombined, ChevronDown, ClipboardCheck, FileCheck2, PanelsTopLeft } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, BookOpenCheck, ChevronDown, GraduationCap, Landmark, Wallet } from 'lucide-react';
 import { Eyebrow } from '@/components/editorial';
+import { MisInstitutionalSections } from '@/components/mis-institutional';
 import { ProductPreview } from '@/components/product-preview';
 import { BreadcrumbStructuredData } from '@/components/structured-data';
 import { inquiryHref, productContextHeadings, productRollout, walkthrough } from '@/data/catalog';
@@ -15,11 +16,10 @@ const contact = inquiryHref('mis-analytics', true);
 export const metadata = pageMetadata(path, title,
   'View academics, administration and finances together. Track attendance, review approvals and prepare accreditation reports with FutureStack MIS.');
 
-const outcomes = [
-  { icon: PanelsTopLeft, title: 'One overview', line: 'See academic records, administration and finances together.' },
-  { icon: ChartNoAxesCombined, title: 'Academic results', line: 'Compare attendance and performance across departments.' },
-  { icon: ClipboardCheck, title: 'Pending requests', line: 'Find requests awaiting approval and track their status.' },
-  { icon: FileCheck2, title: 'Accreditation reports', line: 'Prepare reports using evidence from across your institution.' },
+const audiences = [
+  { icon: Landmark, title: 'Institution leaders', line: 'Compare results across departments and review pending approvals.' },
+  { icon: GraduationCap, title: 'Department teams', line: 'Track attendance, teaching plans and faculty workloads.' },
+  { icon: Wallet, title: 'Finance staff', line: 'Check fee collections, outstanding balances and operating expenses.' },
 ];
 
 const rollout = [
@@ -67,24 +67,29 @@ export default function MisAnalyticsPage() {
       </div>
     </section>
 
-    <div className="institution-guide">
-      <section className="institution-outcomes paper">
-        <div className="shell">
-          <h2 className="section-title">What changes.</h2>
-          <div className="institution-tiles">{outcomes.map(({ icon: Icon, title, line }) =>
-            <article key={title}><Icon size={24} strokeWidth={1.65} aria-hidden="true" /><h3>{title}</h3><p>{line}</p></article>
-          )}</div>
-        </div>
-      </section>
+    <div className="shell institution-security">
+      <MisInstitutionalSections securityOnly />
+    </div>
 
-      <section className="shell institution-roles">
-        <h2>{productContextHeadings.audience}</h2>
-        <div>
-          <ul>{['Institution leaders', 'Department teams', 'Finance staff'].map(role => <li key={role}>{role}</li>)}</ul>
-          <details>
-            <summary>See all eight roles <ChevronDown size={17} aria-hidden="true" /></summary>
-            <ul>{roles.map(role => <li key={role.label}>{role.label}</li>)}</ul>
-          </details>
+    <div className="institution-guide">
+      <section className="paper institution-roles" aria-labelledby="mis-roles-heading">
+        <div className="shell">
+          <header>
+            <h2 id="mis-roles-heading" className="section-title">{productContextHeadings.audience}</h2>
+            <p className="section-description">Each person sees the records and tasks relevant to their role.</p>
+          </header>
+          <div>
+            <ul className="institution-teams">{audiences.map(({ icon: Icon, title, line }) =>
+              <li key={title}>
+                <Icon size={24} strokeWidth={1.65} aria-hidden="true" />
+                <div><h3>{title}</h3><p>{line}</p></div>
+              </li>
+            )}</ul>
+            <details>
+              <summary>See all eight roles <ChevronDown size={18} aria-hidden="true" /></summary>
+              <dl>{roles.map(role => <div key={role.label}><dt>{role.label}</dt><dd>{role.title}</dd></div>)}</dl>
+            </details>
+          </div>
         </div>
       </section>
 

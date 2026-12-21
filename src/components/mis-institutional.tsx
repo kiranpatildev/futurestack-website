@@ -1,16 +1,12 @@
 import Link from 'next/link';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import type { CSSProperties } from 'react';
 import { Activity, Archive, ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, ChevronLeft, ChevronRight, CreditCard, DatabaseBackup, GraduationCap, Headset, IdCard, Info, LifeBuoy, MessagesSquare, Network, ServerCog, ShieldCheck } from 'lucide-react';
 import { inquiryHref } from '@/data/catalog';
 import { misInstitutional, type InstitutionalIcon } from '@/data/mis-institutional';
 import { Eyebrow } from './editorial';
 import { MisCapabilityController } from './mis-capability-controller';
+import './mis-institutional.css';
 
-// Scoped CSS is embedded and compacted at export time without another request.
-const styles = readFileSync(join(process.cwd(), 'src/components/mis-institutional.css'), 'utf8')
-  .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,])\s*/g, '$1').trim();
 const icons = {
   shield: ShieldCheck, backup: DatabaseBackup, server: ServerCog, activity: Activity,
   recovery: LifeBuoy, support: Headset, identity: IdCard, credits: GraduationCap,
@@ -30,11 +26,14 @@ function Capabilities({ items }: { items: { text: string; hosting: boolean }[] }
   </li>)}</ul>;
 }
 
-export function MisInstitutionalSections() {
-  const { security, ecosystem, operations } = misInstitutional;
+export function MisInstitutionalSections({ securityOnly = false }: { securityOnly?: boolean }) {
+  const { security } = misInstitutional;
+  const symbols = securityOnly ? [...new Set(security.cards.map(card => card.icon))] : Object.keys(icons) as InstitutionalIcon[];
   return <div className="mis-institutional">
-    <style>{styles}</style>
-    <svg width="0" height="0" className="mis-icon-definitions" aria-hidden="true"><defs>{Object.entries(icons).map(([name, Icon]) => <symbol id={`mis-symbol-${name}`} key={name} viewBox="0 0 24 24"><Icon size={24} aria-hidden="true" /></symbol>)}</defs></svg>
+    <svg width="0" height="0" className="mis-icon-definitions" aria-hidden="true"><defs>{symbols.map(name => {
+      const Icon = icons[name];
+      return <symbol id={`mis-symbol-${name}`} key={name} viewBox="0 0 24 24"><Icon size={24} aria-hidden="true" /></symbol>;
+    })}</defs></svg>
     <MisCapabilityController />
     <noscript><style>{'.mis-capability-panel{display:block;position:static;width:auto;height:auto;min-height:0;max-height:none;margin:24px 0;overflow:visible;transform:none;opacity:1}.mis-panel-content{overflow:visible}.mis-capability-trigger,.mis-panel-close,.mis-panel-actions button{display:none}'}</style></noscript>
     <section id="security-reliability" className="mis-institutional-section" aria-labelledby="mis-security-heading">
@@ -86,6 +85,13 @@ export function MisInstitutionalSections() {
         </dialog>;
       })}
     </section>
+    {!securityOnly && <EcosystemAndOperations />}
+  </div>;
+}
+
+function EcosystemAndOperations() {
+  const { ecosystem, operations } = misInstitutional;
+  return <>
     <section id="ecosystem" className="mis-institutional-section mis-ecosystem" aria-labelledby="mis-ecosystem-heading">
       <header className="mis-institutional-intro">
         <div><Eyebrow>{ecosystem.eyebrow}</Eyebrow><h2 id="mis-ecosystem-heading" className="section-title">{ecosystem.heading}</h2></div>
@@ -125,5 +131,5 @@ export function MisInstitutionalSections() {
         </div>
       </div>
     </section>
-  </div>;
+  </>;
 }
