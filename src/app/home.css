@@ -1,38 +1,48 @@
-/* Keep the original hero and fit the portfolio alongside its message. */
-.hero.portfolio-hero {
-  padding-top: clamp(32px, 4vw, 60px);
-}
+/* Homepage hero */
+.hero.portfolio-hero { padding-top: clamp(24px, 3vw, 48px); }
+.portfolio-hero .hero-intro-row { margin-bottom: 0; min-height: 36px; }
 .portfolio-hero .hero-layout {
-  grid-template-columns: minmax(0, 1fr) minmax(27.5rem, .96fr);
-  gap: clamp(var(--space-6), 3vw, var(--space-12));
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  gap: clamp(20px, 2.75vw, 48px);
 }
 .portfolio-hero .hero-message h1 {
-  font-size: clamp(2.6rem, 4.7vw, 4.8rem);
+  font-size: clamp(2.25rem, 4.45vw, 4.7rem);
+  line-height: 1.04;
+  letter-spacing: -.052em;
 }
-.hero-message .hero-aside { margin-top: var(--space-6); }
-.hero-message .actions { margin-top: var(--space-4); }
+.hero-message .hero-aside { margin-top: clamp(20px, 2vw, 32px); }
+.hero-message .hero-aside p { max-width: 36ch; }
+.hero-message .actions { margin-top: var(--space-6); }
+.portfolio-hero .hero-photo { margin-top: clamp(32px, 3.6vw, 64px); }
 
 .portfolio {
-  --stack-row: 46px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(12.75rem, 44%);
-  align-items: stretch;
-  justify-self: end;
-  width: min(100%, 33rem);
-}
-.portfolio-visual { position: relative; z-index: 1; min-width: 0; pointer-events: none; }
-.portfolio-pause { display: none; }
-.portfolio-figure {
-  display: block;
   width: 100%;
-  height: calc(9 * var(--stack-row));
-  min-width: 0;
-  overflow: visible;
+  max-width: 48rem;
+  grid-template-columns: minmax(0, 3fr) minmax(13.75rem, 2fr);
+  column-gap: clamp(8px, 1.3vw, 24px);
+  align-items: center;
+  justify-self: end;
 }
-.slab-left { fill: color-mix(in srgb, var(--face) 76%, var(--demo-chrome)); }
-.slab-right { fill: color-mix(in srgb, var(--face) 55%, var(--ink)); }
-.slab-top { fill: var(--face); }
-.slab-mark { fill: var(--mark, var(--blue)); }
+.portfolio-visual { position: relative; min-width: 0; }
+.portfolio-figure {
+  position: relative;
+  aspect-ratio: 420 / 606;
+  /* The empty margins of a translated SVG must stay inside the stage. */
+  overflow-x: clip;
+  pointer-events: none;
+}
+.stack-wave { width: 100%; display: block; overflow: visible; }
+.stack-lights { position: absolute; inset: 0; width: 100%; }
+.stack-bands {
+  position: absolute;
+  inset: 7% 4% 5% 5%;
+  display: grid;
+  /* The middle plates expose 55 units each. Include the logo and base in the end bands. */
+  grid-template-rows: 130fr repeat(5, 55fr) 128fr;
+}
+.stack-bands a { cursor: pointer; touch-action: manipulation; }
+.stack-bands a:focus { outline: none; }
 
 .portfolio-layer[data-level="0"] { --face: #dce5ff; --step: 6; }
 .portfolio-layer[data-level="1"] { --face: #b6c9ff; --step: 5; }
@@ -41,140 +51,189 @@
 .portfolio-layer[data-level="4"] { --face: #405eee; --step: 2; }
 .portfolio-layer[data-level="5"] { --face: #273de3; --step: 1; }
 .portfolio-layer[data-level="6"] { --face: var(--blue); --step: 0; }
-
-.portfolio-hit { fill: transparent; pointer-events: fill; cursor: pointer; }
-/* SVG links duplicate the keyboard-accessible label links. Chrome draws a
-   rectangular outline on mouse focus even for links with tabindex="-1". */
-.portfolio-figure .portfolio-slab-link:focus {
-  outline: none;
+.slab-left { fill: color-mix(in srgb, var(--face) 75%, var(--blue)); }
+.slab-right { fill: color-mix(in srgb, var(--face) 56%, var(--blue)); }
+.stack-logo, .stack-inlay { color: var(--blue); }
+.stack-inlay, .portfolio-layer[data-active] .stack-logo { opacity: 0; }
+.portfolio-layer[data-active] .stack-inlay { opacity: 1; }
+.portfolio-layer {
+  position: absolute;
+  width: 100%;
+  top: calc((400 - var(--step) * 55) * 100% / 606);
+  transform: translateY(calc(-33 / 180 * 100%));
 }
-.portfolio-labels a:focus-visible { outline-offset: 1px; }
+.portfolio[data-open] .portfolio-layer { transform: translateY(0); }
+.portfolio[data-open] .portfolio-layer[data-raised] { transform: translateY(calc(-78 / 180 * 100%)); }
+.portfolio[data-open] .portfolio-layer[data-active] { transform: translate(calc(58 / 420 * 100%), 4%); }
 
-.portfolio-labels {
-  display: grid;
-  grid-auto-rows: var(--stack-row);
-  padding-block: var(--stack-row);
-  min-width: 0;
-}
+.portfolio-labels { min-width: 0; }
+.portfolio-labels li + li { border-top: 1px solid var(--line); }
 .portfolio-labels a {
   position: relative;
-  display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-height: clamp(56px, 4.75vw, 78px);
+  padding: 8px 0 8px clamp(12px, 1.1vw, 20px);
+  line-height: 1.24;
+}
+.portfolio-labels strong {
+  font-size: clamp(.93rem, 1.18vw, 1.25rem);
+  font-weight: 580;
+  letter-spacing: -.022em;
+}
+.portfolio-labels a > span { font-size: clamp(.8125rem, .96vw, .96rem); color: var(--muted); }
+.portfolio-labels a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-inline-start: 3px solid var(--blue);
+  background: var(--accent-tint);
+  clip-path: polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);
+  opacity: 0;
+}
+.portfolio-labels a > * { position: relative; }
+.portfolio-labels a[data-active]::before { opacity: 1; }
+.portfolio-labels a[data-active] strong { color: var(--blue); }
+.portfolio-labels a:focus-visible { outline-offset: 1px; }
+.stack-foot {
+  grid-column: 1 / -1;
+  display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  height: 100%;
-  color: var(--rail-color, var(--ink));
+  gap: 16px;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.stack-caption {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 3em;
+  gap: 12px;
+  color: var(--muted);
   font-size: .9375rem;
-  line-height: 1.15;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
-.portfolio-labels strong { display: block; font-weight: 600; letter-spacing: -.012em; }
-.portfolio-labels a > span:first-child { font: 400 .6875rem var(--mono); color: var(--muted); }
-.portfolio-labels strong + span { display: block; color: var(--muted); font-size: .8125rem; margin-top: 3px; }
-.portfolio-labels li + li { border-top: 1px solid var(--line); }
-.portfolio-labels a svg { transform: translate(var(--arrow-x, 0), var(--arrow-y, 0)); }
-
-/* The connectors stay anchored to the labels and extend behind the moving stack. */
-@media (min-width: 600px) {
-  .portfolio-labels a::before {
-    content: '';
-    position: absolute;
-    right: calc(100% + 4px);
-    top: calc(50% - 2px);
-    width: 100px;
-    height: 5px;
-    pointer-events: none;
-    color: var(--rail-color, #9198af);
-    background: radial-gradient(circle, currentColor 2px, transparent 2.5px) right center / 5px 5px no-repeat,
-                linear-gradient(currentColor, currentColor) left center / calc(100% - 2px) 1px no-repeat;
-  }
+.stack-caption::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 10px;
+  background: var(--blue);
+  clip-path: polygon(0 0, 100% 0, 73% 100%, 0 100%);
 }
-
-.portfolio:has([data-label="0"]:is(:hover, :focus-visible), [data-level="0"] .portfolio-slab-link:hover) :is([data-level="0"], [data-label="0"]),
-.portfolio:has([data-label="1"]:is(:hover, :focus-visible), [data-level="1"] .portfolio-slab-link:hover) :is([data-level="1"], [data-label="1"]),
-.portfolio:has([data-label="2"]:is(:hover, :focus-visible), [data-level="2"] .portfolio-slab-link:hover) :is([data-level="2"], [data-label="2"]),
-.portfolio:has([data-label="3"]:is(:hover, :focus-visible), [data-level="3"] .portfolio-slab-link:hover) :is([data-level="3"], [data-label="3"]),
-.portfolio:has([data-label="4"]:is(:hover, :focus-visible), [data-level="4"] .portfolio-slab-link:hover) :is([data-level="4"], [data-label="4"]),
-.portfolio:has([data-label="5"]:is(:hover, :focus-visible), [data-level="5"] .portfolio-slab-link:hover) :is([data-level="5"], [data-label="5"]),
-.portfolio:has([data-label="6"]:is(:hover, :focus-visible), [data-level="6"] .portfolio-slab-link:hover) :is([data-level="6"], [data-label="6"]) {
-  --face: var(--orange);
-  --lift: -8px;
-  --slide: -6px;
-  --mark: var(--ink);
-  --rail-color: var(--blue);
-  --arrow-x: 2px;
-  --arrow-y: -2px;
+.portfolio-pause {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+}
+.portfolio[data-paused] .portfolio-pause svg:first-child,
+.portfolio:not([data-paused]) .portfolio-pause svg:last-child { display: none; }
+.stack-hint span:last-child { display: none; }
+@media (pointer: coarse) {
+  .stack-hint span:first-child { display: none; }
+  .stack-hint span:last-child { display: inline; }
+}
+@media (hover:hover) {
+  .portfolio-pause:hover { border-color: var(--blue); color: var(--blue); }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .portfolio-slab {
-    transform: translate(var(--slide, 0), var(--lift, 0));
-    transition: transform 260ms var(--ease);
+.stack-lights { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .portfolio-figure { transition: transform .24s var(--ease); }
+  .portfolio-layer { transition: transform .54s var(--ease); }
+  .stack-inlay, .stack-logo, .portfolio-labels a::before { transition: opacity .2s ease; }
+  .portfolio-layer[data-active] .stack-inlay { transition-delay: .14s; }
+  .portfolio:not([data-assembled]) .stack-arrival {
+    animation: plate-land .58s var(--ease) calc(var(--step) * .11s) backwards;
   }
-  .portfolio-face {
-    animation: stack-rise 640ms var(--ease) calc(var(--step) * 15ms) backwards;
+  .portfolio:not([data-assembled]) .stack-logo { animation: logo-land .42s var(--ease) 1.08s backwards; }
+  .stack-wave { animation: layer-wave 3.6s ease-in-out calc(1.15s + var(--step) * .17s) infinite; }
+  .portfolio[data-open] .stack-wave { animation: none; }
+  .stack-lights { animation: scene-appear .5s ease 1.4s backwards; opacity: 1; }
+  .portfolio[data-open] .stack-lights { opacity: 0; animation: none; }
+  .stack-light {
+    fill: var(--blue);
+    animation: light-orbit 6s linear var(--offset) infinite, light-pass 6s steps(1) var(--offset) infinite;
   }
-  .portfolio-labels a::before { animation: stack-connect 320ms ease-out 400ms backwards; }
-  /* Animate the whole SVG in screen pixels so the orbit stays circular
-     even when the responsive viewBox scales its axes differently. */
-  .portfolio-figure {
-    --radius: 18px;
-    animation: stack-orbit 5.6s linear infinite;
+  .stack-light:first-child { --offset: 0s; }
+  .stack-light:nth-child(2) { --offset: -2s; fill: var(--orange); }
+  .stack-light:last-child { --offset: -4s; fill: var(--demo-chrome); }
+  .back .stack-light { animation-name: light-orbit, light-behind; }
+  .portfolio[data-open] .stack-light { animation-play-state: paused; }
+
+  .portfolio-layer[data-active] .scene-item {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: scene-grow .56s var(--ease) .42s backwards;
   }
-  .portfolio:has(.portfolio-pause input:checked, .portfolio-slab-link:hover, [data-label]:is(:hover, :focus-visible)) .portfolio-figure,
-  .intro-playing .portfolio-figure {
-    animation-play-state: paused;
+  .portfolio-layer[data-active] path.scene-item:nth-of-type(2),
+  .portfolio-layer[data-active] g:nth-of-type(2) > .scene-item { animation-delay: .64s; }
+  .portfolio-layer[data-active] g:nth-of-type(3) > .scene-item { animation-delay: .85s; }
+  .portfolio-layer[data-active] g:nth-of-type(4) > .scene-item { animation-delay: .98s; }
+  .portfolio-layer[data-active] g:nth-of-type(5) > .scene-item { animation-delay: 1.1s; }
+  .portfolio-layer[data-active] .scene-approval { animation: scene-appear .35s ease 1.4s backwards; }
+  .portfolio-layer[data-active] .scene-learner { animation: climb 1.15s ease-in-out .8s backwards; }
+  .portfolio-layer[data-active] .scene-spot { animation: scene-appear .6s ease .5s 3 alternate backwards; }
+
+  .portfolio:is([data-suspended],[data-paused]) * { animation-play-state: paused !important; }
+  .portfolio[data-paused][data-manual] .stack-inlay * { animation: none; }
+
+  @keyframes plate-land {
+    from { opacity: 0; transform: translateY(-70px); }
+    72% { opacity: 1; transform: translateY(4px); }
   }
-  .portfolio-labels a svg { transition: transform 180ms var(--ease); }
-  .portfolio-pause {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    color: var(--muted);
-    pointer-events: auto;
-    cursor: pointer;
+  @keyframes logo-land { from { opacity: 0; transform: translateY(-50px); } }
+  @keyframes climb {
+    0% { opacity: 0; transform: translate(-72px, 34px); }
+    12% { opacity: 1; transform: translate(-72px, 34px); }
+    30% { transform: translate(-56px, 5px); }
+    50% { transform: translate(-36px, 18px); }
+    75% { transform: translate(-19px, -13px); }
   }
-  .portfolio-pause:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .portfolio-pause input:checked + svg,
-  .portfolio-pause input:not(:checked) ~ svg:last-child { display: none; }
-  @media (hover: hover) {
-    .portfolio-pause:hover { color: var(--accent); border-color: currentColor; }
+  @keyframes scene-grow { from { opacity: 0; transform: scaleY(.12); } }
+  @keyframes scene-appear { from { opacity: 0; } }
+  @keyframes layer-wave { 0%, 55%, 100% { transform: translateY(0); } 26% { transform: translateY(-6px); } }
+  @keyframes light-orbit {
+    from { transform: translate(184px,295px) rotate(-9deg) scaleY(.34) rotate(0turn) translateX(181px) rotate(0turn) scaleY(2.941); }
+    to { transform: translate(184px,295px) rotate(-9deg) scaleY(.34) rotate(1turn) translateX(181px) rotate(-1turn) scaleY(2.941); }
   }
-  @keyframes stack-rise {
-    from { translate: 0 calc(var(--step) * 35px); opacity: .35; }
-  }
-  @keyframes stack-connect { from { opacity: 0; } }
-  @keyframes stack-orbit {
-    from { transform: rotate(0turn) translateX(var(--radius)) rotate(0turn); }
-    to { transform: rotate(1turn) translateX(var(--radius)) rotate(-1turn); }
-  }
+  @keyframes light-pass { 0% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes light-behind { 0% { opacity: 0; } 50% { opacity: 1; } }
 }
 
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .portfolio-pause { display: none; }
+}
 @media (max-width: 1023px) {
-  .portfolio-hero .hero-layout { grid-template-columns: minmax(0, 1fr); }
-  .portfolio-hero .hero-message h1 { font-size: clamp(2.25rem, 7.5vw, 4.5rem); }
-  .portfolio { justify-self: center; }
+  .portfolio-hero .hero-layout { grid-template-columns: minmax(0,1fr); gap: 20px; }
+  .portfolio-hero .hero-message h1 { font-size: clamp(2.25rem, 7.7vw, 4.5rem); }
+  .portfolio-hero .hero-intro-row { margin-bottom: 20px; }
+  .portfolio { justify-self: center; max-width: 42rem; }
 }
-
 @media (max-width: 599px) {
-  .portfolio-hero .hero-intro-row { flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+  .portfolio-hero .hero-intro-row { flex-wrap: wrap; gap: 4px 12px; }
   .portfolio-hero .hero-message h1 { font-size: clamp(2.1rem, 9.4vw, 3.5rem); }
-  .hero-message .hero-aside { margin-top: var(--space-4); }
-  .portfolio { grid-template-columns: minmax(0, 1fr); }
-  .portfolio-figure { --radius: 10px; width: 168px; height: auto; margin: 8px auto; position: relative; left: 8px; }
-  .portfolio-labels {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: minmax(60px, auto);
-    column-gap: var(--space-3);
-    padding: var(--space-2) 0 0;
-  }
-  .portfolio-labels li, .portfolio-labels li + li { border-top: 1px solid var(--line); }
-  .portfolio-labels a { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; padding-block: var(--space-2); }
-  .portfolio-labels a > span:first-child { display: none; }
+  .hero-message .hero-aside { margin-top: 16px; }
+  .hero-message .actions { margin-top: 16px; }
+  .portfolio { grid-template-columns: minmax(0,1fr); }
+  .portfolio-visual { width: min(100%, 280px); justify-self: center; }
+  .stack-foot { grid-row: 2; margin: 0 0 12px; padding-top: 6px; }
+  .stack-caption { font-size: .875rem; min-height: 4.5em; gap: 8px; }
+  .portfolio-labels { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 12px; }
+  .portfolio-labels li { border-top: 1px solid var(--line); }
+  .portfolio-labels li:last-child { grid-column: 1 / -1; }
+  .portfolio-labels li:last-child a { min-height: 60px; }
+  .portfolio-labels a { min-height: 76px; padding: 8px 8px 8px 10px; height: 100%; }
+  .portfolio-labels a::before { clip-path: none; }
+}
+@media (max-width: 370px) {
+  .hero-message .actions .button { width: 100%; }
 }
