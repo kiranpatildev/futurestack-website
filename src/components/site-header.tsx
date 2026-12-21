@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Menu, X, Volume2, VolumeX } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -81,6 +81,12 @@ export function SiteHeader() {
           <Link href="/about/" onClick={close} prefetch={false} aria-current={pathname === '/about/' || pathname === '/about' ? 'page' : undefined}>About us</Link>
           <div className="nav-mobile-actions"><HeaderActions onClick={close} /></div>
         </nav>
+        {pathname === '/' && <div className="sound-slot">
+          <button type="button" className="light-sound" aria-pressed="false" hidden>
+            <VolumeX size={16}/><Volume2 size={16}/><span>Sound off</span><span>Sound on</span>
+          </button>
+          <button className="sound-invite" type="button" hidden>Enable sound?</button>
+        </div>}
         <div className="nav-desktop-actions"><HeaderActions onClick={close} /></div>
       </div>
     </header>

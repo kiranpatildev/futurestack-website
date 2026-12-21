@@ -17,11 +17,13 @@ export function SolutionList() {
   </li>)}</ul>;
 }
 
-export function Principles({ showLink = true }: { showLink?: boolean }) {
+export function Principles({ showLink = true, reveal = false }: { showLink?: boolean; reveal?: boolean }) {
   return (
     <section className="principles section-pad">
       <div className="shell principles-layout">
-        <div><Eyebrow>How we work</Eyebrow><h2 className="section-title">Good technology starts with <em>understanding.</em></h2>
+        <div><Eyebrow>How we work</Eyebrow><h2 className="section-title">{reveal
+          ? 'Good technology starts with understanding.'.split(' ').map(word => <span key={word}>{word} </span>)
+          : <>Good technology starts with <em>understanding.</em></>}</h2>
           {showLink && <Link href="/about/" className="text-link">About FutureStack <ArrowUpRight size={16} aria-hidden="true" /></Link>}
         </div>
         <ul className="principle-list">{principles.map(([title, description]) => <li key={title}>

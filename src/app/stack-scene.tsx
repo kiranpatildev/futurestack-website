@@ -1,78 +1,40 @@
-import type { Product } from '@/data/catalog';
+// Shared outlines. The worker samples these same paths for the particle targets.
+// Blue is the structure, silver the detail, gold the scene's focal point.
+const forms = [
+  [
+    'M160 26H365L433 94V414H160Z M365 26V94H433 M189 57H270',
+    'M195 132H205M228 132H389 M228 154H349 M195 196H205 M228 196H392 M228 218H330 M195 260H205 M228 260H380 M228 282H312 M194 360H326',
+    'M360 346l30 30 75-87 M469 348a65 65 0 1 1-45-62',
+  ], [
+    'M61 59H539V343H61Z M61 301H539 M275 343L260 382H340L325 343M207 383H393 M177 88H384V300H177Z',
+    'M204 124H290 M203 156q20-30 15 0t28-4t18 2l30-4 M202 203q12-28 18-3t32-1t24 4l25-8 M202 248q20-28 12 0t29-6t19 3l40-3',
+    'M327 147l9 10 22-25 M327 193l9 10 22-25 M327 239l9 10 22-25 M452 148a37 37 0 1 0 .1 0 M436 186l11 11 22-27',
+  ], [
+    'M300 22L471 121V319L300 418 129 319V121Z M300 70L430 145V295L300 370 170 295V145Z M300 118L388 169V271L300 322 212 271V169Z',
+    'M300 22V418 M471 121L129 319 M471 319L129 121 M300 56L437 141 M300 356L169 296 193 158 300 56',
+    'M437 141L344 245 300 356 M344 225a20 20 0 1 0 .1 0 M343 241h2v8h-2Z',
+  ], [
+    'M99 54H361Q389 54 389 82V172Q389 200 361 200H197L130 245V200H99Q71 200 71 172V82Q71 54 99 54Z M270 231H500Q526 231 526 257V343Q526 367 500 367H470V407L413 367H270Q244 367 244 341V257Q244 231 270 231Z',
+    'M116 102H322 M116 137H249 M302 334H350V308H399V282H446V257H485',
+    'M279 137a7 7 0 1 0 .1 0 M307 137a7 7 0 1 0 .1 0 M335 137a7 7 0 1 0 .1 0 M449 257H486',
+  ], [
+    'M116 198L300 91 484 198Z M129 209H471 M145 224V311H184V224 M233 224V311H271V224 M329 224V311H367V224 M416 224V311H455V224 M121 313H479V328H121Z M102 344H498',
+    'M300 130a21 21 0 1 0 .1 0 M300 139V152L312 158 M93 238L60 238 300 40 540 238 300 398 60 238',
+    'M300 22a18 18 0 1 0 .1 0 M60 220a18 18 0 1 0 .1 0 M540 220a18 18 0 1 0 .1 0',
+  ], [
+    'M52 54H548V386H52Z M52 99H548 M82 130H208V188H82Z M237 130H363V188H237Z M392 130H518V188H392Z M82 351H518',
+    'M78 77H90 M103 77H115 M128 77H140 M103 157H169 M258 157H327 M414 157H480 M108 345V310H149V345 M192 345V275H233V345 M276 345V299H317V345 M360 345V256H401V345 M444 345V225H485V345',
+    'M103 282L212 231 296 260 381 222 469 201 M470 190a11 11 0 1 0 .1 0',
+  ], [
+    'M15 165L80 130 145 165V245L80 280 15 245Z M235 165L300 130 365 165V245L300 280 235 245Z M455 165L520 130 585 165V245L520 280 455 245Z',
+    'M47 181H113V231H47Z M47 195H113 M285 183L263 205 285 227 M315 183L337 205 315 227 M307 178L293 232 M484 185a36 13 0 1 0 72 0a36 13 0 1 0-72 0V226a36 13 0 0 0 72 0V185 M484 205a36 13 0 0 0 72 0',
+    'M145 205H235 M365 205H455',
+  ],
+];
 
-function Check() {
-  return <path d="M-7 0 -2 5 8 -6" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />;
-}
-
-function DocumentScene({ marking }: { marking: boolean }) {
-  return <g transform="skewX(-12)">
-    <path d="M-37 -32H28L41 -19V39H-37Z" fill="var(--accent-line)" />
-    <path d="M-40 -36H25L37 -24V35H-40Z" fill="white" stroke="currentColor" strokeWidth="2.5" />
-    <path d="M25 -36V-24H37M-30 -24H5" stroke="currentColor" strokeWidth="3" fill="none" />
-    {[-11, 4, 19].map(y => <g key={y} transform={`translate(-29 ${y})`}>
-      <g className={marking ? undefined : 'scene-item'}>
-        {marking
-          ? <path d="M0 2Q10 -9 7 1T19 0Q21 8 36 -1" strokeWidth="2.1" stroke="var(--demo-chrome)" fill="none" />
-          : <path d="M0 0H5M11 0H45" stroke="currentColor" strokeWidth="4" />}
-      </g>
-      {marking && <g className="scene-item"><g transform="translate(52 0)" color="var(--orange)"><Check /></g></g>}
-    </g>)}
-    {!marking && <g transform="translate(45 4)">
-      <g className="scene-approval">
-        <circle r="21" fill="currentColor" stroke="white" strokeWidth="3" />
-        <g fill="white"><circle cx="-4" cy="-5" r="5" /><path d="M-14 10a10 9 0 0 1 20 0Z" /></g>
-        <g transform="translate(11 6)"><circle fill="var(--demo-chrome)" r="11" /><g color="white"><Check /></g></g>
-      </g>
-    </g>}
-  </g>;
-}
-
-function Blocks({ steps }: { steps: boolean }) {
-  const heights = steps ? [12, 26, 42] : [19, 34, 25, 46, 55];
-  const w = steps ? 31 : 15;
-  return <g transform={steps ? 'translate(-48 12)' : 'translate(-48 24)'}>
-    {heights.map((h, i) => <g key={i} transform={`translate(${i * (w + 5)} ${i * (steps ? -2 : -1)})`}>
-      <g className="scene-item">
-        <path fill="currentColor" d={`M0 0V-${h}h${w}v${h}Z`} />
-        <path fill="var(--demo-chrome)" d={`M${w} 0l9 -6v-${h}l-9 6Z`} />
-        <path fill="var(--accent-line)" d={`M0 -${h}l9 -6h${w}l-9 6Z`} />
-      </g>
-    </g>)}
-    {steps && <circle className="scene-learner" cx="89" cy="-56" r="6" fill="var(--orange)" />}
-  </g>;
-}
-
-export function StackScene({ slug }: { slug: Product['slug'] | 'custom' }) {
-  switch (slug) {
-    case 'mis-analytics':
-    case 'ai-student-tutor':
-      return <Blocks steps={slug === 'ai-student-tutor'} />;
-    case 'digital-evaluation':
-    case 'ai-assessment':
-      return <DocumentScene marking={slug === 'digital-evaluation'} />;
-    case 'student-performance-ai':
-      return <g transform="matrix(1 .26 -.7 .74 -26 -39)">
-        {Array.from({ length: 12 }, (_, i) => <rect key={i} x={i % 4 * 22} y={Math.floor(i / 4) * 22}
-          width="18" height="18" rx="3" fill={i === 6 ? '#f6a516' : 'currentColor'}
-          opacity={i % 4 === 1 ? .54 : 1} className={i === 6 ? 'scene-spot' : undefined} />)}
-      </g>;
-    case 'intelligent-school':
-      return <g stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round">
-        <path d="M-48 11 0 -19 48 11 0 31Z" strokeDasharray="4 3" fill="none" />
-        {[-48, 0, 48].map(x => <g key={x} transform={`translate(${x} ${x ? 8 : -21})`}>
-          <g className="scene-item">
-            <rect x="-17" y="-13" width="34" height="22" rx="2" fill="white" />
-            <path d="M-11 -6H8M-11 0H1" />
-            <path d="M-10 15a10 6 0 0 1 20 0Z" fill="currentColor" />
-            <circle cy="7" r="4.5" fill="currentColor" stroke="white" strokeWidth="1.5" />
-          </g>
-        </g>)}
-      </g>;
-    case 'custom':
-      return <g transform="skewX(-16)" fill="none" stroke="currentColor" strokeWidth="2.5">
-        <rect x="-53" y="-30" width="106" height="60" rx="3" strokeDasharray="5 4" />
-        <path className="scene-item" d="M-43 -19H43M-43 -9H-17V19H-43Z" />
-        <path className="scene-item" d="M-6 -9H43V4H-6ZM-6 15H25" />
-      </g>;
-  }
+export function StackScene({ index }: { index: number }) {
+  return <svg viewBox="0 0 600 440" className="light-form" data-form={index} aria-hidden="true"
+    fill="none" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+    {forms[index].map((d,i) => <path key={i} d={d} />)}
+  </svg>;
 }
