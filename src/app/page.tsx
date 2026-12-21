@@ -5,7 +5,7 @@ import { Eyebrow, Principles, SolutionList } from '@/components/editorial';
 import { ContactBand } from '@/components/site-footer';
 import { BrandIntro } from '@/components/intro/brand-intro';
 import { BrandMark } from '@/components/brand';
-import { PortfolioStack, ProductChapters, SceneRail } from './portfolio-stack';
+import { PortfolioStack, ProductChapters } from './portfolio-stack';
 import { StackScene } from './stack-scene';
 import { StackPlayer } from './stack-player';
 import './home.css';
@@ -18,21 +18,19 @@ export default function Home() {
     <div className="light-story">
       <StackPlayer />
       <div className="light-stage" aria-hidden="true">
-        <div className="light-night" />
         <canvas />
-        <div className="light-ring" />
         <div className="light-progress" />
         <output hidden />
       </div>
       <PortfolioStack intro={intro} />
+      <div className="light-network" aria-hidden="true" />
       <div className="shell light-connect" aria-hidden="true">
         <div className="hero-photo light-photo" data-anchor>
           <Image src="/images/futurestack-architecture.webp" alt="" fill sizes="(max-width: 1600px) 90vw, 1424px" />
         </div>
       </div>
-      <SceneRail />
       <ProductChapters />
-      <section id="solutions" className="shell light-enterprise enterprise">
+      <section id="solutions" className="shell light-enterprise">
         <div>
           <Eyebrow>Enterprise solutions</Eyebrow>
           <h2 className="section-title">Software built around your work.</h2>

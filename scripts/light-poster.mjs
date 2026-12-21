@@ -1,25 +1,28 @@
-// Run with node scripts/light-poster.mjs after changing the stack geometry.
+// Generate two transparent plates from the same points as the live stack.
+// The first is the brand plate. The second repeats for the six lower layers.
 import sharp from 'sharp';
-import { stack, randomSource } from '../public/light-worker.js';
+import { stack, randomSource } from '../public/light-stack.js';
 
-const size=560;
-const points=new Float32Array(36000*4);
+const size=540, height=144, scale=size/600;
+const points=new Float32Array(24500*4);
 stack(points,randomSource());
-const ink=new Float32Array(size*size);
+const image=Buffer.alloc(size*height*2*4);
 for(let i=0;i<points.length;i+=4){
-  const kind=points[i+3]%10;
-  const layer=Math.floor(points[i+3]/10);
-  if(layer && (kind===4 || points[i+1] < (layer-3)*62+16-Math.abs(points[i])*.287))continue;
-  const x=size*(.5+points[i]/600),y=size*(.5+points[i+1]/600);
-  for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){
-    const u=Math.round(x)+a,v=Math.round(y)+b;
-    ink[v*size+u]+=Math.exp(-((u-x)**2+(v-y)**2)/2)*[.38,.48,.58,.12,.94][kind];
+  const kind=points[i+3]%10, layer=Math.floor(points[i+3]/10);
+  if(layer>1)continue;
+  const x=points[i], y=points[i+1]-(layer-3)*72;
+  if(layer && y< -7-Math.abs(x)*.232)continue;
+  const u=size/2+x*scale, v=height*(layer+.5)+y*scale;
+  const color=kind===2 && x>0?[20,27,60]:[35,55,198];
+  for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){
+    const a=Math.round(u)+dx, b=Math.round(v)+dy;
+    const opacity=Math.max(0,Math.min(1,1.48-Math.hypot(a-u,b-v)))*[.38,.9,.74,1][kind];
+    if(!opacity)continue;
+    const j=(b*size+a)*4;
+    image.set(color,j);
+    image[j+3]+=Math.round((255-image[j+3])*opacity);
   }
 }
-const image=Buffer.alloc(size*size*3);
-ink.forEach((d,i)=>{
-  const t=Math.floor(i/size)/size;
-  const colors=[125*t*t,Math.max(19,187-t*210),242];
-  for(let c=0;c<3;c++)image[3*i+c]=colors[c]+([250,249,246][c]-colors[c])*Math.exp(-d);
-});
-await sharp(image,{raw:{width:size,height:size,channels:3}}).webp({quality:63}).toFile('public/images/stack-light.webp');
+// Quantised alpha keeps the palette small enough for lossless WebP.
+for(let i=3;i<image.length;i+=4)image[i]=Math.round(image[i]/51)*51;
+await sharp(image,{raw:{width:size,height:height*2,channels:4}}).webp({lossless:true,effort:6}).toFile('public/images/stack-light.webp');

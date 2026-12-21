@@ -45,8 +45,6 @@ export function makeSound() {
       if(i===11)[147,220,294,370].forEach((hz,j)=>tone(hz,.19,2.6,j*.06));
       else chime(i);
     },
-    gather(){tone(145,.16,1.5,0,850)},
-    release(){tone(125,.52,.6,0,39)},
     update(progress:number,speed:number){
       pad.frequency.setTargetAtTime(160+progress*530+speed*750,ctx.currentTime,.16);
       level.gain.setTargetAtTime(.09+speed*.07,ctx.currentTime,.16);

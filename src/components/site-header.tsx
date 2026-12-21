@@ -85,7 +85,6 @@ export function SiteHeader() {
           <button type="button" className="light-sound" aria-pressed="false" hidden>
             <VolumeX size={16}/><Volume2 size={16}/><span>Sound off</span><span>Sound on</span>
           </button>
-          <button className="sound-invite" type="button" hidden>Enable sound?</button>
         </div>}
         <div className="nav-desktop-actions"><HeaderActions onClick={close} /></div>
       </div>

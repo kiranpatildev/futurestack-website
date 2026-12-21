@@ -1,21 +1,24 @@
-import { ArrowDown, ArrowUpRight, Pause, Play } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, ChevronDown, Pause, Play, X } from 'lucide-react';
 import { products, productHref, inquiryHref } from '@/data/catalog';
 import { Eyebrow } from '@/components/editorial';
 import { WatchIntro } from '@/components/intro/brand-intro';
 import { StackScene } from './stack-scene';
 
-const chapters = [
-  ['ai-assessment', 'Assess', 'AI drafts. People approve.', 'Questions are drafted by AI and approved by a teacher.'],
-  ['digital-evaluation', 'Assess', 'Evaluate with clarity.', 'Answer sheets are marked on screen, line by line, with consistent results.'],
-  ['student-performance-ai', 'Support', 'Spot learning gaps early.', 'Surface weak topics before they become weak results.'],
-  ['ai-student-tutor', 'Support', 'One step at a time.', 'Weak topics are taught as a guided conversation.'],
-  ['intelligent-school', 'Run', 'Every school, connected.', 'Teachers, parents and classrooms see the same picture.'],
-  ['mis-analytics', 'Run', 'See your whole institution.', products[0].description],
+// This order is local to the homepage. The worker samples the same SVGs in DOM order.
+const order = [
+  ['mis-analytics', 'See your whole institution.'],
+  ['digital-evaluation', 'Evaluate with clarity.'],
+  ['ai-assessment', 'AI drafts. People approve.'],
+  ['student-performance-ai', 'Spot learning gaps early.'],
+  ['ai-student-tutor', 'One step at a time.'],
+  ['intelligent-school', 'Every school, connected.'],
 ] as const;
-
-const layers = [...products.map(({slug,name}) => ({
-  name, href: productHref(slug), line: chapters.find(c => c[0] === slug)![2],
-})), { name: 'Custom software & AI', href: '/solutions/', line: 'Software built around your work.' }];
+const chapters = order.map(([slug, line]) => ({
+  ...products.find(product => product.slug === slug)!, line, target: slug,
+}));
+const layers = [...chapters, {
+  slug: 'custom-software', target: 'solutions', name: 'Custom software & AI', line: 'Software built around your work.',
+}];
 
 export function PortfolioStack({ intro }: { intro: boolean }) {
   return <section className="shell hero light-hero" aria-labelledby="home-heading">
@@ -24,7 +27,7 @@ export function PortfolioStack({ intro }: { intro: boolean }) {
       <div className="light-controls">
         {intro && <WatchIntro />}
         <button type="button" id="light-pause" aria-label="Pause motion" hidden>
-          <Pause size={14} /><Play size={14} />
+          <Pause size={15} /><Play size={15} />
         </button>
       </div>
     </div>
@@ -41,49 +44,63 @@ export function PortfolioStack({ intro }: { intro: boolean }) {
           <a className="button button-soft" href="/contact/">Talk to our team <ArrowUpRight size={16} /></a>
         </div>
       </div>
-      <div className="light-picker">
-        <div className="layer-pills" role="group" aria-label="Preview a layer">
-          {layers.map((item,i) => <button type="button" key={item.href} data-layer={i} aria-pressed="false">{item.name}</button>)}
-        </div>
-        <p className="light-cue">Tap a layer. <span>Hold to gather the light. Scroll to follow one answer sheet.</span></p>
-      </div>
       <div className="light-object">
-        <div className="light-stack" data-anchor>
-          <div className="light-poster" />
-          <div className="light-bands" aria-hidden="true">
-            {layers.map((l,i) => <span key={i} data-band={i}><span>{l.name}</span></span>)}
+        <div className="light-stack" aria-hidden="true">
+          <div className="light-bands">
+            {layers.map(({slug}, i) => <span key={slug} data-band={i}><i /></span>)}
           </div>
+          <svg viewBox="0 0 600 440" className="layer-symbol"><use /></svg>
         </div>
-        <div className="layer-caption" aria-live="polite" aria-atomic="true">
-          {layers.map(item => <a hidden key={item.href} href={item.href}>
-            <strong>{item.name}</strong> {item.line} <ArrowUpRight size={16} />
-          </a>)}
+        <div className="layer-list" role="group" aria-label="Preview a product">
+          {layers.map(({name,slug}, i) => <button type="button" key={slug} data-layer={i}
+            aria-expanded="false" aria-controls={'preview-'+slug}>
+            {name}<ChevronRight size={16} />
+          </button>)}
         </div>
+        {layers.map(({slug,target,name,line}) => <div key={slug} hidden className="layer-preview"
+          id={'preview-'+slug} role="region" aria-labelledby={'label-'+slug}>
+          <button type="button" className="layer-close" aria-label="Close preview"><X size={18}/></button>
+          <h2 id={'label-'+slug}>{name}</h2>
+          <p>{line}</p>
+          <a className="button button-primary" href={'#'+target}>See how it works <ArrowDown size={15}/></a>
+          <a className="text-link" href={inquiryHref(slug,true)}>Book a walkthrough <ArrowUpRight size={14}/></a>
+        </div>)}
       </div>
     </div>
   </section>;
 }
 
-export function SceneRail() {
-  return <nav className="scene-rail" aria-label="Jump to a product">
-    {chapters.map(([slug]) => <a key={slug} href={'#'+slug} aria-label={products.find(p=>p.slug===slug)!.name} />)}
-  </nav>;
-}
-
 export function ProductChapters() {
-  return <div id="products">
-    {chapters.map(([slug, group, title, copy], i) =>
-      <section key={slug} id={slug} className="shell light-chapter" aria-labelledby={slug+'-name'}>
-        <div data-anchor><StackScene index={i} /></div>
-        <div className="light-card">
-          <Eyebrow>0{i+1} / 06 · {group}</Eyebrow>
-          <h2 id={slug+'-name'}>{products.find(p=>p.slug===slug)!.name}</h2>
-          <p className="light-tag">{title}</p><p>{copy}</p>
-          <div className="actions">
-            <a className="button button-primary" href={productHref(slug)}>Explore product <ArrowUpRight size={16}/></a>
-            <a className="text-link" href={inquiryHref(slug,true)}>Book a walkthrough</a>
-          </div>
-        </div>
-      </section>)}
-  </div>;
+  return <section id="products" aria-label="Education products">
+    <div className="scene-stops" aria-hidden="true">
+      {chapters.map(({slug}) => <span key={slug} id={slug}/>)}
+    </div>
+    <div className="shell product-stage">
+      <nav className="scene-rail" aria-label="Jump to a product">
+        {chapters.map(({slug,name}) => <a key={slug} href={'#'+slug}>{name}</a>)}
+        <button type="button" aria-label="Previous product"><ChevronLeft size={18}/></button>
+        <label>
+          <select aria-label="Select a product">{chapters.map(({slug,name}) =>
+            <option key={slug} value={slug}>{name}</option>)}</select>
+          <ChevronDown size={16} />
+        </label>
+        <button type="button" aria-label="Next product"><ChevronRight size={18}/></button>
+      </nav>
+      <div className="product-deck">
+        {chapters.map(({slug,name,line,description}, i) =>
+          <article key={slug} className="light-chapter" aria-labelledby={slug+'-name'}>
+            <div data-anchor><StackScene index={i} /></div>
+            <div className="light-card">
+              <Eyebrow>Product 0{i+1} / 06</Eyebrow>
+              <h2 id={slug+'-name'}>{name}</h2>
+              <p className="light-tag">{line}</p><p>{description}</p>
+              <div className="actions">
+                <a className="button button-primary" href={productHref(slug)}>Explore product <ArrowUpRight size={16}/></a>
+                <a className="text-link" href={inquiryHref(slug,true)}>Book a walkthrough</a>
+              </div>
+            </div>
+          </article>)}
+      </div>
+    </div>
+  </section>;
 }

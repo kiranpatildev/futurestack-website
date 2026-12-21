@@ -13,13 +13,12 @@ function signature() {
 }
 
 export type Frame = {
-  time:number; scene:number; open:number; intro:number; hovered:number; selected:number;
-  x:number; y:number; hold:number; shock:number; burstX:number; burstY:number; strength:number;
-  boxes:Float32Array; dark:number; photoWidth:number; photoHeight:number;
+  scene:number; open:number; lift:number; hovered:number; selected:number;
+  sheet:number; pulse:number; boxes:Float32Array; photoOpacity:number; photoWidth:number; photoHeight:number;
 };
 
 export function createEngine(canvas:HTMLCanvasElement, ready:()=>void, fallback:()=>void) {
-  if (!canvas.transferControlToOffscreen) return;
+  if (!canvas.transferControlToOffscreen) { fallback(); return; }
   const worker=new Worker('/light-worker.js',{type:'module'});
   const surface=canvas.transferControlToOffscreen();
   const forms=Array.from(document.querySelectorAll('.light-form'),svg=>Array.from(svg.querySelectorAll('path'),p=>p.getAttribute('d')));

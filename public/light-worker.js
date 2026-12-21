@@ -1,131 +1,113 @@
-// All geometry is generated once. Each frame is a prefix of randomly distributed
-// points, so changing the draw count preserves the whole composition.
-export function randomSource() {
-  let seed = 87433;
-  return () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
-}
+import { render } from './light-render.js';
+import { stack, randomSource } from './light-stack.js';
 
-export function stack(points, random, icons) {
-  for (let i=0; i<points.length; i+=4) {
-    const layer = Math.floor(random()*7);
-    let u = random()*2-1, v = random()*2-1, drop=0, kind=0;
-    const r=random();
-    if (r<.21) {
-      // A folded mark on the upper face, product glyphs when opened.
-      const row=Math.floor(random()*3);
-      u=(random()*(1-row*.3)-.5)*.95;
-      v=(row-1)*.36+(random()-.5)*.22;
-      kind=4;
-      if(icons && (layer || r<.125)) {
-        if(!layer)kind=5;
-        const icon=icons[layer], j=Math.floor(random()*icon.length/3)*3;
-        // Keep glyphs upright on the selected bevel, inside the front corners.
-        u=icon[j]*.00155+icon[j+1]*.002; v=-icon[j]*.00155+icon[j+1]*.002;
-      }
-    } else if (r<.45) {
-      if (random()<.5) u=random()<.5?-1:1; else v=random()<.5?-1:1;
-      kind=1;
-    } else if (r<.67) {
-      if(random()<.5)u=1;else v=1;
-      kind=r<.61?2:1;
-      drop=kind===2?random()*16:16;
-    } else if (r<.70) {
-      u*=1.18; v*=1.18; drop=(random()-.5)*68; kind=3;
-    } else if (r<.77) {
-      u=Math.round(u*17)/17;
-    }
-    const scatter=kind===1?1.2:kind>=4?1:2.6;
-    points[i]=(u-v)*122+(random()-.5)*scatter;
-    points[i+1]=(layer-3)*62+(u+v)*35+drop-8+(random()-.5)*scatter;
-    points[i+2]=(u+v)*95;
-    points[i+3]=layer*10+kind;
-  }
-}
-
+// Keep indices stable across tiers: each prefix contains every layer and every stroke.
 function sample(pixels,w,h,photo=false) {
   const pool=[];
   for(let i=0;i<w*h;i++){
     const k=i*4;
     if(photo) {
       const ink=1-pixels[k]/255;
-      if(ink>.08)pool.push((i%w-w/2)*600/w,(Math.floor(i/w)-h/2)*600/w,ink);
-    } else if(pixels[k+3]>50) {
+      if(ink<=.08)continue;
+      const edge=Math.abs(pixels[k]-pixels[k+4]||0)+Math.abs(pixels[k]-pixels[k+4*w]||0);
+      pool.push((i%w-w/2)*600/w,(Math.floor(i/w)-h/2)*600/w,Math.min(1,ink*ink+edge/120));
+    } else if(pixels[k+3]>100) {
       pool.push(i%w-w/2,Math.floor(i/w)-h/2,pixels[k]>100?2:pixels[k+1]>100?1:0);
     }
   }
   return pool;
 }
 
-// Only the cloud has visible connections. Search the nine adjacent cells.
-function network(p) {
-  const cells=new Map(), lines=[], limit=1200;
-  const key=i=>Math.floor(p[i*4]/46)+128*Math.floor(p[i*4+1]/46);
-  for(let i=0;i<limit;i++){
-    const k=key(i);
-    if(!cells.has(k)) cells.set(k,[]);
-    cells.get(k).push(i);
-  }
-  for(let i=0;i<limit;i++){
-    const near=[];
-    for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){
-      for(const j of cells.get(key(i)+x+128*y)||[]){
-        if(j===i)continue;
-        const d=(p[i*4]-p[j*4])**2+(p[i*4+1]-p[j*4+1])**2;
-        if(d<46**2)near.push([j,d]);
-      }
+// A folded mesh. The first points carry the edges and the rest trace its contours.
+function network(points,random) {
+  const lines=[], cols=55, rows=13;
+  for(let i=0;i<points.length/4;i++){
+    const node=i<cols*rows;
+    const u=node?(i%cols)/(cols-1):random();
+    const v=node?Math.floor(i/cols)/(rows-1):Math.round(random()*(rows-1))/(rows-1);
+    const x=u*2-1, z=v*2-1;
+    const twist=x*4.5+z*1.15;
+    points[4*i]=x*350+Math.sin(twist)*z*34;
+    points[4*i+1]=Math.sin(twist)*104+Math.sin(x*2.1-1)*z*103;
+    points[4*i+2]=Math.cos(twist)*z*98;
+    points[4*i+3]=node?1:0;
+    if(!node)continue;
+    if(i%cols)lines.push(i,i-1);
+    if(i>=cols){
+      lines.push(i,i-cols);
+      if(i%cols)lines.push(i,i-cols-1);
     }
-    for(const [j] of near.sort((a,b)=>a[1]-b[1]).slice(0,3))lines.push(i,j);
   }
   return new Uint16Array(lines);
 }
 
+function pick(pool,random) {
+  return Math.floor(random()*pool.length/3)*3;
+}
+
+// Match nearby strokes across product scenes. Bucket once, then distribute the
+// ordered samples through the buffer so a lower draw count still covers the icon.
+function contour(points,pool,random) {
+  const bins=Array.from({length:30},()=>[]);
+  // Pixels arrive in scanline order, so each vertical strip is already sorted.
+  for(let j=0;j<pool.length;j+=3)bins[Math.floor((pool[j]+300)/20)].push(j);
+  const ordered=bins.flat();
+  const count=points.length/4;
+  for(let n=0;n<count;n++){
+    const j=ordered[Math.floor(n*ordered.length/count)];
+    const i=((n*7919)%count)*4;
+    points[i]=pool[j]+random()-.5;
+    points[i+1]=pool[j+1]+random()-.5;
+    points[i+2]=random()*2-1;
+    points[i+3]=pool[j+2];
+  }
+}
+
 async function build({count, forms, word, photoUrl}) {
   const random=randomSource();
-  const data=new Float32Array(count*4*12);
+  // One contiguous allocation: 12 scroll targets followed by the seven interleaved previews.
+  const data=new Float32Array(count*4*13);
   const frame=n=>data.subarray(n*count*4,(n+1)*count*4);
   const ctx=new OffscreenCanvas(600,440).getContext('2d',{willReadFrequently:true});
   ctx.lineCap=ctx.lineJoin='round';
   const icons=forms.map(paths=>{
     ctx.clearRect(0,0,600,440);
     paths.forEach((d,i)=>{
-      ctx.lineWidth=[5,3,6][i];
+      ctx.lineWidth=[4,3,5][i];
       ctx.strokeStyle=['blue','lime','red'][i];
       ctx.stroke(new Path2D(d));
     });
     return sample(ctx.getImageData(0,0,600,440).data,600,440);
   });
-  stack(frame(0),random,[icons[5],icons[1],icons[4],icons[2],icons[0],icons[3],icons[6]]);
-  const cloud=frame(1);
-  for(let i=0;i<cloud.length;i+=4){
-    const x=random()*800-400;
-    cloud[i]=x;
-    cloud[i+1]=Math.sin(x*.011)*76+(random()+random()-1)*290;
-    cloud[i+2]=random()*260-130;
-    cloud[i+3]=random();
+  const plates=frame(0), preview=frame(12);
+  stack(plates,random);
+  for(let i=0;i<plates.length;i+=4){
+    const pool=icons[Math.floor(plates[i+3]/10)];
+    const j=pick(pool,random);
+    preview[i]=pool[j];preview[i+1]=pool[j+1];preview[i+3]=pool[j+2];
   }
-  const lines=network(cloud);
+  const lines=network(frame(1),random);
   const image=await createImageBitmap(await (await fetch(photoUrl)).blob());
   ctx.canvas.width=640;ctx.canvas.height=427;
   ctx.drawImage(image,0,0,640,427);
   image.close();
   const photo=sample(ctx.getImageData(0,0,640,427).data,640,427,true);
   const logo=sample(word,600,180);
-  [photo,...icons,[],logo].forEach((pool,n)=>{
+  [photo,...icons,null,logo].forEach((pool,n)=>{
+    if(!pool)return; // clear canvas behind the principles
     const points=frame(n+2);
-    if(!pool.length){points.set(cloud);return;}
+    if(n>=1 && n<=icons.length)return contour(points,pool,random);
     for(let i=0;i<points.length;i+=4){
       let j;
-      do { j=Math.floor(random()*pool.length/3)*3; } while(!n && random()>pool[j+2]);
-      const scatter=!n?1:n===9?0.8:random()<.12?36:random()<.3?9:2;
-      points[i]=pool[j]+(random()-.5)*scatter;
-      points[i+1]=pool[j+1]+(random()-.5)*scatter;
-      points[i+2]=!n?(pool[j+2]-.45)*100:(random()-.5)*18;
-      points[i+3]=pool[j+2]+(scatter>10?.5:0);
+      do { j=pick(pool,random); } while(!n && random()>pool[j+2]);
+      points[i]=pool[j]+random()-.5;
+      points[i+1]=pool[j+1]+random()-.5;
+      points[i+2]=random()*2-1;
+      points[i+3]=pool[j+2];
     }
   });
   return {targets:data,edges:lines};
 }
 
-if(typeof self!=='undefined') self.onmessage=e=>import('./light-render.js')
-  .then(({render})=>render(e.data,build))
+self.onmessage=e=>render(e.data,build)
   .catch(error=>{ console.error(error);self.postMessage('fallback'); });
