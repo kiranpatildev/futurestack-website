@@ -44,15 +44,19 @@ function start(){
   const options={signal:abort.signal,passive:true};
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const stops=new Float64Array(12), boxes=new Float32Array(36);
-  const v:Frame={scene:0,open:0,hovered:-1,selected:-1,lift:0,wave:0,pulse:-.3,
+  const v:Frame={scene:0,open:0,hovered:-1,selected:-1,lift:0,assembly:0,ripple:1,wave:0,pulse:-.3,
     boxes,photoOpacity:0,photoWidth:0,photoHeight:0,captionPhase:0,captionScale:1,captionX:0,captionY:0};
   let engine:ReturnType<typeof createEngine>, audio:ReturnType<typeof makeSound>|undefined;
   let soundPending=false,loading=false,available=false,paused=false,visible=false,dirty=true;
   let frame=0,last=0,h=0,top=0,previous=-1,current=-1,selected=-1,hover=-1;
   let end=0,stackY=0,networkY=0,deckY=0,enterpriseY=0,waveStart=0,photoHold=0;
   let pulseStarted=false,initialHash=true,heroEnd=0,cleared=false;
+  let introPlaying=!!document.querySelector('#fs-intro[open]:not([data-landing])');
+  let landing=!!document.querySelector('#fs-intro[data-landing]');
+  let arrival=performance.now(), rippleTimer=0;
   const staticMode=()=>reduce.matches||paused||!available;
   function mode(){
+    if(reduce.matches||paused)v.assembly=1;
     root.toggleAttribute('data-gpu',!staticMode());
     root.toggleAttribute('data-static',staticMode());
     root.toggleAttribute('data-paused',paused);
@@ -172,6 +176,43 @@ function start(){
     previous=p;
   }
 
+  function stopRipple(){
+    if(rippleTimer)window.clearTimeout(rippleTimer);
+    rippleTimer=0;
+    v.ripple=1;
+  }
+
+  function animateStack(dt:number){
+    if(landing)return false;
+    // On short screens wait until the stack is in view. Never interrupt a scroll
+    // transition, direct link or preview to finish the entrance.
+    if(v.scene>0 || selected>=0 || v.wave>.2)v.assembly=1;
+    const inView=boxes[1]-boxes[2]*210<h && boxes[1]+boxes[2]*210>0;
+    if(!inView || v.scene>0 || selected>=0 || v.wave>.2){
+      stopRipple();
+      return false;
+    }
+    if(v.assembly<1){
+      v.assembly=Math.min(1,v.assembly+dt/(hover>=0?420:1750));
+      if(v.assembly<1)return true;
+    }
+    if(hover>=0 || v.lift>0 || v.open>0){
+      stopRipple();
+      return false;
+    }
+    if(v.ripple<1){
+      v.ripple=Math.min(1,v.ripple+dt/2700);
+      if(v.ripple<1)return true;
+    }
+    // Leave the worker and the frame loop asleep between passes.
+    if(!rippleTimer)rippleTimer=window.setTimeout(()=>{
+      rippleTimer=0;
+      v.ripple=0;
+      wake();
+    },2600);
+    return false;
+  }
+
   function tick(now:number){
     frame=0;
     const elapsed=last?now-last:0;
@@ -180,7 +221,7 @@ function start(){
     if(dirty)measure(y);
     if(selected>=0 && y>=heroEnd)close(false);
     setScene(y);
-    if(staticMode())return;
+    if(staticMode()){stopRipple();return;}
     // Demand-driven frames. Scroll itself is the clock for every reversible morph.
     if(hover>=0)v.hovered=hover;
     if(selected>=0)v.selected=selected;
@@ -191,7 +232,7 @@ function start(){
     if(!debug.hidden){
       debug.textContent='Scene '+v.scene.toFixed(2)+' · '+engine?.count+' particles';
     }
-    const moving=(v.scene===0 && (v.open!==Number(selected>=0)||v.lift!==Number(hover>=0)))||pulsing;
+    const moving=animateStack(dt)||(v.scene===0 && (v.open!==Number(selected>=0)||v.lift!==Number(hover>=0)))||pulsing;
     const blank=v.scene===10 || (v.photoOpacity===1 && v.captionPhase>=2);
     if(!blank||!cleared)engine?.draw(v,elapsed);
     cleared=blank;
@@ -204,6 +245,7 @@ function start(){
   }
   function suspend(){
     cancelAnimationFrame(frame);frame=last=0;
+    stopRipple();
     audio?.mute(!visible||document.hidden||introPlaying);
     wake();
   }
@@ -216,9 +258,11 @@ function start(){
     suspend();
   });
   view.observe(root);
-  let introPlaying=!!document.querySelector('#fs-intro[open]:not([data-landing])');
-  function syncIntro(){
-    introPlaying=!!document.querySelector('#fs-intro[open]:not([data-landing])');
+  function syncIntro(event:Event){
+    introPlaying=event.type==='fs-intro-start';
+    landing=event.type==='fs-intro-reveal';
+    arrival=performance.now();
+    if(!paused && !reduce.matches)v.assembly=0;
     suspend();
   }
   window.addEventListener('fs-intro-start',syncIntro,options);
@@ -234,7 +278,12 @@ function start(){
     try{
       const {createEngine}=await import('./light-engine');
       if(abort.signal.aborted||reduce.matches)return;
-      engine=createEngine(canvas,()=>{available=true;mode()},()=>{available=false;mode()});
+      engine=createEngine(canvas,()=>{
+        // Do not unwind a poster the visitor has already been reading.
+        if(!introPlaying && performance.now()-arrival>900)v.assembly=1;
+        available=true;
+        mode();
+      },()=>{available=false;mode()});
     }catch{available=false;mode();}
     finally{loading=false;}
   }
@@ -295,11 +344,21 @@ function start(){
     audio?.chime(index);
     wake();
   }
+  // Touch browsers can snap a click to the neighbouring plate at a slanted
+  // edge. Keep the original hit, but only open on click so swipes still scroll.
+  let touchedLayer:number|undefined;
+  stack.addEventListener('pointerdown',event=>{
+    touchedLayer=undefined;
+    if(event.pointerType!=='touch')return;
+    const hit=document.elementFromPoint(event.clientX,event.clientY)?.closest<HTMLElement>('[data-band]');
+    if(hit)touchedLayer=Number(hit.dataset.band);
+  },options);
   layers.forEach((el,i)=>{
+    el.addEventListener('click',()=>choose(i),options);
+    bands[i].addEventListener('click',()=>choose(touchedLayer??i),options);
     el.addEventListener('focus',()=>highlight(i),options);
     el.addEventListener('blur',()=>highlight(-1),options);
     for(const target of [el,bands[i]]){
-      target.addEventListener('click',()=>choose(i),options);
       target.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')highlight(i)},options);
       target.addEventListener('pointerleave',()=>highlight(-1),options);
     }
@@ -340,6 +399,7 @@ function start(){
   },options);
   return ()=>{
     abort.abort();resize.disconnect();view.disconnect();
+    stopRipple();
     cancelAnimationFrame(frame);
     window.clearTimeout(delay);if(idle!==undefined)window.cancelIdleCallback(idle);
     engine?.destroy();stopSound();

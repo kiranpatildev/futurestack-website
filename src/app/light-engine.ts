@@ -26,7 +26,8 @@ function lettering() {
 
 export type Frame = {
   scene:number; open:number; lift:number; hovered:number; selected:number;
-  wave:number; pulse:number; boxes:Float32Array; photoOpacity:number; photoWidth:number; photoHeight:number;
+  assembly:number; ripple:number; wave:number; pulse:number;
+  boxes:Float32Array; photoOpacity:number; photoWidth:number; photoHeight:number;
   captionPhase:number; captionScale:number; captionX:number; captionY:number;
 };
 

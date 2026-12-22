@@ -46,7 +46,7 @@ export async function render(input, build) {
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))return fallback();
     gl.useProgram(program);
-    for(const name of ['screen','motion','action','boxA','boxB','lines','photoSize','lettering'])
+    for(const name of ['screen','motion','stackMotion','action','boxA','boxB','lines','photoSize','lettering'])
       uniforms[name]=gl.getUniformLocation(program,name);
 
     // All particle targets share one immutable buffer. Change offsets, never re-upload on scroll.
@@ -83,6 +83,7 @@ export async function render(input, build) {
     gl.uniform4f(uniforms.photoSize,v.photoWidth,v.photoHeight,v.captionX,v.captionY);
     gl.uniform3f(uniforms.lettering,v.captionPhase,v.captionScale,v.photoOpacity);
     gl.uniform4f(uniforms.action,v.hovered,v.lift,v.selected,v.open);
+    if(index===0)gl.uniform2f(uniforms.stackMotion,v.assembly,v.ripple);
     gl.uniform3fv(uniforms.boxA,v.boxes,index*3,3);
     gl.uniform3fv(uniforms.boxB,v.boxes,index*3+3,3);
     const size=Math.max(1.5,Math.min(2.05,width*.00146))*Math.pow(14000/counts[tier],.19);

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, ChevronDown, Pause, Play, X } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, ChevronDown, MousePointerClick, Pause, Play, Plus, X } from 'lucide-react';
 import { products, productHref, inquiryHref } from '@/data/catalog';
 import { Eyebrow } from '@/components/editorial';
 import { WatchIntro } from '@/components/intro/brand-intro';
@@ -53,11 +53,12 @@ export function PortfolioStack({ intro }: { intro: boolean }) {
             {layers.map(({slug}, i) => <span key={slug} data-band={i}><i /></span>)}
           </div>
           <svg viewBox="0 0 600 440" className="layer-symbol"><use /></svg>
+          <span className="layer-hint"><MousePointerClick size={16} /> Select a layer to preview</span>
         </div>
         <div className="layer-list" role="group" aria-label="Preview a product">
           {layers.map(({name,slug}, i) => <button type="button" key={slug} data-layer={i}
             aria-expanded="false" aria-controls={'preview-'+slug}>
-            {name}<ChevronRight size={16} />
+            {name}<Plus size={16} aria-hidden="true" />
           </button>)}
         </div>
         {layers.map(({slug,href,action,name,line}) => <div key={slug} hidden className="layer-preview"

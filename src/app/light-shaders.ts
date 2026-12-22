@@ -8,6 +8,7 @@ uniform vec3 boxA,boxB;
 uniform vec2 screen;
 uniform vec4 photoSize; // photo dimensions and caption origin relative to its centre
 uniform vec4 motion; // scene, point diameter, stack wave, connector pulse
+uniform vec2 stackMotion; // initial assembly, upward ripple
 uniform vec3 lettering; // caption phase, type scale, photograph opacity
 uniform vec4 action; // hover, hover mix, selection, open mix
 uniform float lines;
@@ -27,7 +28,7 @@ vec2 plate(vec4 p,out vec4 color){
   vec2 q=p.xy;
   float local=q.y-(level-3.)*72.;
   float edge=-7.-abs(q.x)*.232;
-  float alpha=kind==0.?.36:kind==1.?.9:kind==2.?.74:1.;
+  float alpha=kind==0.?.32:kind==1.?.96:kind==2.?.84:1.;
   vec3 rgb=kind==2.?mix(cobalt,ink,step(0.,q.x)*.65):mix(cobalt,ink,level*.065);
   // A diagonal crest sweeps across the face and down each successive plate.
   float distanceToCrest=level+q.x*.0017+p.z*.36-mix(-1.5,7.5,motion.z);
@@ -35,12 +36,21 @@ vec2 plate(vec4 p,out vec4 color){
   q.y-=crest*14.;
   rgb=mix(rgb,cobalt,crest);
   alpha=mix(alpha,1.,crest*.9);
-  if(level>0.)alpha*=smoothstep(edge-1.,edge+1.,local);
+  float hover=action.x==level?action.y:0.;
+  if(level>0.)alpha*=mix(smoothstep(edge-1.,edge+1.,local),1.,hover);
   // Pull a fine line of points together along the two visible front edges.
   float front=abs(q.x)*.232-7.;
   if(kind==0.)q.y+=crest*crest*(front-local)*.94;
-  float hover=action.x==level?action.y:0.;
-  q.y-=hover*10.;
+  // A slow lift travels up the stack. The high point runs along each front rim.
+  float rest=(1.-action.y)*(1.-action.w)*(1.-smoothstep(0.,.24,motion.z));
+  float phase=level-7.5+9.*stackMotion.y;
+  float lift=1.-smoothstep(0.,1.5,abs(phase));
+  q.y-=lift*10.*rest;
+  float shine=(1.-smoothstep(0.,.44,abs(phase-q.x*.003)))*rest;
+  alpha=mix(alpha,1.,shine*.86);
+  rgb=mix(rgb,cobalt,shine);
+  q+=vec2(12.,-14.)*hover;
+  alpha=mix(alpha,1.,hover*.32);
   if(action.x!=level)alpha*=1.-.65*action.y;
   float open=action.w;
   if(level==action.z && open>0.){
@@ -121,6 +131,19 @@ void main(){
   if(id==9.)q=a;
   if(id==10.)q=b;
   float size=motion.y*(.86+.28*s);
+  if(id==0. && stackMotion.x<1.){
+    // Reuse each point's final position and stable ID. Loose streams curl into
+    // the base first, with the three bars on the top face settling last.
+    float level=floor(aPosA.w*.1);
+    float delay=(6.-level)*.07+.1*r+(aPosA.w==3.?.04:0.);
+    float loose=(1.-smoothstep(delay,delay+.44,stackMotion.x))*(1.-action.w)*(1.-smoothstep(0.,.2,t));
+    float angle=s*1.75*pi+level*.84+stackMotion.x*5.;
+    float radius=192.+(r-.5)*106.+30.*sin(angle*2.+level);
+    vec2 cloud=vec2(cos(angle)*radius,(level-3.)*57.+sin(angle)*radius*.28+40.*aPosA.z);
+    q=mix(q,boxA.xy+cloud*boxA.z,loose);
+    tint=mix(tint,vec4(mix(cobalt,ink,r*.48),.06+.35*s*s),sqrt(loose));
+    size*=1.-loose*.08;
+  }
   if(id==0. && aPosA.w==3.)size*=1.+.5*(1.-action.w);
   if(id==1. || id==2.)size*=1.+.54*(id==1.?f:1.-f)*(1.-smoothstep(2.18,2.5,scene));
   if(id==1. || id==2.){
