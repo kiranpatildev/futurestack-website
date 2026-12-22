@@ -25,7 +25,7 @@ Deploy the generated `out/` directory to a static host. Configure the host to se
 
 ## Content and integration
 
-The homepage opens on the animated product stack. “Watch intro” opens the brand film. Pause freezes the motion, and selecting a progress tick holds the completed product scene until Play is pressed. Set `NEXT_PUBLIC_INTRO=off` before starting development or building the static export to hide the film. Copy, scene timings and playback speed are in `src/components/intro/config.ts`.
+The homepage plays the three lifts intro once per tab session, skipping autoplay for reduced motion and direct section links. Use “Watch intro” or `/?intro` to replay it. Set `NEXT_PUBLIC_INTRO=off` before starting development or building the static export to disable the film. The animation lives in `public/futurestack-intro.js`.
 
 - `src/data/catalog.ts` contains the product, solution and company content.
 - `src/data/previews.ts` supplies the illustrative product interfaces.

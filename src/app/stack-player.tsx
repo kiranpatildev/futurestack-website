@@ -199,12 +199,12 @@ function start(){
     last=now;
   }
   function wake(){
-    if(visible && !frame && !document.hidden && !document.documentElement.classList.contains('intro-playing'))
+    if(visible && !frame && !document.hidden && !introPlaying)
       frame=requestAnimationFrame(tick);
   }
   function suspend(){
     cancelAnimationFrame(frame);frame=last=0;
-    audio?.mute(!visible||document.hidden||document.documentElement.classList.contains('intro-playing'));
+    audio?.mute(!visible||document.hidden||introPlaying);
     wake();
   }
   root.setAttribute('data-live','');
@@ -216,8 +216,14 @@ function start(){
     suspend();
   });
   view.observe(root);
-  const intro=new MutationObserver(suspend);
-  intro.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  let introPlaying=!!document.querySelector('#fs-intro[open]:not([data-landing])');
+  function syncIntro(){
+    introPlaying=!!document.querySelector('#fs-intro[open]:not([data-landing])');
+    suspend();
+  }
+  window.addEventListener('fs-intro-start',syncIntro,options);
+  window.addEventListener('fs-intro-reveal',syncIntro,options);
+  window.addEventListener('fs-intro-done',syncIntro,options);
   window.addEventListener('scroll',wake,options);
   document.addEventListener('visibilitychange',suspend,options);
 
@@ -333,7 +339,7 @@ function start(){
     finally{soundPending=false;}
   },options);
   return ()=>{
-    abort.abort();resize.disconnect();view.disconnect();intro.disconnect();
+    abort.abort();resize.disconnect();view.disconnect();
     cancelAnimationFrame(frame);
     window.clearTimeout(delay);if(idle!==undefined)window.cancelIdleCallback(idle);
     engine?.destroy();stopSound();

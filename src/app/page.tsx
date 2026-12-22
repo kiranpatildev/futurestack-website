@@ -3,7 +3,6 @@ import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { Eyebrow, Principles, SolutionList } from '@/components/editorial';
 import { ContactBand } from '@/components/site-footer';
-import { BrandIntro } from '@/components/intro/brand-intro';
 import { BrandMark } from '@/components/brand';
 import { PortfolioStack, ProductChapters } from './portfolio-stack';
 import { StackScene } from './stack-scene';
@@ -14,7 +13,7 @@ export const metadata = pageMetadata('/', siteTitle, siteDescription);
 
 export default function Home() {
   const intro = process.env.NEXT_PUBLIC_INTRO !== 'off';
-  return <>
+  return (
     <div className="light-story">
       <StackPlayer />
       <div className="light-stage" aria-hidden="true">
@@ -47,6 +46,5 @@ export default function Home() {
       <div className="light-signature" data-anchor aria-hidden="true"><div><BrandMark />FutureStack</div></div>
       <ContactBand />
     </div>
-    {intro && <BrandIntro />}
-  </>;
+  );
 }

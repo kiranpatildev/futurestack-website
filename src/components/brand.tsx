@@ -8,6 +8,11 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
-export function Brand({ onClick }: { onClick?: () => void }) {
-  return <PageLink className="brand" href="/" onClick={onClick} aria-label="FutureStack home"><img className="brand-mark" src="/futurestack-icon-black.svg" width="25" height="25" alt="" /><span className="brand-word">FutureStack</span></PageLink>;
+export function Brand({ onClick, header }: { onClick?: () => void; header?: boolean }) {
+  return (
+    <PageLink className="brand" href="/" onClick={onClick} aria-label="FutureStack home">
+      <img className="brand-mark" data-fs-logo={header ? '' : undefined} src="/futurestack-icon-black.svg" width="25" height="25" alt="" />
+      <span className="brand-word">FutureStack</span>
+    </PageLink>
+  );
 }

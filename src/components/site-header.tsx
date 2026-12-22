@@ -51,7 +51,7 @@ export function SiteHeader() {
         }
       }}>
       <div className="shell header-inner">
-        <Brand onClick={close} />
+        <Brand header onClick={close} />
         <button className="menu-toggle" type="button" aria-expanded={mobileOpen} aria-controls="main-nav"
           aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} ref={mobileToggle}
           onClick={() => { if (mobileOpen) close(); else setMobilePath(pathname); }}>

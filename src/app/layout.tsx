@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import Script from 'next/script';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteStructuredData } from '@/components/structured-data';
@@ -32,10 +33,29 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#ffffff' };
 
+// Cover the first paint while Next loads the intro. Fail open on a slow or missing script.
+const prepareIntro = `(() => {
+  if (location.pathname !== '/' || location.hash) return;
+  if (!new URLSearchParams(location.search).has('intro')) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try { if (sessionStorage.getItem('fsIntro')) return; } catch { return; }
+  }
+  const cover = document.createElement('style');
+  cover.id = 'fs-intro-cover';
+  cover.textContent = 'html::before{content:"";position:fixed;inset:0;z-index:2147483647;background:#141413}';
+  document.head.appendChild(cover);
+  setTimeout(() => cover.remove(), 1800);
+})();`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const intro = process.env.NEXT_PUBLIC_INTRO !== 'off';
   return (
     <html lang="en" id="top" data-scroll-behavior="smooth" className={`${instrument.variable} ${editorial.variable} ${plex.variable}`}>
+      <head>
+        {intro && <script dangerouslySetInnerHTML={{ __html: prepareIntro }} />}
+      </head>
       <body>
+        {intro && <Script src="/futurestack-intro.js" strategy="beforeInteractive" />}
         <SiteStructuredData />
         <a className="skip-link" href="#main">Skip to content</a>
         <SiteHeader />
