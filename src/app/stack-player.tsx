@@ -52,6 +52,7 @@ function start(){
   let soundEnabled=true,soundPending=false,loading=false,available=false,paused=false,visible=false,dirty=true;
   let frame=0,last=0,h=0,top=0,previous=-1,current=-1,selected=-1,hover=-1;
   let morphY=0,following=false;
+  let activeCue:'logo'|'quote'|null=null,letterFill=-1;
   let end=0,stackY=0,networkY=0,deckY=0,enterpriseY=0,photoHold=0;
   let pulseStarted=false,initialHash=true,heroEnd=0,cleared=false;
   let introPlaying=!!document.querySelector('#fs-intro[open]:not([data-landing])');
@@ -149,6 +150,26 @@ function start(){
       target.focus({preventScroll:true});
     }
   }
+  function syncReveals(scene:number){
+    // Let the dots resolve into native type, then release the fill before
+    // the individual particles drift away. The phase also runs in reverse.
+    const phase=v.captionPhase;
+    const fill=.68*ease((phase-.76)/.21)*(1-ease((phase-1)/.14));
+    if(fill!==letterFill){
+      caption.style.setProperty('--letter-fill',String(fill));
+      letterFill=fill;
+    }
+
+    // Leave a wider reset zone around each cue so small wheel movements
+    // near the reveal don't play it repeatedly.
+    if(activeCue==='logo' && (scene<.24 || scene>1.36))activeCue=null;
+    if(activeCue==='quote' && (phase<.48 || phase>1.5))activeCue=null;
+    if(activeCue)return;
+    if(scene>=.43 && scene<=1.16)activeCue='logo';
+    else if(phase>=.8 && phase<=1.14)activeCue='quote';
+    if(activeCue && previous>=0 && !staticMode())audio?.reveal(activeCue);
+  }
+
   function setScene(y:number){
     let i=0;
     while(i<10 && morphY>=stops[i+1])i++;
@@ -166,6 +187,7 @@ function start(){
     // The photo stays centred through the reading interval. Scroll drives
     // the lettering independently while the main scene holds at 2.
     v.captionPhase=p<2?clamp((p-1.56)/.44):1+between(morphY-stops[2],photoHold*.46,photoHold*.83);
+    syncReveals(p);
     for(let j=3;j<=8;j++)boxes[j*3+1]=deckY+Math.max(0,stops[3]-y)-Math.max(0,y-stops[8]);
     boxes[28]=enterpriseY-y;
     boxes[31]=boxes[34]=h/2+stops[11]-Math.min(y,end);
@@ -412,10 +434,16 @@ function start(){
     if(selected>=0 && !previews[selected].contains(e.target as Node))close(false);
   },options);
 
+  function syncSoundButton(){
+    const blocked=audio && !audio.running;
+    sound.setAttribute('aria-pressed',String(soundEnabled && !blocked));
+    sound.setAttribute('aria-label',blocked?'Start sound':'Homepage sound');
+    sound.querySelector('span')!.textContent=blocked?'Start sound':'Sound off';
+  }
   function stopSound(){
     soundEnabled=false;
-    sound.setAttribute('aria-pressed','false');
     void audio?.destroy();audio=undefined;
+    syncSoundButton();
   }
   async function startSound(){
     if(!soundEnabled || soundPending || audio || !visible || document.hidden || introPlaying)return;
@@ -424,27 +452,36 @@ function start(){
       const {makeSound}=await import('./light-sound');
       if(abort.signal.aborted || !soundEnabled || !visible || document.hidden || introPlaying)return;
       const track=audio=makeSound();
+      syncSoundButton();
       void track.resume().then(()=>{
-        if(track===audio && visible && !document.hidden && !introPlaying)track.chime(0);
+        if(track!==audio)return;
+        syncSoundButton();
+        if(!visible || document.hidden || introPlaying)return;
+        if(activeCue && !staticMode())track.reveal(activeCue);
+        else track.chime(0);
       }).catch(()=>{/* A browser may require a gesture before playback. */});
     }catch{stopSound();}
     finally{soundPending=false;}
   }
   sound.hidden=!window.AudioContext;
   soundEnabled=soundEnabled && !sound.hidden;
-  sound.setAttribute('aria-pressed',String(soundEnabled));
+  syncSoundButton();
   // Resume synchronously within a trusted gesture when autoplay was blocked.
   function unlock(event:Event){
     if(!audio || audio.running || sound.contains(event.target as Node))return;
-    void audio.resume().catch(()=>{/* Retry on the next gesture. */});
+    void audio.resume().then(syncSoundButton).catch(()=>{/* Retry on the next gesture. */});
   }
   document.addEventListener('pointerup',unlock,options);
   document.addEventListener('keydown',unlock,options);
   sound.addEventListener('click',()=>{
+    if(audio && !audio.running){
+      void audio.resume().then(syncSoundButton).catch(stopSound);
+      return;
+    }
     if(soundEnabled)stopSound();
     else{
       soundEnabled=true;
-      sound.setAttribute('aria-pressed','true');
+      syncSoundButton();
       void startSound();
     }
     try{sessionStorage.setItem('fsSoundMuted',soundEnabled?'0':'1')}catch{/* Storage is optional. */}

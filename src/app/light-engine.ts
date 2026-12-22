@@ -8,7 +8,8 @@ function lettering() {
   const [first,second]=message.querySelectorAll('span');
   const style=getComputedStyle(message);
   ctx.font=style.fontWeight+' 100px '+style.fontFamily;
-  ctx.letterSpacing='-4.5px';
+  // Match the reading layer at the 100px particle sampling size.
+  ctx.letterSpacing=(parseFloat(style.letterSpacing)*100/parseFloat(style.fontSize))+'px';
   ctx.fillText(first.textContent,0,85);
   ctx.fillText(second.textContent,0,185);
   ctx.fillStyle='red';

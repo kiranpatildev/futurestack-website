@@ -34,6 +34,16 @@ export function makeSound() {
   }
   return {
     chime,
+    reveal(scene:'logo'|'quote'){
+      if(ctx.state!=='running')return;
+      if(scene==='logo'){
+        // Three distinct attacks to echo the three bars of the mark.
+        [294,440,588].forEach((hz,i)=>tone(hz,.26,1.25,i*.085));
+      }else{
+        // A quieter, sustained chord as the last letters settle.
+        [220,330,440,554].forEach((hz,i)=>tone(hz,.16,1.9,i*.025));
+      }
+    },
     morph(i:number,speed:number){
       if(ctx.state!=='running')return;
       const now=ctx.currentTime;

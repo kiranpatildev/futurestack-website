@@ -176,7 +176,9 @@ void main(){
       vec3 letterColor=preview.w==2.?gold:ink;
       float opacity=smoothstep(.95,.999,gather)*(1.-smoothstep(.0,.68,drift));
       tint=mix(tint,vec4(letterColor,opacity),smoothstep(.0,.5,gather));
-      size=mix(size,motion.y*(.95+.3*s),gather);
+      // Keep spaces between letters open when the caption is small on phones.
+      float dotScale=clamp(lettering.y*1.55,.64,1.);
+      size=mix(size,motion.y*(.95+.3*s)*dotScale,gather);
     }
   }
   gl_Position=vec4(q/screen*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);

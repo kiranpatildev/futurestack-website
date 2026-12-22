@@ -211,7 +211,13 @@ body:has(#fs-intro[data-landing]) .site-header .brand { visibility:hidden; }
 .light-connect .light-photo { margin:0; overflow:hidden; container-type:inline-size; }
 .photo-message {
   position:absolute; left:6%; top:max(15%,50% - 15cqw); color:var(--depth);
-  font:540 min(7.25cqw,104px)/1 var(--sans); letter-spacing:-.045em;
+  font:550 min(7.25cqw,104px)/1 var(--sans); letter-spacing:-.03em;
+  isolation:isolate;
+}
+.photo-message::before {
+  content:''; position:absolute; inset:-55% -28%; z-index:-1;
+  background:radial-gradient(ellipse at 42% 48%,rgb(255 255 255 / .32) 15%,transparent 70%);
+  pointer-events:none;
 }
 .photo-message span:first-child { display:block; }
 .photo-message b { font-weight:inherit; color:var(--detail); }
@@ -221,7 +227,7 @@ body:has(#fs-intro[data-landing]) .site-header .brand { visibility:hidden; }
 /* Pin only while the lettering settles and lifts off the wall. */
 [data-gpu] .light-connect::after { content:''; display:block; height:clamp(240px,48svh,480px); }
 [data-gpu] .light-connect .light-photo { position:sticky; top:var(--photo-top); opacity:var(--develop,1); transform:translateY(var(--photo-offset,0px)); }
-[data-gpu] .photo-message { opacity:0; }
+[data-gpu] .photo-message { opacity:var(--letter-fill,0); }
 .light-story:not([data-live]) .light-network { display:none; }
 
 /* One track per product. Real fragment targets stay in the document scroll flow. */
