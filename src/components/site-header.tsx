@@ -82,7 +82,7 @@ export function SiteHeader() {
           <div className="nav-mobile-actions"><HeaderActions onClick={close} /></div>
         </nav>
         {pathname === '/' && <div className="sound-slot">
-          <button type="button" className="light-sound" aria-pressed="false" hidden>
+          <button type="button" className="light-sound" aria-label="Homepage sound" aria-pressed="true" hidden>
             <VolumeX size={16}/><Volume2 size={16}/><span>Sound off</span><span>Sound on</span>
           </button>
         </div>}

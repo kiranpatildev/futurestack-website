@@ -3,6 +3,7 @@ import { products, productHref, inquiryHref } from '@/data/catalog';
 import { Eyebrow } from '@/components/editorial';
 import { WatchIntro } from '@/components/intro/brand-intro';
 import { StackScene } from './stack-scene';
+import { FloorScene, FloorSymbols } from './floor-scenes';
 
 // This order is local to the homepage. The worker samples the same SVGs in DOM order.
 const order = [
@@ -29,9 +30,6 @@ export function PortfolioStack({ intro }: { intro: boolean }) {
       <Eyebrow>Software engineering · Education · AI</Eyebrow>
       <div className="light-controls">
         {intro && <WatchIntro />}
-        <button type="button" id="light-pause" aria-label="Pause motion" hidden>
-          <Pause size={15} /><Play size={15} />
-        </button>
       </div>
     </div>
     <div className="light-layout">
@@ -49,11 +47,18 @@ export function PortfolioStack({ intro }: { intro: boolean }) {
       </div>
       <div className="light-object">
         <div className="light-stack" aria-hidden="true">
+          <FloorSymbols/>
           <div className="light-bands">
-            {layers.map(({slug}, i) => <span key={slug} data-band={i}><i /></span>)}
+            {layers.map(({slug}, i) => <span key={slug} data-band={i}><i /><FloorScene index={i} slug={slug}/></span>)}
           </div>
           <svg viewBox="0 0 600 440" className="layer-symbol"><use /></svg>
-          <span className="layer-hint"><MousePointerClick size={16} /> Select a layer to preview</span>
+        </div>
+        <div className="stack-tools">
+          <span className="layer-hint"><MousePointerClick size={16} aria-hidden="true" /> Select a layer or product to preview</span>
+          <button type="button" id="light-pause" hidden>
+            <span><Pause size={14} aria-hidden="true" />Pause animation</span>
+            <span><Play size={14} aria-hidden="true" />Resume animation</span>
+          </button>
         </div>
         <div className="layer-list" role="group" aria-label="Preview a product">
           {layers.map(({name,slug}, i) => <button type="button" key={slug} data-layer={i}

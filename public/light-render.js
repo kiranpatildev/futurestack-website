@@ -16,7 +16,7 @@ export async function render(input, build) {
   if (!gl) return fallback();
   let width=0,height=0,ratio=1,tier=initialTier(gl,mobile,devicePixelRatio);
   const capacity=counts[tier];
-  const {targets,edges}=await build({...input,count:capacity});
+  const targets=await build({...input,count:capacity});
   let program, active=-1;
   const uniforms={};
   let samples=0,sum=0;
@@ -46,7 +46,7 @@ export async function render(input, build) {
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))return fallback();
     gl.useProgram(program);
-    for(const name of ['screen','motion','stackMotion','action','boxA','boxB','lines','photoSize','lettering'])
+    for(const name of ['screen','motion','stackMotion','action','boxA','boxB','photoSize','lettering'])
       uniforms[name]=gl.getUniformLocation(program,name);
 
     // All particle targets share one immutable buffer. Change offsets, never re-upload on scroll.
@@ -54,8 +54,6 @@ export async function render(input, build) {
     gl.bufferData(gl.ARRAY_BUFFER,targets,gl.STATIC_DRAW);
     for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);
     offset(3,1);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,edges,gl.STATIC_DRAW);
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     active=-1;
@@ -83,16 +81,11 @@ export async function render(input, build) {
     gl.uniform4f(uniforms.photoSize,v.photoWidth,v.photoHeight,v.captionX,v.captionY);
     gl.uniform3f(uniforms.lettering,v.captionPhase,v.captionScale,v.photoOpacity);
     gl.uniform4f(uniforms.action,v.hovered,v.lift,v.selected,v.open);
-    if(index===0)gl.uniform2f(uniforms.stackMotion,v.assembly,v.ripple);
+    if(index===0)gl.uniform3f(uniforms.stackMotion,v.assembly,v.tiltX,v.tiltY);
     gl.uniform3fv(uniforms.boxA,v.boxes,index*3,3);
     gl.uniform3fv(uniforms.boxB,v.boxes,index*3+3,3);
     const size=Math.max(1.5,Math.min(2.05,width*.00146))*Math.pow(14000/counts[tier],.19);
-    gl.uniform4f(uniforms.motion,v.scene,ratio*size,v.wave,v.pulse);
-    if(Math.abs(v.scene-1)<.16){
-      gl.uniform1f(uniforms.lines,1);
-      gl.drawElements(gl.LINES,edges.length,gl.UNSIGNED_SHORT,0);
-    }
-    gl.uniform1f(uniforms.lines,0);
+    gl.uniform3f(uniforms.motion,v.scene,ratio*size,v.pulse);
     gl.drawArrays(gl.POINTS,0,counts[tier]);
   }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback();});

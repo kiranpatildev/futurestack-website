@@ -1,48 +1,74 @@
-import { render } from './light-render.js';
+import { render } from './light-render.js?v=3';
 import { stack, randomSource } from './light-stack.js';
 
 // Keep indices stable across tiers: each prefix contains every layer and every stroke.
-function sample(pixels,w,h,photo=false) {
+function sample(pixels,w,h) {
   const pool=[];
   for(let i=0;i<w*h;i++){
     const k=i*4;
-    if(photo) {
-      const ink=1-pixels[k]/255;
-      if(ink<=.08)continue;
-      const edge=Math.abs(pixels[k]-pixels[k+4]||0)+Math.abs(pixels[k]-pixels[k+4*w]||0);
-      pool.push((i%w-w/2)*600/w,(Math.floor(i/w)-h/2)*600/w,Math.min(1,ink*ink+edge/120));
-    } else if(pixels[k+3]>100) {
+    if(pixels[k+3]>100) {
       pool.push(i%w-w/2,Math.floor(i/w)-h/2,pixels[k]>100?2:pixels[k+1]>100?1:0);
     }
   }
   return pool;
 }
 
-// A folded mesh. The first points carry the edges and the rest trace its contours.
-function network(points,random) {
-  const lines=[], cols=55, rows=13;
+// Keep the ribbon for later transitions in xy. Group adjacent plates into
+// the three bars of the 120-unit mark so the particles never cross en masse.
+function transition(points,random) {
   for(let i=0;i<points.length/4;i++){
-    const node=i<cols*rows;
-    const u=node?(i%cols)/(cols-1):random();
-    const v=node?Math.floor(i/cols)/(rows-1):Math.round(random()*(rows-1))/(rows-1);
+    const u=random(),v=Math.round(random()*12)/12;
     const x=u*2-1, z=v*2-1;
     const twist=x*4.5+z*1.15;
     points[4*i]=x*350+Math.sin(twist)*z*34;
     points[4*i+1]=Math.sin(twist)*104+Math.sin(x*2.1-1)*z*103;
-    points[4*i+2]=Math.cos(twist)*z*98;
-    points[4*i+3]=node?1:0;
-    if(!node)continue;
-    if(i%cols)lines.push(i,i-1);
-    if(i>=cols){
-      lines.push(i,i-cols);
-      if(i%cols)lines.push(i,i-cols-1);
-    }
+    const layer=i%7,row=Math.floor(layer/3);
+    const y=(layer%3+random())/(row===2?1:3);
+    points[4*i+2]=random()*(120-row*36-24*y);
+    points[4*i+3]=row*45+30*y;
   }
-  return new Uint16Array(lines);
 }
 
 function pick(pool,random) {
   return Math.floor(random()*pool.length/3)*3;
+}
+
+// Pair the mark and photograph in horizontal bands, left to right. Sampling
+// once by weight keeps thin edges at every tier without sorting every pixel.
+function matchPhoto(mark,photo,{data,width,height},random) {
+  const count=photo.length/4, rows=32, cols=64;
+  const offsets=new Uint32Array(rows*cols+1), ids=new Uint32Array(count);
+  const bin=i=>Math.floor(mark[i+3]*rows/120)*cols+Math.floor(mark[i+2]*cols/120);
+  for(let i=0;i<mark.length;i+=4)offsets[bin(i)+1]++;
+  for(let i=1;i<offsets.length;i++)offsets[i]+=offsets[i-1];
+  for(let i=0;i<mark.length;i+=4)ids[offsets[bin(i)]++]=i;
+
+  const weights=new Float32Array(width*height), edges=new Uint8Array(width*height);
+  let total=0;
+  for(let i=0;i<weights.length;i++){
+    const k=i*4,ink=1-data[k]/255;
+    const dx=i%width===width-1?0:Math.abs(data[k]-data[k+4]);
+    const dy=i+width>=weights.length?0:Math.abs(data[k]-data[k+4*width]);
+    edges[i]=Math.min(32,dx+dy);
+    weights[i]=Math.min(1,ink*ink+(dx+dy)/120);
+    total+=weights[i];
+  }
+  let accumulated=0,n=0,threshold=random()*total/count;
+  for(let row=0;row<rows;row++){
+    const start=Math.floor(row*height/rows),end=Math.floor((row+1)*height/rows);
+    for(let x=0;x<width;x++)for(let y=start;y<end;y++){
+      const pixel=y*width+x;
+      accumulated+=weights[pixel];
+      while(n<count && accumulated>=threshold){
+        const i=ids[n++];
+        photo[i]=(x-width/2)*600/width;
+        photo[i+1]=(y-height/2)*600/width;
+        photo[i+2]=edges[pixel]/32;
+        photo[i+3]=weights[pixel];
+        threshold=(n+random())*total/count;
+      }
+    }
+  }
 }
 
 // Match nearby strokes across product scenes. Bucket once, then distribute the
@@ -86,28 +112,25 @@ async function build({count, forms, word, caption, photoUrl}) {
     const j=pick(pool,random);
     preview[i]=pool[j];preview[i+1]=pool[j+1];preview[i+3]=pool[j+2];
   }
-  const lines=network(frame(1),random);
+  transition(frame(1),random);
   const image=await createImageBitmap(await (await fetch(photoUrl)).blob());
   ctx.canvas.width=640;ctx.canvas.height=427;
   ctx.drawImage(image,0,0,640,427);
   image.close();
-  const photo=sample(ctx.getImageData(0,0,640,427).data,640,427,true);
+  matchPhoto(frame(1),frame(2),ctx.getImageData(0,0,640,427),random);
   const logo=sample(word,600,180);
   // Scene 10 is transparent behind the principles. Its unused coordinates
   // store the photo lettering without increasing the particle buffer size.
-  [photo,...icons,sample(caption,600,210),logo].forEach((pool,n)=>{
-    const points=frame(n+2);
-    if(n>=1 && n<=icons.length+1)return contour(points,pool,random);
-    for(let i=0;i<points.length;i+=4){
-      let j;
-      do { j=pick(pool,random); } while(!n && random()>pool[j+2]);
-      points[i]=pool[j]+random()-.5;
-      points[i+1]=pool[j+1]+random()-.5;
-      points[i+2]=random()*2-1;
-      points[i+3]=pool[j+2];
-    }
-  });
-  return {targets:data,edges:lines};
+  icons.forEach((pool,n)=>contour(frame(n+3),pool,random));
+  contour(frame(10),sample(caption,600,210),random);
+  const signature=frame(11);
+  for(let i=0;i<signature.length;i+=4){
+    const j=pick(logo,random);
+    signature[i]=logo[j]+random()-.5;
+    signature[i+1]=logo[j+1]+random()-.5;
+    signature[i+3]=logo[j+2];
+  }
+  return data;
 }
 
 self.onmessage=e=>render(e.data,build)

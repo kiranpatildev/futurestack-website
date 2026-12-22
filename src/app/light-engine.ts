@@ -26,14 +26,14 @@ function lettering() {
 
 export type Frame = {
   scene:number; open:number; lift:number; hovered:number; selected:number;
-  assembly:number; ripple:number; wave:number; pulse:number;
+  assembly:number; tiltX:number; tiltY:number; pulse:number;
   boxes:Float32Array; photoOpacity:number; photoWidth:number; photoHeight:number;
   captionPhase:number; captionScale:number; captionX:number; captionY:number;
 };
 
 export function createEngine(canvas:HTMLCanvasElement, ready:()=>void, fallback:()=>void) {
   if (!canvas.transferControlToOffscreen) { fallback(); return; }
-  const worker=new Worker('/light-worker.js',{type:'module'});
+  const worker=new Worker('/light-worker.js?v=3',{type:'module'});
   const surface=canvas.transferControlToOffscreen();
   const forms=Array.from(document.querySelectorAll('.light-form'),svg=>Array.from(svg.querySelectorAll('path'),p=>p.getAttribute('d')));
   const {word,caption}=lettering();

@@ -7,11 +7,10 @@ layout(location=3) in vec4 ribbon;
 uniform vec3 boxA,boxB;
 uniform vec2 screen;
 uniform vec4 photoSize; // photo dimensions and caption origin relative to its centre
-uniform vec4 motion; // scene, point diameter, stack wave, connector pulse
-uniform vec2 stackMotion; // initial assembly, upward ripple
+uniform vec3 motion; // scene, point diameter, connector pulse
+uniform vec3 stackMotion; // initial assembly, pointer tilt
 uniform vec3 lettering; // caption phase, type scale, photograph opacity
 uniform vec4 action; // hover, hover mix, selection, open mix
-uniform float lines;
 out vec4 tint;
 const vec3 cobalt=vec3(35.,55.,198.)/255.;
 const vec3 ink=vec3(20.,27.,60.)/255.;
@@ -28,29 +27,19 @@ vec2 plate(vec4 p,out vec4 color){
   vec2 q=p.xy;
   float local=q.y-(level-3.)*72.;
   float edge=-7.-abs(q.x)*.232;
-  float alpha=kind==0.?.32:kind==1.?.96:kind==2.?.84:1.;
-  vec3 rgb=kind==2.?mix(cobalt,ink,step(0.,q.x)*.65):mix(cobalt,ink,level*.065);
-  // A diagonal crest sweeps across the face and down each successive plate.
-  float distanceToCrest=level+q.x*.0017+p.z*.36-mix(-1.5,7.5,motion.z);
-  float crest=(1.-smoothstep(.0,1.05,abs(distanceToCrest)))*(1.-action.w);
-  q.y-=crest*14.;
-  rgb=mix(rgb,cobalt,crest);
-  alpha=mix(alpha,1.,crest*.9);
+  float alpha=kind==0.?.105:kind==1.?.94:kind==2.?.72:1.;
+  vec3 rgb=kind==2.?mix(cobalt,ink,step(0.,q.x)*.82):mix(cobalt,ink,level*.055);
   float hover=action.x==level?action.y:0.;
-  if(level>0.)alpha*=mix(smoothstep(edge-1.,edge+1.,local),1.,hover);
-  // Pull a fine line of points together along the two visible front edges.
-  float front=abs(q.x)*.232-7.;
-  if(kind==0.)q.y+=crest*crest*(front-local)*.94;
-  // A slow lift travels up the stack. The high point runs along each front rim.
-  float rest=(1.-action.y)*(1.-action.w)*(1.-smoothstep(0.,.24,motion.z));
-  float phase=level-7.5+9.*stackMotion.y;
-  float lift=1.-smoothstep(0.,1.5,abs(phase));
-  q.y-=lift*10.*rest;
-  float shine=(1.-smoothstep(0.,.44,abs(phase-q.x*.003)))*rest;
-  alpha=mix(alpha,1.,shine*.86);
-  rgb=mix(rgb,cobalt,shine);
-  q+=vec2(12.,-14.)*hover;
-  alpha=mix(alpha,1.,hover*.32);
+  // Keep the roof mark between the two groups.
+  if(kind==3.){
+    q=vec2(q.x*.82+10.,-227.+(local+7.)*.82);
+    rgb=mix(ink,cobalt,.35);
+  }
+  if(level>0.)alpha*=mix(.28*hover,1.,smoothstep(edge-1.,edge+1.,local));
+  q+=stackMotion.yz*(p.z*2.+(3.-level)*.65)*(1.-action.w);
+  if(level<action.x)q.y-=action.y*32.;
+  q+=vec2(16.,-13.)*hover;
+  if(kind==2.)rgb=mix(rgb,cobalt,hover);
   if(action.x!=level)alpha*=1.-.65*action.y;
   float open=action.w;
   if(level==action.z && open>0.){
@@ -72,8 +61,10 @@ vec2 target(vec4 p,float id,vec3 box,out vec4 color){
   vec2 q=p.xy;
   if(id==0.)q=plate(p,color);
   else if(id==1.){
-    color=vec4(mix(cobalt,ink,smoothstep(-98.,98.,p.z)),p.w==1.?.92:.23);
-  }else if(id==2.){
+    q=(p.zw-60.)*2.35;
+    color=vec4(mix(ink,cobalt,.28),.98);
+  }
+  else if(id==2.){
     // Match object-fit:cover, the 52% focal point and the original clipped corner.
     vec2 pixel=q*box.z;
     pixel.y-=(600.*427./640.*box.z-photoSize.y)*.02;
@@ -90,7 +81,7 @@ vec2 target(vec4 p,float id,vec3 box,out vec4 color){
     color=vec4(pigment(p.w,id),.84);
     if(id==9. && p.w==2.){
       float along=(q.x<0.?q.x+135.:q.x-75.)/60.;
-      float pulse=1.-smoothstep(0.,.26,abs(along-motion.w));
+      float pulse=1.-smoothstep(0.,.26,abs(along-motion.z));
       color.a=.22+.78*pulse;
       q.y+=p.z*5.*pulse;
     }
@@ -104,7 +95,13 @@ void main(){
   // Draw the new contour across the old one instead of scattering an entire shape.
   float sweep=clamp(.5+aPosB.x/660.,0.,1.);
   float f=smoothstep(.52*sweep,.48+.52*sweep,t);
-  if(id==1.)f=smoothstep(.45*sweep,.31+.45*sweep,t);
+  if(id==0.)f=smoothstep(.05,.46,t);
+  if(id==1.){
+    // Reveal the architecture along the same diagonal as the light in the photo.
+    float diagonal=clamp(.5+dot(aPosB.xy,vec2(.0011,-.0008)),0.,1.);
+    float delay=.08+.16*diagonal+.16*(1.-aPosB.z);
+    f=smoothstep(delay,delay+.35,t);
+  }
   if(id==2.)f=smoothstep(.19+.45*sweep,.55+.45*sweep,t);
   vec4 ca,cb;
   vec2 a=target(aPosA,id,boxA,ca);
@@ -113,14 +110,27 @@ void main(){
   vec2 q=mix(a,b,f);
   float scale=mix(boxA.z,boxB.z,f);
   tint=mix(ca,cb,f);
-  if(id==0. || id==2. || id==8.){
+  if(id==0.){
+    // Keep each bar filled as it levels out from the angle of the plates.
+    float fill=smoothstep(.32,.78,t);
+    vec2 mark=aPosB.zw-60.;
+    mark.y=mark.y*.86-mark.x*.18;
+    vec2 strokes=boxB.xy+mark*boxB.z*2.35;
+    strokes.y-=max(0.,boxB.y-screen.y*.5)*.39;
+    q=mix(mix(a,strokes,f),b,fill);
+    // Feather the handoff where the particles pass behind the controls.
+    float fromStack=q.y-(boxA.y+300.*boxA.z);
+    float fade=smoothstep(0.,52.,max(-fromStack,fromStack-44.));
+    tint.a*=mix(1.,fade,4.*f*(1.-f));
+  }else if(id==1.){
+    tint.a*=1.-.66*spread;
+  }else if(id==2. || id==8.){
     // Fold into a travelling ribbon; both endpoints are exact in either direction.
     float phase=id==2.?smoothstep(.18,.82,t):smoothstep(0.,1.,t);
     float fold=sin(phase*pi);
     vec2 center=mix(boxA.xy,boxB.xy,phase);
-    if(id==0.)center.y+=fold*screen.y*(screen.x<=620.?.39:.18);
     if(id==8. && screen.x<=820.)center.y+=fold*scale*68.;
-    vec2 flow=center+scale*ribbon.xy*vec2(.66,id==8.?.37:id==2.?.4:.53);
+    vec2 flow=center+scale*ribbon.xy*vec2(.66,id==8.?.37:.4);
     q=mix(q,flow,fold*fold);
     tint.a=mix(tint.a,.36,fold*fold);
     tint.rgb=mix(tint.rgb,cobalt,fold);
@@ -131,6 +141,9 @@ void main(){
   if(id==9.)q=a;
   if(id==10.)q=b;
   float size=motion.y*(.86+.28*s);
+  // Increase coverage on the solid mark without adding points to the buffer.
+  if(id==0.)size*=1.+.6*f;
+  if(id==1.)size*=1.+.6*(1.-f);
   if(id==0. && stackMotion.x<1.){
     // Reuse each point's final position and stable ID. Loose streams curl into
     // the base first, with the three bars on the top face settling last.
@@ -144,7 +157,7 @@ void main(){
     tint=mix(tint,vec4(mix(cobalt,ink,r*.48),.06+.35*s*s),sqrt(loose));
     size*=1.-loose*.08;
   }
-  if(id==0. && aPosA.w==3.)size*=1.+.5*(1.-action.w);
+  if(id==0. && aPosA.w==3.)size*=1.+.5*(1.-action.w)*(1.-f);
   if(id==1. || id==2.)size*=1.+.54*(id==1.?f:1.-f)*(1.-smoothstep(2.18,2.5,scene));
   if(id==1. || id==2.){
     // Reassign a subset of the photo particles to the two lines on the wall.
@@ -161,12 +174,11 @@ void main(){
       letter+=vec2(1.,-.72)*drift*(.035+.13*r)*photoSize.x;
       q=mix(q,letter,gather);
       vec3 letterColor=preview.w==2.?gold:ink;
-      float opacity=smoothstep(.72,.995,gather)*(1.-smoothstep(.0,.68,drift));
+      float opacity=smoothstep(.95,.999,gather)*(1.-smoothstep(.0,.68,drift));
       tint=mix(tint,vec4(letterColor,opacity),smoothstep(.0,.5,gather));
       size=mix(size,motion.y*(.95+.3*s),gather);
     }
   }
-  if(lines>.5)tint=vec4(mix(ink,cobalt,r),.40*(1.-smoothstep(.03,.16,abs(scene-1.))));
   gl_Position=vec4(q/screen*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
   gl_PointSize=max(1.,size);
 }`;
@@ -174,13 +186,9 @@ void main(){
 export const fragment = `#version 300 es
 precision highp float;
 in vec4 tint;
-uniform float lines;
 out vec4 light;
 void main(){
-  float alpha=tint.a;
-  if(lines<.5){
-    vec2 d=gl_PointCoord-.5;
-    alpha*=1.-smoothstep(.095,.25,dot(d,d));
-  }
+  vec2 d=gl_PointCoord-.5;
+  float alpha=tint.a*(1.-smoothstep(.095,.25,dot(d,d)));
   light=vec4(tint.rgb,alpha);
 }`;

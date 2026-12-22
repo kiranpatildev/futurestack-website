@@ -31,7 +31,7 @@ html:has(.light-story) { scroll-padding-top:calc(var(--site-header-height) + 1px
 .sound-slot + .nav-desktop-actions { margin-left:0; }
 .light-sound[aria-pressed=false] :is(svg:nth-child(2),span:nth-child(4)),
 .light-sound[aria-pressed=true] :is(svg:first-child,span:nth-child(3)),
-#light-pause:not([data-paused]) svg:last-child,#light-pause[data-paused] svg:first-child {display:none}
+#light-pause:not([data-paused]) span:last-child,#light-pause[data-paused] span:first-child {display:none}
 .light-sound:hover,#light-pause:hover { color:var(--blue); }
 .light-hero { display:flex; flex-direction:column; padding-block:clamp(18px,3.5svh,56px); min-height:var(--stage); }
 .hero-intro-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:40px; }
@@ -56,7 +56,9 @@ body:has(#fs-intro[data-landing]) .site-header .brand { visibility:hidden; }
 #fs-intro button:focus-visible { outline-color:white; }
 #fs-intro[data-landing] button { opacity:0; }
 .light-controls { display:flex; gap:18px; align-items:center; }
-#light-pause:not([hidden]) { display:grid; place-items:center; width:38px; height:38px; background:white; border:1px solid var(--line); border-radius:50%; }
+#light-pause { color:var(--ink); font-weight:520; min-width:10em; }
+#light-pause span { display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; }
+#light-pause svg { color:var(--blue); fill:currentColor; }
 .light-layout { display:grid; grid-template-columns:46% 52%; align-items:center; flex:1; gap:2%; padding-block:24px; }
 .light-hero h1 { font-size:min(4.47vw,4.45rem); line-height:1.06; letter-spacing:-.048em; }
 .light-hero h1 .hero-line { color:var(--ink); }
@@ -84,21 +86,85 @@ body:has(#fs-intro[data-landing]) .site-header .brand { visibility:hidden; }
 .light-bands > span { position:relative; cursor:pointer; pointer-events:none; }
 .light-bands > span::before { content:''; position:absolute; inset:-41% 8%; pointer-events:auto; clip-path:polygon(0 0,50% 44%,100% 0,100% 56%,50% 100%,0 56%); }
 .light-bands > span:first-child::before { clip-path:polygon(0 44%,50% 0,100% 44%,100% 56%,50% 100%,0 56%); }
-.light-bands i { position:absolute; width:100%; aspect-ratio:600/160; top:50%; transform:translateY(-50%); background:url(/images/stack-light.webp) center bottom / 100% 200%; pointer-events:none; }
+.light-bands i,.floor-scene { position:absolute; width:100%; aspect-ratio:600/160; top:50%; transform:translateY(-50%); pointer-events:none; }
+.light-bands i { background:url(/images/stack-light.webp) center bottom / 100% 200%; }
 .light-bands span:first-child i { background-position:center top; }
 /* Keep the static poster from flashing before the first particle frame.
    A slow worker still gets a visible fallback, even if it never responds. */
 @media (scripting:enabled) and (prefers-reduced-motion:no-preference) {
-  .light-story:not([data-static],[data-gpu]) .light-bands i { animation:stack-poster .25s .65s backwards; }
-  body:has(#fs-intro[open]) .light-story:not([data-static],[data-gpu]) .light-bands i { visibility:hidden; }
+  .light-story:not([data-static],[data-gpu]) .light-bands :is(i,.floor-scene) { animation:stack-poster .25s .65s backwards; }
+  body:has(#fs-intro[open]) .light-story:not([data-static],[data-gpu]) .light-bands :is(i,.floor-scene) { visibility:hidden; }
 }
 @keyframes stack-poster { from { opacity:0; } }
 .light-bands:has([data-hover]) span:not([data-hover]) i { opacity:.35; }
-.light-bands [data-hover] i { transform:translate(2%,-58%); }
-.layer-hint {
-  position:absolute; top:calc(100% + 4px); width:100%; display:flex; align-items:center;
-  justify-content:center; gap:7px; font-size:.83rem; color:var(--muted); pointer-events:none;
+.light-bands [data-hover] i { transform:translate(2.67%,-58%); }
+.light-bands span:has(~ [data-hover]) i { transform:translateY(-70%); }
+.floor-scene { color:var(--depth); overflow:visible; transition:opacity .16s; }
+.floor-team { transform-box:fill-box; transform-origin:50% 100%; transition:transform .18s; }
+.floor-lift { transition:transform .15s linear; }
+[data-static] :is(.floor-scene,.floor-team,.floor-lift) { transition:none; }
+[data-gpu] .floor-scene { opacity:0; }
+[data-gpu] .light-stack[data-built] .floor-scene { opacity:1; transition-delay:var(--arrival-delay); }
+:is([data-static],[data-built]) .light-bands:has([data-hover]) span:not([data-hover]) .floor-scene { opacity:.3; transition-delay:0s; }
+.light-bands span:has(~ [data-hover]) .floor-lift { transform:translateY(-20%); }
+[data-hover] .floor-lift { transform:translate(2.67%,-8.125%); }
+[data-hover] .floor-team { transform:scale(1.25); }
+/* Two seconds between workstations. Short gestures share a 14s clock. */
+[data-band="0"] { --slot:0s; --arrival-delay:.3s; }
+[data-band="1"] { --slot:-8s; --arrival-delay:.25s; }
+[data-band="2"] { --slot:-4s; --arrival-delay:.2s; }
+[data-band="3"] { --slot:-12s; --arrival-delay:.15s; }
+[data-band="4"] { --slot:-6s; --arrival-delay:.1s; }
+[data-band="5"] { --slot:-2s; --arrival-delay:.05s; }
+[data-band="6"] { --slot:-10s; --arrival-delay:0s; }
+.floor-point { --gesture:floor-point; transform-origin:3px -28px; }
+.floor-write { --gesture:floor-write; transform-origin:3px -24px; }
+.floor-confirm { --gesture:floor-confirm; transform-box:fill-box; transform-origin:center; }
+.floor-bars { --gesture:floor-bars; transform-origin:0 19px; }
+.floor-chat { --gesture:floor-chat; }
+.floor-short-route { --distance:44px; --rise:-10.2px; --step:14deg; }
+.floor-return-route { --distance:40px; --rise:9.28px; --step:13deg; }
+.floor-walk { --gesture:floor-walk; }
+.floor-greet { --gesture:floor-greet; transform-origin:3px -28px; }
+.floor-reply { --gesture:floor-reply; transform-origin:1px -28px; }
+.floor-stride { --gesture:floor-stride; --stride:var(--step,23deg); transform-origin:-3px -18px; }
+.floor-swing { --gesture:floor-stride; transform-origin:-2px -28px; }
+[data-gpu] .floor-scene :is(.floor-point,.floor-write,.floor-confirm,.floor-bars,.floor-chat,.floor-walk,.floor-stride,.floor-swing,.floor-greet,.floor-reply) {
+  animation:var(--gesture) 14s ease-in-out var(--slot) infinite both paused;
 }
+.floor-scene :is(.back-leg,.floor-swing) { --stride:calc(-1 * var(--step,23deg)); }
+[data-gpu] .floor-scene .floor-walk { animation-timing-function:linear; }
+.light-stack[data-working] .floor-scene :is(g,path,circle) { animation-play-state:running; }
+.light-bands:has([data-hover]) [data-band]:not([data-hover]) .floor-scene :is(g,path,circle) { animation-play-state:paused; }
+[data-gpu] [data-hover] .floor-scene :is(.floor-point,.floor-write,.floor-confirm,.floor-bars,.floor-chat) {
+  animation-duration:7s; animation-delay:0s;
+}
+@keyframes floor-point { 5%,15% { transform:rotate(-23deg); } 10%,22%,100% { transform:none; } }
+@keyframes floor-write { 3%,9%,15% { transform:rotate(-12deg); } 6%,12%,18%,100% { transform:none; } }
+@keyframes floor-confirm { 3% { opacity:0; transform:scale(.5); } 10% { opacity:1; transform:scale(1.18); } 15%,100% { transform:none; } }
+@keyframes floor-bars { 6% { transform:scaleY(.35); } 14% { transform:scaleY(1.15); } 20%,100% { transform:none; } }
+@keyframes floor-chat { 5% { opacity:.1; transform:translateY(5px); } 14% { opacity:1; transform:translateY(-3px); } 20%,100% { transform:none; } }
+@keyframes floor-walk {
+  0%,2% { transform:translate(0,0) scaleX(1); }
+  /* Turn between steps. Interpolating through scaleX(0) hides the figure. */
+  24% { transform:translate(var(--distance,84px),var(--rise,-19.5px)) scaleX(1); animation-timing-function:step-end; }
+  50%,52% { transform:translate(var(--distance,84px),var(--rise,-19.5px)) scaleX(-1); }
+  74% { transform:translate(0,0) scaleX(-1); animation-timing-function:step-end; }
+  100% { transform:scaleX(1); }
+}
+@keyframes floor-greet { 21%,38% { transform:none; } 26%,32% { transform:rotate(-32deg); } 29% { transform:rotate(-15deg); } }
+@keyframes floor-reply { 31%,46% { transform:none; } 36%,40% { transform:rotate(-54deg); } }
+@keyframes floor-stride {
+  2%,24%,52%,74% { transform:none; }
+  5%,11%,17%,23%,55%,61%,67%,73% { transform:rotate(var(--stride)); }
+  8%,14%,20%,58%,64%,70% { transform:rotate(calc(-1 * var(--stride))); }
+}
+.stack-tools {
+  grid-area:2/1/3/-1; display:flex; align-items:center; justify-content:center;
+  gap:16px; min-height:44px; font-size:.83rem; color:var(--muted); background:var(--paper);
+}
+.layer-hint { display:flex; align-items:center; gap:7px; }
+.layer-hint:has(+ button:not([hidden])) { padding-right:16px; border-right:1px solid var(--line); }
 .layer-hint svg { color:var(--blue); }
 .layer-list { grid-area:1/2; background:var(--paper); }
 .layer-list button {
@@ -139,7 +205,7 @@ body:has(#fs-intro[data-landing]) .site-header .brand { visibility:hidden; }
 .layer-preview .button { min-height:44px; font-size:.88rem; width:100%; padding-inline:12px 18px; gap:4px; }
 .layer-preview .text-link { font-size:.84rem; margin-top:4px; gap:4px; }
 .layer-symbol { position:absolute; inset:0; margin:auto; width:89%; pointer-events:none; }
-.light-network { height:min(78svh, 66vw); }
+.light-network { height:min(76svh, 90vw); }
 .light-story[data-static] .light-network { height:var(--space-8); }
 .light-connect { position:relative; z-index:-2; }
 .light-connect .light-photo { margin:0; overflow:hidden; container-type:inline-size; }
@@ -154,7 +220,7 @@ body:has(#fs-intro[data-landing]) .site-header .brand { visibility:hidden; }
 }
 /* Pin only while the lettering settles and lifts off the wall. */
 [data-gpu] .light-connect::after { content:''; display:block; height:clamp(240px,48svh,480px); }
-[data-gpu] .light-connect .light-photo { position:sticky; top:var(--photo-top); opacity:var(--develop,1); }
+[data-gpu] .light-connect .light-photo { position:sticky; top:var(--photo-top); opacity:var(--develop,1); transform:translateY(var(--photo-offset,0px)); }
 [data-gpu] .photo-message { opacity:0; }
 .light-story:not([data-live]) .light-network { display:none; }
 
@@ -267,17 +333,20 @@ body:has(#fs-intro[data-landing]) .site-header .brand { visibility:hidden; }
   .light-tag { margin:12px 0 8px; }
   .light-tag + p { font-size:.96rem; max-width:60ch; }
   .light-card .actions { margin-top:16px; gap:4px 12px; }
-  .light-network { height:58svh; }
+  .light-network { height:74svh; }
 }
 @media(max-width:620px) {
   .light-layout { gap:16px; }
   .light-object { grid-template-columns:1fr; }
   .light-stack { width:min(100%,360px); justify-self:center; }
-  .layer-list { grid-area:2/1; height:auto; margin-top:40px; border-block:1px solid var(--line); }
+  .stack-tools { flex-direction:column; gap:0; min-height:66px; }
+  .layer-hint:has(+ button:not([hidden])) { border:0; padding:0; }
+  .layer-list { grid-area:3/1; height:auto; border-block:1px solid var(--line); }
   .layer-list button { min-height:48px; padding:0; }
   .layer-list svg { width:28px; }
   .layer-list button::before { display:none; }
-  .layer-preview:not([hidden]) { grid-area:2/1; align-self:start; margin:8px 0 0; padding:24px; }
+  .light-object[data-open] .stack-tools { visibility:hidden; }
+  .layer-preview:not([hidden]) { grid-area:2/1/4/2; align-self:start; margin:8px 0 0; padding:24px; }
   .layer-close { margin-top:-24px; }
   .layer-preview h2 { font-size:1.5rem; padding-right:16px; }
   .layer-symbol { width:100%; }
@@ -292,7 +361,6 @@ body:has(#fs-intro[data-landing]) .site-header .brand { visibility:hidden; }
   .light-card .actions { gap:6px; }
   .light-enterprise .solution-list { grid-template-columns:1fr; }
   .light-nodes { font-size:.8rem; }
-  .light-network { height:45svh; }
   .scene-rail select { padding-left:8px; font-size:.9rem; }
   .scene-rail { gap:6px; }
 }

@@ -19,6 +19,7 @@ function start(){
   const root=document.querySelector<HTMLElement>('.light-story')!;
   const get=(selector:string)=>root.querySelector<HTMLElement>(selector)!;
   const stage=get('.light-stage');
+  const progress=get('.light-progress');
   const canvas=stage.querySelector('canvas')!;
   const debug=stage.querySelector('output')!;
   const sound=document.querySelector<HTMLButtonElement>('.light-sound')!;
@@ -34,6 +35,7 @@ function start(){
   const bands=root.querySelectorAll<HTMLElement>('[data-band]');
   const previews=root.querySelectorAll<HTMLElement>('.layer-preview');
   const stack=get('.light-stack');
+  const previewSymbol=stack.querySelector('.layer-symbol use')!;
   const photo=get('.light-photo');
   const photoTrack=get('.light-connect');
   const caption=get('.photo-message');
@@ -44,25 +46,30 @@ function start(){
   const options={signal:abort.signal,passive:true};
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const stops=new Float64Array(12), boxes=new Float32Array(36);
-  const v:Frame={scene:0,open:0,hovered:-1,selected:-1,lift:0,assembly:0,ripple:1,wave:0,pulse:-.3,
+  const v:Frame={scene:0,open:0,hovered:-1,selected:-1,lift:0,assembly:0,tiltX:0,tiltY:0,pulse:-.3,
     boxes,photoOpacity:0,photoWidth:0,photoHeight:0,captionPhase:0,captionScale:1,captionX:0,captionY:0};
   let engine:ReturnType<typeof createEngine>, audio:ReturnType<typeof makeSound>|undefined;
-  let soundPending=false,loading=false,available=false,paused=false,visible=false,dirty=true;
+  let soundEnabled=true,soundPending=false,loading=false,available=false,paused=false,visible=false,dirty=true;
   let frame=0,last=0,h=0,top=0,previous=-1,current=-1,selected=-1,hover=-1;
-  let end=0,stackY=0,networkY=0,deckY=0,enterpriseY=0,waveStart=0,photoHold=0;
+  let morphY=0,following=false;
+  let end=0,stackY=0,networkY=0,deckY=0,enterpriseY=0,photoHold=0;
   let pulseStarted=false,initialHash=true,heroEnd=0,cleared=false;
   let introPlaying=!!document.querySelector('#fs-intro[open]:not([data-landing])');
   let landing=!!document.querySelector('#fs-intro[data-landing]');
-  let arrival=performance.now(), rippleTimer=0;
+  let arrival=performance.now(),tiltX=0,tiltY=0;
+  try{
+    paused=sessionStorage.getItem('fsMotionPaused')==='1';
+    soundEnabled=sessionStorage.getItem('fsSoundMuted')!=='1';
+  }catch{/* Storage is optional. */}
   const staticMode=()=>reduce.matches||paused||!available;
   function mode(){
     if(reduce.matches||paused)v.assembly=1;
+    if(staticMode())stack.removeAttribute('data-working');
     root.toggleAttribute('data-gpu',!staticMode());
     root.toggleAttribute('data-static',staticMode());
     root.toggleAttribute('data-paused',paused);
     pause.hidden=reduce.matches||!available;
     pause.toggleAttribute('data-paused',paused);
-    pause.setAttribute('aria-label',paused?'Resume motion':'Pause motion');
     dirty=true;
     wake();
   }
@@ -83,10 +90,12 @@ function start(){
     networkY=locate(network,1);
     const gap=network.offsetHeight;
     heroEnd=networkY-gap/2;
-    boxes[5]=Math.min(w/790,gap/510);
+    boxes[5]=Math.min(w/620,gap/540,h/525);
     stops[1]=networkY-h/2;
-    waveStart=Math.max(0,stackY-h*.68);
-    stops[0]=Math.min(stops[1]-h*.28,Math.max(waveStart+h*.4,stackY-h*.12));
+    // On phones the product list sits below the graphic. Keep the lower
+    // plates intact while the visitor scrolls to reach those buttons.
+    const leaveStack=w<=620?stackY+boxes[2]*260:Math.max(h*.4,stackY-h*.12);
+    stops[0]=Math.min(stops[1]-h*.28,leaveStack);
     const track=photoTrack.getBoundingClientRect();
     const rect=photo.getBoundingClientRect();
     const pinTop=top+(h-rect.height)/2;
@@ -142,74 +151,67 @@ function start(){
   }
   function setScene(y:number){
     let i=0;
-    while(i<10 && y>=stops[i+1])i++;
-    const f=between(y,stops[i]+(i===2?photoHold:0),stops[i+1]);
+    while(i<10 && morphY>=stops[i+1])i++;
+    const f=between(morphY,stops[i]+(i===2?photoHold:0),stops[i+1]);
     // Leave a dwell on both sides of each product, and a clean hold on the photograph.
     const local=i===2?clamp((f-.26)/.67):
       i>=3 && i<=7?clamp((f-.23)/.54):i===8?clamp((f-.05)/.82):
       i===9?clamp((f-.6)/.4):i===10?clamp((f-.6)/.34):f;
     const p=selected>=0 && i===0?0:i+local;
     v.scene=Math.min(10.99999,p);
-    v.wave=between(y,waveStart,Math.min(stops[0],waveStart+boxes[2]*320));
     boxes[1]=stackY-y;
-    boxes[4]=networkY-y;
+    boxes[4]=h/2+Math.max(0,stops[1]-morphY);
     const photoScroll=y-stops[2];
-    boxes[7]=h/2-Math.min(0,photoScroll)-Math.max(0,photoScroll-photoHold);
+    boxes[7]=h/2-Math.max(0,photoScroll-photoHold);
     // The photo stays centred through the reading interval. Scroll drives
     // the lettering independently while the main scene holds at 2.
-    v.captionPhase=p<2?clamp((p-1.54)/.46):1+between(photoScroll,photoHold*.46,photoHold*.83);
+    v.captionPhase=p<2?clamp((p-1.56)/.44):1+between(morphY-stops[2],photoHold*.46,photoHold*.83);
     for(let j=3;j<=8;j++)boxes[j*3+1]=deckY+Math.max(0,stops[3]-y)-Math.max(0,y-stops[8]);
     boxes[28]=enterpriseY-y;
     boxes[31]=boxes[34]=h/2+stops[11]-Math.min(y,end);
+    // Cancel the sticky photo's native offset while the particles develop,
+    // including a reverse scroll that starts just inside the reading hold.
+    if((p>1.63 && p<=2)||(previous>1.63 && previous<=2))
+      photo.style.setProperty('--photo-offset',(p>1.63?Math.min(0,photoScroll):0)+'px');
     if(p===previous)return;
     const index=Math.round(p);
     showProduct(Math.max(0,Math.min(5,index-3)));
-    v.photoOpacity=ease((p-1.63)/.37)*(1-ease((p-2)/.18));
-    photo.style.setProperty('--develop',String(v.photoOpacity));
+    const opacity=ease((p-1.63)/.37)*(1-ease((p-2)/.18));
+    if(previous<0 || opacity!==v.photoOpacity){
+      v.photoOpacity=opacity;
+      photo.style.setProperty('--develop',String(opacity));
+    }
     // Keep the incoming product controls out of the photo-to-dashboard morph.
     rail.toggleAttribute('data-entering',p<2.93);
-    if(p<2.93)rail.style.setProperty('--arrival',String(ease((p-2.78)/.15)));
-    stage.style.setProperty('--progress',String(p/11));
+    if(p<2.93 && (p>2.78 || previous>2.78 || previous<0))
+      rail.style.setProperty('--arrival',String(ease((p-2.78)/.15)));
+    progress.style.setProperty('--progress',String(p/11));
     if(previous>=0 && index!==Math.round(previous) && !staticMode() && index>=3 && index!==10)
       audio?.morph(index,Math.min(1,Math.abs(p-previous)*30));
     if(p>=9 && p<9.1 && !staticMode())pulseStarted=true;
     previous=p;
   }
 
-  function stopRipple(){
-    if(rippleTimer)window.clearTimeout(rippleTimer);
-    rippleTimer=0;
-    v.ripple=1;
-  }
-
   function animateStack(dt:number){
-    if(landing)return false;
-    // On short screens wait until the stack is in view. Never interrupt a scroll
-    // transition, direct link or preview to finish the entrance.
-    if(v.scene>0 || selected>=0 || v.wave>.2)v.assembly=1;
-    const inView=boxes[1]-boxes[2]*210<h && boxes[1]+boxes[2]*210>0;
-    if(!inView || v.scene>0 || selected>=0 || v.wave>.2){
-      stopRipple();
-      return false;
-    }
-    if(v.assembly<1){
+    if(v.scene>0 || selected>=0)v.assembly=1;
+    const inView=boxes[1]-boxes[2]*280<h && boxes[1]+boxes[2]*280>0;
+    const active=inView && v.scene===0 && selected<0 && !landing;
+    if(active && v.assembly<1){
       v.assembly=Math.min(1,v.assembly+dt/(hover>=0?420:1750));
-      if(v.assembly<1)return true;
     }
-    if(hover>=0 || v.lift>0 || v.open>0){
-      stopRipple();
-      return false;
+    // After assembly the small SVG gestures run independently. There is no
+    // need to redraw the full WebGL canvas while the building is resting.
+    const built=v.assembly>=.94 && v.scene<.04 && !landing;
+    stack.toggleAttribute('data-built',built);
+    stack.toggleAttribute('data-working',built && active);
+    if(!active)return false;
+    if(v.assembly<1)return true;
+    if(Math.abs(tiltX-v.tiltX)+Math.abs(tiltY-v.tiltY)>.005){
+      v.tiltX+=(tiltX-v.tiltX)*dt/90;
+      v.tiltY+=(tiltY-v.tiltY)*dt/90;
+      return true;
     }
-    if(v.ripple<1){
-      v.ripple=Math.min(1,v.ripple+dt/2700);
-      if(v.ripple<1)return true;
-    }
-    // Leave the worker and the frame loop asleep between passes.
-    if(!rippleTimer)rippleTimer=window.setTimeout(()=>{
-      rippleTimer=0;
-      v.ripple=0;
-      wake();
-    },2600);
+    v.tiltX=tiltX;v.tiltY=tiltY;
     return false;
   }
 
@@ -218,14 +220,26 @@ function start(){
     const elapsed=last?now-last:0;
     const dt=Math.min(50,elapsed||16);
     const y=window.scrollY;
+    const reset=dirty || !last || staticMode();
     if(dirty)measure(y);
     if(selected>=0 && y>=heroEnd)close(false);
+    // Smooth coarse wheel steps only on the particle timeline. Native scroll,
+    // focus, anchors and the positions of the DOM elements remain synchronous.
+    const distance=y-morphY;
+    if(reset || selected>=0 || (y<=stops[0] && morphY<=stops[0]) || y>=stops[8] ||
+       Math.abs(distance)>h*.8 || Math.abs(distance)<.75){
+      morphY=y;
+    }else{
+      const delta=!following && elapsed>50?16:dt;
+      morphY+=distance*(1-Math.exp(-delta/40));
+    }
     setScene(y);
-    if(staticMode()){stopRipple();return;}
+    following=morphY!==y;
+    if(staticMode())return;
     // Demand-driven frames. Scroll itself is the clock for every reversible morph.
-    if(hover>=0)v.hovered=hover;
+    if(hover>=0 && !v.lift)v.hovered=hover;
     if(selected>=0)v.selected=selected;
-    v.lift=hover>=0?Math.min(1,v.lift+dt/150):Math.max(0,v.lift-dt/150);
+    v.lift=hover>=0 && v.hovered===hover?Math.min(1,v.lift+dt/150):Math.max(0,v.lift-dt/90);
     v.open=selected>=0?Math.min(1,v.open+dt/460):Math.max(0,v.open-dt/320);
     const pulsing=pulseStarted && v.scene===9 && v.pulse<1.3;
     if(pulsing)v.pulse=Math.min(1.3,v.pulse+dt/750);
@@ -236,7 +250,7 @@ function start(){
     const blank=v.scene===10 || (v.photoOpacity===1 && v.captionPhase>=2);
     if(!blank||!cleared)engine?.draw(v,elapsed);
     cleared=blank;
-    if(moving)wake();
+    if(moving || following)wake();
     last=now;
   }
   function wake(){
@@ -245,8 +259,9 @@ function start(){
   }
   function suspend(){
     cancelAnimationFrame(frame);frame=last=0;
-    stopRipple();
-    audio?.mute(!visible||document.hidden||introPlaying);
+    stack.removeAttribute('data-working');
+    if(audio)audio.mute(!visible||document.hidden||introPlaying);
+    else void startSound();
     wake();
   }
   root.setAttribute('data-live','');
@@ -287,15 +302,18 @@ function start(){
     }catch{available=false;mode();}
     finally{loading=false;}
   }
-  if(reduce.matches)mode();
+  if(reduce.matches||paused)mode();
   const idle=window.requestIdleCallback?.(()=>void init(),{timeout:1200});
   const delay=idle===undefined?window.setTimeout(init,150):0;
   reduce.addEventListener('change',()=>{
-    if(reduce.matches)stopSound();
-    else if(!engine)void init();
+    if(!reduce.matches && !engine)void init();
     mode();
   },options);
-  pause.addEventListener('click',()=>{paused=!paused;mode()},options);
+  pause.addEventListener('click',()=>{
+    paused=!paused;
+    try{sessionStorage.setItem('fsMotionPaused',paused?'1':'0')}catch{/* Keep the in-memory preference. */}
+    mode();
+  },options);
 
   function jump(index:number){
     const i=(index+cards.length)%cards.length;
@@ -313,7 +331,16 @@ function start(){
       l.toggleAttribute('data-hover',i===index);
       bands[i].toggleAttribute('data-hover',i===index);
     });
-    if(index>=0)audio?.chime(index,true);
+    if(index>=0){
+      // Start with the action on focus, even if the idle gesture was resting.
+      if(!staticMode()){
+        const team=bands[index].querySelector('.floor-team')!;
+        for(const motion of team.getAnimations({subtree:true})){
+          if(motion instanceof CSSAnimation)motion.currentTime=0;
+        }
+      }
+      audio?.chime(index,true);
+    }
     wake();
   }
   function close(restore:boolean){
@@ -323,7 +350,7 @@ function start(){
     object.removeAttribute('data-open');
     previews[index].hidden=true;
     layers[index].setAttribute('aria-expanded','false');
-    stack.querySelector('use')!.removeAttribute('href');
+    previewSymbol.removeAttribute('href');
     if(restore)layers[index].focus({preventScroll:true});
     wake();
   }
@@ -332,7 +359,7 @@ function start(){
     highlight(-1);
     layers[index].setAttribute('aria-expanded','true');
     previews[index].hidden=false;
-    stack.querySelector('use')!.setAttribute('href','#symbol-'+index);
+    previewSymbol.setAttribute('href','#symbol-'+index);
     object.setAttribute('data-open','');
     previews[index].querySelector('button')!.focus({preventScroll:true});
     const panel=previews[index].getBoundingClientRect();
@@ -347,6 +374,13 @@ function start(){
   // Touch browsers can snap a click to the neighbouring plate at a slanted
   // edge. Keep the original hit, but only open on click so swipes still scroll.
   let touchedLayer:number|undefined;
+  stack.addEventListener('pointermove',event=>{
+    if(event.pointerType!=='mouse'||staticMode()||selected>=0||!boxes[2])return;
+    tiltX=(event.clientX-boxes[0])/(300*boxes[2]);
+    tiltY=(event.clientY-top-boxes[1])/(300*boxes[2]);
+    wake();
+  },options);
+  stack.addEventListener('pointerleave',()=>{tiltX=tiltY=0;wake()},options);
   stack.addEventListener('pointerdown',event=>{
     touchedLayer=undefined;
     if(event.pointerType!=='touch')return;
@@ -379,27 +413,44 @@ function start(){
   },options);
 
   function stopSound(){
+    soundEnabled=false;
     sound.setAttribute('aria-pressed','false');
     void audio?.destroy();audio=undefined;
   }
-  sound.hidden=!window.AudioContext;
-  sound.addEventListener('click',async()=>{
-    if(audio)return stopSound();
-    if(soundPending)return;
+  async function startSound(){
+    if(!soundEnabled || soundPending || audio || !visible || document.hidden || introPlaying)return;
     soundPending=true;
     try{
       const {makeSound}=await import('./light-sound');
-      if(abort.signal.aborted)return;
-      audio=makeSound();await audio.resume();
-      if(!audio)return;
-      sound.setAttribute('aria-pressed','true');
-      audio.chime(0);
+      if(abort.signal.aborted || !soundEnabled || !visible || document.hidden || introPlaying)return;
+      const track=audio=makeSound();
+      void track.resume().then(()=>{
+        if(track===audio && visible && !document.hidden && !introPlaying)track.chime(0);
+      }).catch(()=>{/* A browser may require a gesture before playback. */});
     }catch{stopSound();}
     finally{soundPending=false;}
+  }
+  sound.hidden=!window.AudioContext;
+  soundEnabled=soundEnabled && !sound.hidden;
+  sound.setAttribute('aria-pressed',String(soundEnabled));
+  // Resume synchronously within a trusted gesture when autoplay was blocked.
+  function unlock(event:Event){
+    if(!audio || audio.running || sound.contains(event.target as Node))return;
+    void audio.resume().catch(()=>{/* Retry on the next gesture. */});
+  }
+  document.addEventListener('pointerup',unlock,options);
+  document.addEventListener('keydown',unlock,options);
+  sound.addEventListener('click',()=>{
+    if(soundEnabled)stopSound();
+    else{
+      soundEnabled=true;
+      sound.setAttribute('aria-pressed','true');
+      void startSound();
+    }
+    try{sessionStorage.setItem('fsSoundMuted',soundEnabled?'0':'1')}catch{/* Storage is optional. */}
   },options);
   return ()=>{
     abort.abort();resize.disconnect();view.disconnect();
-    stopRipple();
     cancelAnimationFrame(frame);
     window.clearTimeout(delay);if(idle!==undefined)window.cancelIdleCallback(idle);
     engine?.destroy();stopSound();

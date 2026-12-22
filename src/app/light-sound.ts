@@ -1,4 +1,4 @@
-// Built only after a user gesture. No downloaded samples or microphone access.
+// Synthesize the soundtrack locally. Never queue effects behind blocked autoplay.
 export function makeSound() {
   const ctx=new AudioContext();
   const master=ctx.createGain(), compressor=ctx.createDynamicsCompressor();
@@ -27,6 +27,7 @@ export function makeSound() {
     osc.start(start);osc.stop(start+duration);
   }
   function chime(i:number,tick=false){
+    if(ctx.state!=='running')return;
     const hz=scale[i%scale.length];
     tone(hz,tick?.085:.33,tick?.16:1.2);
     tone(hz*2.005,tick?.018:.06,tick?.07:.54);
@@ -34,6 +35,7 @@ export function makeSound() {
   return {
     chime,
     morph(i:number,speed:number){
+      if(ctx.state!=='running')return;
       const now=ctx.currentTime;
       const source=ctx.createBufferSource(),band=ctx.createBiquadFilter(),gain=ctx.createGain();
       source.buffer=wave;band.type='bandpass';band.frequency.value=180;
@@ -50,6 +52,7 @@ export function makeSound() {
       level.gain.setTargetAtTime(.09+speed*.07,ctx.currentTime,.16);
     },
     mute(quiet:boolean){master.gain.setTargetAtTime(quiet?0:.16,ctx.currentTime,.035)},
+    get running(){return ctx.state==='running'},
     resume:()=>ctx.resume(),
     destroy:()=>ctx.close(),
   };
