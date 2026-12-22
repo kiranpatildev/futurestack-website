@@ -1,6 +1,7 @@
 // Synthesize the soundtrack locally. Never queue effects behind blocked autoplay.
-export function makeSound() {
+export function makeSound(onStateChange: () => void) {
   const ctx=new AudioContext();
+  ctx.onstatechange=onStateChange;
   const master=ctx.createGain(), compressor=ctx.createDynamicsCompressor();
   master.gain.value=.16;
   master.connect(compressor).connect(ctx.destination);
@@ -64,6 +65,9 @@ export function makeSound() {
     mute(quiet:boolean){master.gain.setTargetAtTime(quiet?0:.16,ctx.currentTime,.035)},
     get running(){return ctx.state==='running'},
     resume:()=>ctx.resume(),
-    destroy:()=>ctx.close(),
+    destroy:()=>{
+      ctx.onstatechange=null;
+      return ctx.close();
+    },
   };
 }

@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { preload } from 'react-dom';
 import type { createEngine, Frame } from './light-engine';
-import type { makeSound } from './light-sound';
+import { makeSound } from './light-sound';
 
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 function ease(x:number){ x=clamp(x);return x*x*(3-2*x); }
@@ -49,7 +49,7 @@ function start(){
   const v:Frame={scene:0,open:0,hovered:-1,selected:-1,lift:0,assembly:0,tiltX:0,tiltY:0,pulse:-.3,
     boxes,photoOpacity:0,photoWidth:0,photoHeight:0,captionPhase:0,captionScale:1,captionX:0,captionY:0};
   let engine:ReturnType<typeof createEngine>, audio:ReturnType<typeof makeSound>|undefined;
-  let soundEnabled=true,soundPending=false,loading=false,available=false,paused=false,visible=false,dirty=true;
+  let soundEnabled=true,loading=false,available=false,paused=false,visible=false,dirty=true;
   let frame=0,last=0,h=0,top=0,previous=-1,current=-1,selected=-1,hover=-1;
   let morphY=0,following=false;
   let activeCue:'logo'|'quote'|null=null,letterFill=-1;
@@ -283,7 +283,7 @@ function start(){
     cancelAnimationFrame(frame);frame=last=0;
     stack.removeAttribute('data-working');
     if(audio)audio.mute(!visible||document.hidden||introPlaying);
-    else void startSound();
+    else startSound();
     wake();
   }
   root.setAttribute('data-live','');
@@ -435,54 +435,53 @@ function start(){
   },options);
 
   function syncSoundButton(){
-    const blocked=audio && !audio.running;
-    sound.setAttribute('aria-pressed',String(soundEnabled && !blocked));
-    sound.setAttribute('aria-label',blocked?'Start sound':'Homepage sound');
-    sound.querySelector('span')!.textContent=blocked?'Start sound':'Sound off';
+    // A pending resume() can stay unresolved until a trusted gesture.
+    const playing=!!audio?.running;
+    const waiting=soundEnabled && !playing;
+    sound.setAttribute('aria-pressed',String(playing));
+    sound.setAttribute('aria-label',waiting?'Start sound':'Homepage sound');
+    sound.querySelector('span')!.textContent=waiting?'Start sound':'Sound off';
+    sound.title=waiting?'Click, tap or press a key to start sound':'';
   }
   function stopSound(){
     soundEnabled=false;
     void audio?.destroy();audio=undefined;
     syncSoundButton();
   }
-  async function startSound(){
-    if(!soundEnabled || soundPending || audio || !visible || document.hidden || introPlaying)return;
-    soundPending=true;
+  function startSound(){
+    if(!soundEnabled || !visible || document.hidden || introPlaying)return;
     try{
-      const {makeSound}=await import('./light-sound');
-      if(abort.signal.aborted || !soundEnabled || !visible || document.hidden || introPlaying)return;
-      const track=audio=makeSound();
-      syncSoundButton();
-      void track.resume().then(()=>{
-        if(track!==audio)return;
+      // Create or resume synchronously so the first tap also works on mobile.
+      if(!audio){
+        audio=makeSound(syncSoundButton);
         syncSoundButton();
-        if(!visible || document.hidden || introPlaying)return;
-        if(activeCue && !staticMode())track.reveal(activeCue);
-        else track.chime(0);
-      }).catch(()=>{/* A browser may require a gesture before playback. */});
+        const track=audio;
+        void track.resume().then(()=>{
+          if(track!==audio || !visible || document.hidden || introPlaying)return;
+          if(activeCue && !staticMode())track.reveal(activeCue);
+          else track.chime(0);
+        }).catch(()=>{/* Retry on a trusted gesture. */});
+      }else if(!audio.running){
+        void audio.resume().catch(()=>{/* Retry on the next gesture. */});
+      }
     }catch{stopSound();}
-    finally{soundPending=false;}
   }
   sound.hidden=!window.AudioContext;
   soundEnabled=soundEnabled && !sound.hidden;
   syncSoundButton();
   // Resume synchronously within a trusted gesture when autoplay was blocked.
   function unlock(event:Event){
-    if(!audio || audio.running || sound.contains(event.target as Node))return;
-    void audio.resume().then(syncSoundButton).catch(()=>{/* Retry on the next gesture. */});
+    if(!event.isTrusted || audio?.running || sound.contains(event.target as Node))return;
+    startSound();
   }
   document.addEventListener('pointerup',unlock,options);
   document.addEventListener('keydown',unlock,options);
   sound.addEventListener('click',()=>{
-    if(audio && !audio.running){
-      void audio.resume().then(syncSoundButton).catch(stopSound);
-      return;
-    }
-    if(soundEnabled)stopSound();
+    if(audio?.running)stopSound();
     else{
       soundEnabled=true;
       syncSoundButton();
-      void startSound();
+      startSound();
     }
     try{sessionStorage.setItem('fsSoundMuted',soundEnabled?'0':'1')}catch{/* Storage is optional. */}
   },options);

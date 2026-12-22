@@ -1,22 +1,30 @@
 import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, ChevronDown, MousePointerClick, Pause, Play, Plus, X } from 'lucide-react';
 import { products, productHref, inquiryHref } from '@/data/catalog';
 import { Eyebrow } from '@/components/editorial';
+import { CatalogIcon } from '@/components/icons';
 import { WatchIntro } from '@/components/intro/brand-intro';
 import { StackScene } from './stack-scene';
 import { FloorScene, FloorSymbols } from './floor-scenes';
 
 // This order is local to the homepage. The worker samples the same SVGs in DOM order.
 const order = [
-  ['mis-analytics', 'See your whole institution.'],
-  ['digital-evaluation', 'Evaluate with clarity.'],
-  ['ai-assessment', 'AI drafts. People approve.'],
-  ['student-performance-ai', 'Spot learning gaps early.'],
-  ['ai-student-tutor', 'One step at a time.'],
-  ['intelligent-school', 'Every school, connected.'],
+  ['mis-analytics', 'See your whole institution.',
+    'Compare attendance and results across departments, track approvals and review finances in one place.'],
+  ['digital-evaluation', 'Evaluate with clarity.',
+    'Mark scanned answers against a shared rubric and trace scoring decisions through moderation.'],
+  ['ai-assessment', 'AI drafts. People approve.',
+    'Draft question papers from your curriculum, then let educators review and approve each paper.'],
+  ['student-performance-ai', 'Spot learning gaps early.',
+    'See which topics students struggle with so teachers can decide what to revisit in class.'],
+  ['ai-student-tutor', 'One step at a time.',
+    'Give students hints and step-by-step guidance as they work through practice problems.'],
+  ['intelligent-school', 'Every school, connected.',
+    'Manage attendance, class schedules and notices, and keep parents informed throughout the school day.'],
 ] as const;
-const chapters = order.map(([slug, line]) => ({
-  ...products.find(product => product.slug === slug)!, line,
+const chapters = order.map(([slug, line, overview]) => ({
+  ...products.find(product => product.slug === slug)!, line, overview,
 }));
+const productNumber = (n: number) => String(n).padStart(2, '0');
 const layers = [...chapters.map(chapter => ({
   ...chapter, href: productHref(chapter.slug), action: 'Explore product',
 })), {
@@ -86,7 +94,9 @@ export function ProductChapters() {
     </div>
     <div className="shell product-stage">
       <nav className="scene-rail" aria-label="Jump to a product">
-        {chapters.map(({slug,name}) => <a key={slug} href={'#'+slug}>{name}</a>)}
+        {chapters.map(({slug,name,icon}) => <a key={slug} href={'#'+slug}>
+          <CatalogIcon name={icon} size={19}/>{name}
+        </a>)}
         <button type="button" aria-label="Previous product"><ChevronLeft size={18}/></button>
         <label>
           <select aria-label="Select a product">{chapters.map(({slug,name}) =>
@@ -96,16 +106,21 @@ export function ProductChapters() {
         <button type="button" aria-label="Next product"><ChevronRight size={18}/></button>
       </nav>
       <div className="product-deck">
-        {chapters.map(({slug,name,line,description}, i) =>
+        {chapters.map(({slug,name,line,overview}, i) =>
           <article key={slug} className="light-chapter" aria-labelledby={slug+'-name'}>
             <div data-anchor><StackScene index={i} /></div>
             <div className="light-card">
-              <Eyebrow>Product 0{i+1} / 06</Eyebrow>
+              <div className="chapter-position">
+                <span>Product <strong>{productNumber(i+1)}</strong> / {productNumber(chapters.length)}</span>
+                <span className="chapter-steps" aria-hidden="true">
+                  {chapters.map((step,j)=><i key={step.slug} data-active={j===i || undefined} />)}
+                </span>
+              </div>
               <h2 id={slug+'-name'}>{name}</h2>
-              <p className="light-tag">{line}</p><p>{description}</p>
+              <p className="light-tag">{line}</p><p>{overview}</p>
               <div className="actions">
                 <a className="button button-primary" href={productHref(slug)}>Explore product <ArrowUpRight size={16}/></a>
-                <a className="text-link" href={inquiryHref(slug,true)}>Book a walkthrough</a>
+                <a className="text-link" href={inquiryHref(slug,true)}>Book a demo</a>
               </div>
             </div>
           </article>)}

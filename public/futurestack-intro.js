@@ -22,6 +22,8 @@
     var cv = document.createElement('canvas'), c = cv.getContext('2d');
     if (!c || !root.showModal) return;
     root.id = 'fs-intro';
+    // Reserve only the space a visible scrollbar was already using.
+    root.toggleAttribute('data-scrollbar', window.innerWidth > document.documentElement.clientWidth);
     root.setAttribute('aria-label', 'FutureStack. ' + MESSAGE);
     cv.setAttribute('aria-hidden', 'true');
     var skip = document.createElement('button');
@@ -32,11 +34,42 @@
     root.showModal();
     dispatchEvent(new Event('fs-intro-start'));
     var start = null, done = false, target, peek, animation;
+    var entrances = [];
     var timeout = setTimeout(finish, 7000);
 
-    function finish() {
+    // Start the page reveal on the same clock as the returning wordmark.
+    // Backwards fill holds each element until its turn without changing layout.
+    function revealPage() {
+      if (!root.animate) return;
+      function enter(element, when, duration, offset) {
+        if (!element) return;
+        var from = { opacity: 0 }, to = { opacity: 1 };
+        if (offset) {
+          from.transform = 'translateY(' + offset + ')';
+          to.transform = 'translateY(0)';
+        }
+        var effect = element.animate([from, to], {
+          duration: duration, fill: 'backwards',
+          easing: 'cubic-bezier(.22,.68,.2,1)'
+        });
+        // A busy first frame must not delay the DOM logo relative to the canvas.
+        effect.startTime = start + when * 1000;
+        entrances.push(effect);
+      }
+      enter(document.querySelector('.site-header .brand'), 5.27, 100);
+      if (reduced.matches) return;
+      enter(document.querySelector('.hero-intro-row'), 5.14, 400, '6px');
+      document.querySelectorAll('.light-message .hero-line > b').forEach(function (line, i) {
+        enter(line, 5.08 + i * .065, 560, '.36em');
+      });
+      enter(document.querySelector('.light-message .section-description'), 5.29, 480, '12px');
+      enter(document.querySelector('.light-message .actions'), 5.36, 440, '10px');
+    }
+
+    function finish(completed) {
       if (done) return;
       done = true;
+      if (completed !== true) entrances.forEach(function (effect) { effect.cancel(); });
       cancelAnimationFrame(animation);
       clearTimeout(timeout);
       root.close();
@@ -71,8 +104,11 @@
       c.clearRect(0, 0, W, H);
 
       if (t > 3.1 && peek === undefined) peek = findTarget();
-      if (t >= 4.55 && target === undefined) {
+      // Prepare the first homepage frame while the completed message is still
+      // stationary, before the seam starts moving at 4.4s.
+      if (t >= 4.2 && target === undefined) {
         target = findTarget();
+        revealPage();
         root.setAttribute('data-landing', '');
         dispatchEvent(new Event('fs-intro-reveal'));
       }
@@ -94,7 +130,9 @@
       var rest = [72, 36, 0]; /* drop that stands all three on one baseline, like a bar chart */
       var back = function (p) { return 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2); };
       var lock = io(at(t, 3.2, 3.65), 3);
-      var fx = io(at(t, 4.6, 5.3), 3), fy = io(at(t, 4.6, 5.3), 5);
+      var travel = at(t, 4.6, 5.27);
+      var fx = travel * travel * (3 - 2 * travel);
+      var fy = fx + .26 * fx * (1 - fx);
 
       /* stand upright, push one by one, level the tops, then turn back into the logo */
       function logo(T, alpha, color) {
@@ -134,6 +172,13 @@
         c.beginPath(); c.rect(0, cy - size * .7, W, size * 1.35); c.clip();
         c.fillStyle = wordColor; c.textBaseline = 'middle'; c.globalAlpha = al;
         var name = 'FutureStack';
+        if (fx > 0) {
+          // Align the canvas baseline with the header's CSS line box.
+          var metrics = c.measureText(name);
+          if (metrics.fontBoundingBoxAscent !== undefined) {
+            cy += fx * (metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
+          }
+        }
         if (t >= 4) c.fillText(name, wx, cy);
         else for (var n = 0; n < name.length; n++) {
           var rise = out(at(t, 3.3 + n * .025, 3.75 + n * .025));
@@ -168,7 +213,7 @@
         if (t < .2 || fade <= 0) return;
         /* legs: start time, end time, from x, to x, from height, peak, landing height.
            The first leg only falls. Every rise after it begins with a hit from a block. */
-        var legs = [[.2, .9, -Math.min(145, cx0/u0-8), -45, -cy0/u0-20, -cy0/u0-20, 12],
+        var legs = [[.2, .9, (-20 - cx0) / u0, -45, -150, -150, 12],
           [.95, 1.55, -45, 0, 12, -112, -24], [1.6, 2.25, 0, 45, -24, -168, -60]];
         var pos = function (T) {
           if (T < 2.3) {
@@ -246,12 +291,12 @@
         panels = [
           move([[-K, -K], [seam(-K), -K], [seam(H + K), H + K], [-K, H + K]], -1),
           move([[seam(-K), -K], [W + K, -K], [W + K, H + K], [seam(H + K), H + K]], 1)];
-        // Reveal the page only once the wordmark has cleared the headline.
-        c.fillStyle = '#fff';
-        c.globalAlpha = 1 - io(at(t, 5.04, 5.36), 2);
+        // Let the page surface show through as the panels separate.
+        c.fillStyle = '#f7f8fa';
+        c.globalAlpha = 1 - io(at(t, 4.86, 5.37), 2);
         c.fillRect(0, 0, W, H);
         c.globalAlpha = 1;
-        mark(INK, st ? st.color : INK, target ? 1 : 1 - at(t, 5.1, 5.38));
+        mark(INK, st ? st.color : INK, target ? 1 - at(t, 5.27, 5.37) : 1 - at(t, 5.1, 5.38));
         c.globalAlpha = 1;
       }
       panels.forEach(function (panel) {
@@ -273,7 +318,7 @@
         c.restore();
       }
 
-      if (t < END) animation = requestAnimationFrame(frame); else finish();
+      if (t < END) animation = requestAnimationFrame(frame); else finish(true);
     }
     frame(performance.now());
   }
