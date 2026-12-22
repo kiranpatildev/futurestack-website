@@ -35,6 +35,8 @@ function start(){
   const previews=root.querySelectorAll<HTMLElement>('.layer-preview');
   const stack=get('.light-stack');
   const photo=get('.light-photo');
+  const photoTrack=get('.light-connect');
+  const caption=get('.photo-message');
   const network=get('.light-network');
   const enterprise=get('.light-enterprise [data-anchor]');
   const signature=get('.light-signature');
@@ -42,12 +44,12 @@ function start(){
   const options={signal:abort.signal,passive:true};
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const stops=new Float64Array(12), boxes=new Float32Array(36);
-  const v:Frame={scene:0,open:0,hovered:-1,selected:-1,lift:0,sheet:0,pulse:-.3,
-    boxes,photoOpacity:0,photoWidth:0,photoHeight:0};
+  const v:Frame={scene:0,open:0,hovered:-1,selected:-1,lift:0,wave:0,pulse:-.3,
+    boxes,photoOpacity:0,photoWidth:0,photoHeight:0,captionPhase:0,captionScale:1,captionX:0,captionY:0};
   let engine:ReturnType<typeof createEngine>, audio:ReturnType<typeof makeSound>|undefined;
   let soundPending=false,loading=false,available=false,paused=false,visible=false,dirty=true;
   let frame=0,last=0,h=0,top=0,previous=-1,current=-1,selected=-1,hover=-1;
-  let end=0,stackY=0,networkY=0,deckY=0,enterpriseY=0,sheetStart=0;
+  let end=0,stackY=0,networkY=0,deckY=0,enterpriseY=0,waveStart=0,photoHold=0;
   let pulseStarted=false,initialHash=true,heroEnd=0,cleared=false;
   const staticMode=()=>reduce.matches||paused||!available;
   function mode(){
@@ -79,10 +81,17 @@ function start(){
     heroEnd=networkY-gap/2;
     boxes[5]=Math.min(w/790,gap/510);
     stops[1]=networkY-h/2;
-    sheetStart=Math.max(0,stackY-h*.68);
-    stops[0]=Math.min(stops[1]-h*.28,Math.max(sheetStart+h*.4,stackY-h*.12));
-    stops[2]=locate(photo,2)-h/2;
+    waveStart=Math.max(0,stackY-h*.68);
+    stops[0]=Math.min(stops[1]-h*.28,Math.max(waveStart+h*.4,stackY-h*.12));
+    const track=photoTrack.getBoundingClientRect();
     const rect=photo.getBoundingClientRect();
+    const pinTop=top+(h-rect.height)/2;
+    stops[2]=track.top+scroll-pinTop;
+    photoHold=track.height-rect.height;
+    v.captionScale=parseFloat(getComputedStyle(caption).fontSize)/100;
+    v.captionX=caption.offsetLeft-rect.width/2;
+    v.captionY=caption.offsetTop-rect.height/2;
+    boxes[6]=rect.left+rect.width/2;
     v.photoWidth=rect.width;v.photoHeight=rect.height;
     boxes[8]=Math.max(rect.width/600,rect.height*640/(427*600));
 
@@ -101,6 +110,7 @@ function start(){
     stops[10]=enterpriseY+enterprise.offsetHeight*.38;
     stops[11]=locate(signature,11)-h/2;
     boxes[30]=boxes[33];boxes[32]=boxes[35];
+    photo.style.setProperty('--photo-top',pinTop+'px');
     engine?.resize(w,h);
     dirty=false;
     if(initialHash){
@@ -129,24 +139,28 @@ function start(){
   function setScene(y:number){
     let i=0;
     while(i<10 && y>=stops[i+1])i++;
-    const f=between(y,stops[i],stops[i+1]);
+    const f=between(y,stops[i]+(i===2?photoHold:0),stops[i+1]);
     // Leave a dwell on both sides of each product, and a clean hold on the photograph.
-    const local=i===1?clamp(f/.86):i===2?clamp((f-.26)/.67):
+    const local=i===2?clamp((f-.26)/.67):
       i>=3 && i<=7?clamp((f-.23)/.54):i===8?clamp((f-.05)/.82):
       i===9?clamp((f-.6)/.4):i===10?clamp((f-.6)/.34):f;
     const p=selected>=0 && i===0?0:i+local;
     v.scene=Math.min(10.99999,p);
-    v.sheet=between(y,sheetStart,Math.min(stops[0],sheetStart+boxes[2]*310));
+    v.wave=between(y,waveStart,Math.min(stops[0],waveStart+boxes[2]*320));
     boxes[1]=stackY-y;
     boxes[4]=networkY-y;
-    boxes[7]=h/2+stops[2]-y;
+    const photoScroll=y-stops[2];
+    boxes[7]=h/2-Math.min(0,photoScroll)-Math.max(0,photoScroll-photoHold);
+    // The photo stays centred through the reading interval. Scroll drives
+    // the lettering independently while the main scene holds at 2.
+    v.captionPhase=p<2?clamp((p-1.54)/.46):1+between(photoScroll,photoHold*.46,photoHold*.83);
     for(let j=3;j<=8;j++)boxes[j*3+1]=deckY+Math.max(0,stops[3]-y)-Math.max(0,y-stops[8]);
     boxes[28]=enterpriseY-y;
     boxes[31]=boxes[34]=h/2+stops[11]-Math.min(y,end);
     if(p===previous)return;
     const index=Math.round(p);
     showProduct(Math.max(0,Math.min(5,index-3)));
-    v.photoOpacity=ease((p-1.88)/.12)*(1-ease((p-2)/.18));
+    v.photoOpacity=ease((p-1.63)/.37)*(1-ease((p-2)/.18));
     photo.style.setProperty('--develop',String(v.photoOpacity));
     // Keep the incoming product controls out of the photo-to-dashboard morph.
     rail.toggleAttribute('data-entering',p<2.93);
@@ -178,7 +192,7 @@ function start(){
       debug.textContent='Scene '+v.scene.toFixed(2)+' · '+engine?.count+' particles';
     }
     const moving=(v.scene===0 && (v.open!==Number(selected>=0)||v.lift!==Number(hover>=0)))||pulsing;
-    const blank=v.scene===10 || v.photoOpacity===1;
+    const blank=v.scene===10 || (v.photoOpacity===1 && v.captionPhase>=2);
     if(!blank||!cleared)engine?.draw(v,elapsed);
     cleared=blank;
     if(moving)wake();

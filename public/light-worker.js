@@ -63,7 +63,7 @@ function contour(points,pool,random) {
   }
 }
 
-async function build({count, forms, word, photoUrl}) {
+async function build({count, forms, word, caption, photoUrl}) {
   const random=randomSource();
   // One contiguous allocation: 12 scroll targets followed by the seven interleaved previews.
   const data=new Float32Array(count*4*13);
@@ -93,10 +93,11 @@ async function build({count, forms, word, photoUrl}) {
   image.close();
   const photo=sample(ctx.getImageData(0,0,640,427).data,640,427,true);
   const logo=sample(word,600,180);
-  [photo,...icons,null,logo].forEach((pool,n)=>{
-    if(!pool)return; // clear canvas behind the principles
+  // Scene 10 is transparent behind the principles. Its unused coordinates
+  // store the photo lettering without increasing the particle buffer size.
+  [photo,...icons,sample(caption,600,210),logo].forEach((pool,n)=>{
     const points=frame(n+2);
-    if(n>=1 && n<=icons.length)return contour(points,pool,random);
+    if(n>=1 && n<=icons.length+1)return contour(points,pool,random);
     for(let i=0;i<points.length;i+=4){
       let j;
       do { j=pick(pool,random); } while(!n && random()>pool[j+2]);

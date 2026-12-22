@@ -46,14 +46,13 @@ export async function render(input, build) {
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))return fallback();
     gl.useProgram(program);
-    for(const name of ['screen','motion','action','boxA','boxB','lines','photoSize'])
+    for(const name of ['screen','motion','action','boxA','boxB','lines','photoSize','lettering'])
       uniforms[name]=gl.getUniformLocation(program,name);
 
     // All particle targets share one immutable buffer. Change offsets, never re-upload on scroll.
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER,targets,gl.STATIC_DRAW);
     for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);
-    offset(2,12);
     offset(3,1);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,edges,gl.STATIC_DRAW);
@@ -72,20 +71,22 @@ export async function render(input, build) {
       }
     }
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if(v.scene===10 || v.photoOpacity===1)return;
+    if(v.scene===10 || (v.photoOpacity===1 && v.captionPhase>=2))return;
     const index=Math.floor(v.scene);
     if(active!==index){
       offset(0,index);
       offset(1,index+1);
+      offset(2,index===1 || index===2?10:12);
       active=index;
     }
     gl.uniform2f(uniforms.screen,width,height);
-    gl.uniform2f(uniforms.photoSize,v.photoWidth,v.photoHeight);
+    gl.uniform4f(uniforms.photoSize,v.photoWidth,v.photoHeight,v.captionX,v.captionY);
+    gl.uniform3f(uniforms.lettering,v.captionPhase,v.captionScale,v.photoOpacity);
     gl.uniform4f(uniforms.action,v.hovered,v.lift,v.selected,v.open);
     gl.uniform3fv(uniforms.boxA,v.boxes,index*3,3);
     gl.uniform3fv(uniforms.boxB,v.boxes,index*3+3,3);
     const size=Math.max(1.5,Math.min(2.05,width*.00146))*Math.pow(14000/counts[tier],.19);
-    gl.uniform4f(uniforms.motion,v.scene,ratio*size,v.sheet,v.pulse);
+    gl.uniform4f(uniforms.motion,v.scene,ratio*size,v.wave,v.pulse);
     if(Math.abs(v.scene-1)<.16){
       gl.uniform1f(uniforms.lines,1);
       gl.drawElements(gl.LINES,edges.length,gl.UNSIGNED_SHORT,0);

@@ -24,9 +24,10 @@ export default function Home() {
       </div>
       <PortfolioStack intro={intro} />
       <div className="light-network" aria-hidden="true" />
-      <div className="shell light-connect" aria-hidden="true">
+      <div className="shell light-connect">
         <div className="hero-photo light-photo" data-anchor>
           <Image src="/images/futurestack-architecture.webp" alt="" fill sizes="(max-width: 1600px) 90vw, 1424px" />
+          <p className="photo-message"><span>Progress</span> <span>takes shape</span><b>.</b></p>
         </div>
       </div>
       <ProductChapters />
