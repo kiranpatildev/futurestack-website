@@ -56,14 +56,16 @@ for (const url of urls) {
   assert(html.includes(`rel="canonical" href="${url}"`), `Canonical: ${path}`);
   assert(!/<meta name="robots" content="[^"]*noindex/.test(html), `Indexable: ${path}`);
   assert(/<meta name="description" content="[^"]+"/.test(html), `Description: ${path}`);
+  assert.equal([...html.matchAll(/<h1(?:\s|>)/g)].length, 1, `One primary heading: ${path}`);
   assert(html.includes(`property="og:url" content="${url}"`), `Social URL: ${path}`);
   assert(/<meta property="og:image" content="https:\/\/futurestack.tech\/images\/futurestack-social.png"/.test(html), `Social image: ${path}`);
   assert(html.includes('name="twitter:card" content="summary_large_image"'), `Twitter card: ${path}`);
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map(match => match[0]);
   const tabIcons = links.filter(link => /\brel="(?:shortcut )?icon"/.test(link));
   assert.equal(tabIcons.length, 1, `One browser tab icon: ${path}`);
-  assert.match(tabIcons[0], /\bhref="\/icon\.svg\?tab"/, `Original SVG tab icon: ${path}`);
-  assert.match(tabIcons[0], /\btype="image\/svg\+xml"/);
+  assert.match(tabIcons[0], /\bhref="\/favicon-192x192\.png"/, `Branded PNG tab icon: ${path}`);
+  assert.match(tabIcons[0], /\btype="image\/png"/);
+  assert.match(tabIcons[0], /\bsizes="192x192"/);
   assert(links.some(link => link.includes('rel="apple-touch-icon"') && link.includes('href="/apple-touch-icon.png"')
     && link.includes('sizes="180x180"')), `Apple touch icon: ${path}`);
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]

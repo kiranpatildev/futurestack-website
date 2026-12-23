@@ -68,9 +68,9 @@ The generated assets are `public/favicon.ico` (16/32/48px PNG frames),
 static export. To regenerate them, run `node scripts/generate-favicons.mjs`.
 The script uses Sharp already installed by Next.js; no dependency is added.
 
-Next.js advertises `src/app/icon.svg` as the sole browser tab icon, with
-separate Apple touch metadata. The ICO and PNG files remain available at
-their public URLs. The existing Organization JSON-LD identifies FutureStack, the
+Next.js advertises `/favicon-192x192.png` as the browser tab and Search favicon,
+with separate Apple touch metadata. The original `src/app/icon.svg` remains
+available, and the ICO and PNG files remain at their public URLs. The existing Organization JSON-LD identifies FutureStack, the
 HTTPS website URL and the official `/futurestack-icon-black.svg` logo. It is
 retained, alongside the existing per-page canonical URLs and social metadata.
 Robots.txt permits all these assets; only `/admin/` and `/api/` are disallowed.

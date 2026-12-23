@@ -23,8 +23,8 @@ export const metadata: Metadata = {
   description: siteDescription,
   applicationName: 'FutureStack',
   icons: {
-    // Use a dedicated URL for the original SVG so Chrome refreshes old tab icons.
-    icon: { url: '/icon.svg?tab', type: 'image/svg+xml', sizes: 'any' },
+    // Google's Search favicon formats include PNG. Keep a stable URL for recrawls.
+    icon: { url: '/favicon-192x192.png', type: 'image/png', sizes: '192x192' },
     apple: { url: '/apple-touch-icon.png', type: 'image/png', sizes: '180x180' },
   },
   openGraph: { type: 'website', siteName: 'FutureStack', locale: 'en', title: siteTitle, description: siteDescription, images: [socialImage] },
