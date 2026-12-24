@@ -3,7 +3,7 @@ precision highp float;
 layout(location=0) in vec4 aPosA;
 layout(location=1) in vec4 aPosB;
 layout(location=2) in vec4 preview;
-layout(location=3) in vec4 ribbon;
+layout(location=3) in vec4 captionPoint;
 uniform vec3 boxA,boxB;
 uniform vec2 screen;
 uniform vec4 photoSize; // photo dimensions and caption origin relative to its centre
@@ -17,8 +17,7 @@ const vec3 ink=vec3(20.,27.,60.)/255.;
 const vec3 gold=vec3(232.,137.,12.)/255.;
 const float pi=3.14159265;
 float hash(float x){ x=fract(x*.1031); x*=x+33.33; return fract(x*(x+x)); }
-vec3 pigment(float part,float id){
-  if(id==9.)return part==1.?ink:cobalt;
+vec3 pigment(float part){
   return part==2.?gold:part==1.?cobalt:ink;
 }
 
@@ -50,7 +49,7 @@ vec2 plate(vec4 p,out vec4 color){
     q.y=mix(q.y,local,open)-arc*18.;
     vec2 face=vec2(preview.x,preview.y*sin(turn*pi*.5))*.89;
     q=mix(q,face,turn);
-    rgb=mix(rgb,pigment(preview.w,level+3.),turn);
+    rgb=mix(rgb,pigment(preview.w),turn);
     alpha=mix(alpha,.94,turn);
   }else alpha*=1.-smoothstep(0.,.6,open);
   color=vec4(rgb,alpha);
@@ -61,10 +60,6 @@ vec2 target(vec4 p,float id,vec3 box,out vec4 color){
   vec2 q=p.xy;
   if(id==0.)q=plate(p,color);
   else if(id==1.){
-    q=(p.zw-60.)*2.35;
-    color=vec4(mix(ink,cobalt,.28),.98);
-  }
-  else if(id==2.){
     // Match object-fit:cover, the 52% focal point and the original clipped corner.
     vec2 pixel=q*box.z;
     pixel.y-=(600.*427./640.*box.z-photoSize.y)*.02;
@@ -73,13 +68,13 @@ vec2 target(vec4 p,float id,vec3 box,out vec4 color){
     float visible=smoothstep(0.,3.,inset);
     color=vec4(mix(cobalt,ink,p.w),(.25+p.w*.74)*visible);
     return box.xy+pixel;
-  }else if(id==10.){
+  }else if(id==2. || id==4.){
     color=vec4(ink,0.);
-  }else if(id==11.){
+  }else if(id==5.){
     color=vec4(cobalt,.94);
   }else{
-    color=vec4(pigment(p.w,id),.84);
-    if(id==9. && p.w==2.){
+    color=vec4(p.w==1.?ink:cobalt,.84);
+    if(p.w==2.){
       float along=(q.x<0.?q.x+135.:q.x-75.)/60.;
       float pulse=1.-smoothstep(0.,.26,abs(along-motion.z));
       color.a=.22+.78*pulse;
@@ -95,55 +90,29 @@ void main(){
   // Draw the new contour across the old one instead of scattering an entire shape.
   float sweep=clamp(.5+aPosB.x/660.,0.,1.);
   float f=smoothstep(.52*sweep,.48+.52*sweep,t);
-  if(id==0.)f=smoothstep(.05,.46,t);
-  if(id==1.){
+  if(id==0.){
     // Reveal the architecture along the same diagonal as the light in the photo.
     float diagonal=clamp(.5+dot(aPosB.xy,vec2(.0011,-.0008)),0.,1.);
     float delay=.08+.16*diagonal+.16*(1.-aPosB.z);
     f=smoothstep(delay,delay+.35,t);
   }
-  if(id==2.)f=smoothstep(.19+.45*sweep,.55+.45*sweep,t);
   vec4 ca,cb;
   vec2 a=target(aPosA,id,boxA,ca);
   vec2 b=target(aPosB,id+1.,boxB,cb);
   float spread=4.*f*(1.-f);
   vec2 q=mix(a,b,f);
-  float scale=mix(boxA.z,boxB.z,f);
   tint=mix(ca,cb,f);
+  // Only the stack travels. Fade the other scenes at their own anchors.
   if(id==0.){
-    // Keep each bar filled as it levels out from the angle of the plates.
-    float fill=smoothstep(.32,.78,t);
-    vec2 mark=aPosB.zw-60.;
-    mark.y=mark.y*.86-mark.x*.18;
-    vec2 strokes=boxB.xy+mark*boxB.z*2.35;
-    strokes.y-=max(0.,boxB.y-screen.y*.5)*.39;
-    q=mix(mix(a,strokes,f),b,fill);
-    // Feather the handoff where the particles pass behind the controls.
-    float fromStack=q.y-(boxA.y+300.*boxA.z);
-    float fade=smoothstep(0.,52.,max(-fromStack,fromStack-44.));
-    tint.a*=mix(1.,fade,4.*f*(1.-f));
-  }else if(id==1.){
-    tint.a*=1.-.66*spread;
-  }else if(id==2. || id==8.){
-    // Fold into a travelling ribbon; both endpoints are exact in either direction.
-    float phase=id==2.?smoothstep(.18,.82,t):smoothstep(0.,1.,t);
-    float fold=sin(phase*pi);
-    vec2 center=mix(boxA.xy,boxB.xy,phase);
-    if(id==8. && screen.x<=820.)center.y+=fold*scale*68.;
-    vec2 flow=center+scale*ribbon.xy*vec2(.66,id==8.?.37:.4);
-    q=mix(q,flow,fold*fold);
-    tint.a=mix(tint.a,.36,fold*fold);
-    tint.rgb=mix(tint.rgb,cobalt,fold);
-  }else{
-    q+=spread*scale*vec2(16.*(s-.5),44.*(r-.5));
-    tint.a*=1.-.87*spread;
+    // Keep travelling dots out of the headline, layer controls and mobile list.
+    vec2 distanceToStack=abs(q-boxA.xy)-vec2(260.,290.)*boxA.z;
+    float stackMask=1.-smoothstep(0.,18.,max(distanceToStack.x,distanceToStack.y));
+    float photoMask=smoothstep(0.,12.,q.y-boxB.y+photoSize.y*.5);
+    tint.a*=(1.-.88*spread)*mix(mix(1.,stackMask,smoothstep(0.,.12,t)),photoMask,f);
   }
-  if(id==9.)q=a;
-  if(id==10.)q=b;
+  else if(id==1. || id==3.)q=a;
+  else q=b;
   float size=motion.y*(.86+.28*s);
-  // Increase coverage on the solid mark without adding points to the buffer.
-  if(id==0.)size*=1.+.6*f;
-  if(id==1.)size*=1.+.6*(1.-f);
   if(id==0. && stackMotion.x<1.){
     // Reuse each point's final position and stable ID. Loose streams curl into
     // the base first, with the three bars on the top face settling last.
@@ -158,22 +127,22 @@ void main(){
     size*=1.-loose*.08;
   }
   if(id==0. && aPosA.w==3.)size*=1.+.5*(1.-action.w)*(1.-f);
-  if(id==1. || id==2.)size*=1.+.54*(id==1.?f:1.-f)*(1.-smoothstep(2.18,2.5,scene));
-  if(id==1. || id==2.){
+  if(id<=1.){
+    size*=1.+.54*(id==0.?f:1.-f);
     // Reassign a subset of the photo particles to the two lines on the wall.
     float phase=lettering.x;
     tint.a*=1.-lettering.z;
     if(phase>0. && phase<2. && gl_VertexID%3!=0){
-      vec2 glyph=preview.xy+vec2(300.,105.);
+      vec2 glyph=captionPoint.xy+vec2(300.,105.);
       float sweep=glyph.x/600.+glyph.y/600.;
       float gather=smoothstep(.49*sweep,.39+.49*sweep,phase);
       float drift=smoothstep(1.+.35*sweep,1.53+.35*sweep,phase);
-      vec2 center=id==1.?boxB.xy:boxA.xy;
+      vec2 center=id==0.?boxB.xy:boxA.xy;
       vec2 letter=center+photoSize.zw+glyph*lettering.y;
       // Follow the diagonal shaft of sunlight, fading before the figure.
       letter+=vec2(1.,-.72)*drift*(.035+.13*r)*photoSize.x;
       q=mix(q,letter,gather);
-      vec3 letterColor=preview.w==2.?gold:ink;
+      vec3 letterColor=captionPoint.w==2.?gold:ink;
       float opacity=smoothstep(.95,.999,gather)*(1.-smoothstep(.0,.68,drift));
       tint=mix(tint,vec4(letterColor,opacity),smoothstep(.0,.5,gather));
       // Keep spaces between letters open when the caption is small on phones.

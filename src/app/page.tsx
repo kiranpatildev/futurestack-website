@@ -22,7 +22,6 @@ export default function Home() {
         <output hidden />
       </div>
       <PortfolioStack intro={intro} />
-      <div className="light-network" aria-hidden="true" />
       <div className="shell light-connect">
         <div className="hero-photo light-photo" data-anchor>
           <Image src="/images/futurestack-architecture.webp" alt="" fill sizes="(max-width: 1600px) 90vw, 1424px" />

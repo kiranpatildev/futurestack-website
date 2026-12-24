@@ -1,7 +1,7 @@
-import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, ChevronDown, MousePointerClick, Pause, Play, Plus, X } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, MousePointerClick, Pause, Play, Plus, X } from 'lucide-react';
 import { products, productHref, inquiryHref } from '@/data/catalog';
 import { Eyebrow } from '@/components/editorial';
-import { CatalogIcon } from '@/components/icons';
+import { ProductSwitcher } from './product-switcher';
 import { WatchIntro } from '@/components/intro/brand-intro';
 import { StackScene } from './stack-scene';
 import { FloorScene, FloorSymbols } from './floor-scenes';
@@ -56,6 +56,7 @@ export function PortfolioStack({ intro }: { intro: boolean }) {
       <div className="light-object">
         <div className="light-stack" aria-hidden="true">
           <FloorSymbols/>
+          <div hidden>{chapters.map(({slug}, i) => <StackScene key={slug} index={i} />)}</div>
           <div className="light-bands">
             {layers.map(({slug}, i) => <span key={slug} data-band={i}><i /><FloorScene index={i} slug={slug}/></span>)}
           </div>
@@ -89,42 +90,28 @@ export function PortfolioStack({ intro }: { intro: boolean }) {
 
 export function ProductChapters() {
   return <section id="products" aria-label="Education products">
-    <div className="scene-stops" aria-hidden="true">
-      {chapters.map(({slug}) => <span key={slug} id={slug}/>)}
-    </div>
-    <div className="shell product-stage">
-      <nav className="scene-rail" aria-label="Jump to a product">
-        {chapters.map(({slug,name,icon}) => <a key={slug} href={'#'+slug}>
-          <CatalogIcon name={icon} size={19}/>{name}
-        </a>)}
-        <button type="button" aria-label="Previous product"><ChevronLeft size={18}/></button>
-        <label>
-          <select aria-label="Select a product">{chapters.map(({slug,name}) =>
-            <option key={slug} value={slug}>{name}</option>)}</select>
-          <ChevronDown size={16} />
-        </label>
-        <button type="button" aria-label="Next product"><ChevronRight size={18}/></button>
-      </nav>
-      <div className="product-deck">
-        {chapters.map(({slug,name,line,overview}, i) =>
-          <article key={slug} className="light-chapter" aria-labelledby={slug+'-name'}>
-            <div data-anchor><StackScene index={i} /></div>
-            <div className="light-card">
-              <div className="chapter-position">
-                <span>Product <strong>{productNumber(i+1)}</strong> / {productNumber(chapters.length)}</span>
-                <span className="chapter-steps" aria-hidden="true">
-                  {chapters.map((step,j)=><i key={step.slug} data-active={j===i || undefined} />)}
-                </span>
-              </div>
-              <h2 id={slug+'-name'}>{name}</h2>
-              <p className="light-tag">{line}</p><p>{overview}</p>
-              <div className="actions">
-                <a className="button button-primary" href={productHref(slug)}>Explore product <ArrowUpRight size={16}/></a>
-                <a className="text-link" href={inquiryHref(slug,true)}>Book a demo</a>
-              </div>
+    <ProductSwitcher items={chapters.map(({slug,name,icon}) => ({slug,name,icon}))}>
+      {chapters.map(({slug,name,line,overview}, i) =>
+        <article key={slug} className="light-card" aria-labelledby={slug+'-name'}>
+          <div className="chapter-position">
+            <span>Product <strong>{productNumber(i+1)}</strong> / {productNumber(chapters.length)}</span>
+            <span className="chapter-steps" aria-hidden="true">
+              {chapters.map((step,j)=><i key={step.slug} data-active={j===i || undefined} />)}
+            </span>
+          </div>
+          <div className="chapter-heading">
+            <h2 id={slug+'-name'}>{name}</h2>
+            <div className="chapter-art" aria-hidden="true">
+              <svg viewBox="0 0 600 440"><use href={'#symbol-'+i} /></svg>
+              <canvas />
             </div>
-          </article>)}
-      </div>
-    </div>
+          </div>
+          <p className="light-tag">{line}</p><p>{overview}</p>
+          <div className="actions">
+            <a className="button button-primary" href={productHref(slug)}>View product details <ArrowUpRight size={16}/></a>
+            <a className="text-link" href={inquiryHref(slug,true)}>Book a demo</a>
+          </div>
+        </article>)}
+    </ProductSwitcher>
   </section>;
 }

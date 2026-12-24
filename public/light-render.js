@@ -53,7 +53,8 @@ export async function render(input, build) {
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER,targets,gl.STATIC_DRAW);
     for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);
-    offset(3,1);
+    offset(3,2);
+    offset(2,6);
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     active=-1;
@@ -69,12 +70,11 @@ export async function render(input, build) {
       }
     }
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if(v.scene===10 || (v.photoOpacity===1 && v.captionPhase>=2))return;
+    if(v.scene===4 || v.scene===2 || (v.scene===1 && v.captionPhase>=2))return;
     const index=Math.floor(v.scene);
     if(active!==index){
       offset(0,index);
       offset(1,index+1);
-      offset(2,index===1 || index===2?10:12);
       active=index;
     }
     gl.uniform2f(uniforms.screen,width,height);

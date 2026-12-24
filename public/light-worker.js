@@ -1,4 +1,4 @@
-import { render } from './light-render.js?v=3';
+import { render } from './light-render.js?v=5';
 import { stack, randomSource } from './light-stack.js';
 
 // Keep indices stable across tiers: each prefix contains every layer and every stroke.
@@ -13,35 +13,19 @@ function sample(pixels,w,h) {
   return pool;
 }
 
-// Keep the ribbon for later transitions in xy. Group adjacent plates into
-// the three bars of the 120-unit mark so the particles never cross en masse.
-function transition(points,random) {
-  for(let i=0;i<points.length/4;i++){
-    const u=random(),v=Math.round(random()*12)/12;
-    const x=u*2-1, z=v*2-1;
-    const twist=x*4.5+z*1.15;
-    points[4*i]=x*350+Math.sin(twist)*z*34;
-    points[4*i+1]=Math.sin(twist)*104+Math.sin(x*2.1-1)*z*103;
-    const layer=i%7,row=Math.floor(layer/3);
-    const y=(layer%3+random())/(row===2?1:3);
-    points[4*i+2]=random()*(120-row*36-24*y);
-    points[4*i+3]=row*45+30*y;
-  }
-}
-
 function pick(pool,random) {
   return Math.floor(random()*pool.length/3)*3;
 }
 
-// Pair the mark and photograph in horizontal bands, left to right. Sampling
+// Pair the stack and photograph in horizontal bands, left to right. Sampling
 // once by weight keeps thin edges at every tier without sorting every pixel.
-function matchPhoto(mark,photo,{data,width,height},random) {
+function matchPhoto(plates,photo,{data,width,height},random) {
   const count=photo.length/4, rows=32, cols=64;
   const offsets=new Uint32Array(rows*cols+1), ids=new Uint32Array(count);
-  const bin=i=>Math.floor(mark[i+3]*rows/120)*cols+Math.floor(mark[i+2]*cols/120);
-  for(let i=0;i<mark.length;i+=4)offsets[bin(i)+1]++;
+  const bin=i=>Math.floor((plates[i+1]+300)*rows/600)*cols+Math.floor((plates[i]+300)*cols/600);
+  for(let i=0;i<plates.length;i+=4)offsets[bin(i)+1]++;
   for(let i=1;i<offsets.length;i++)offsets[i]+=offsets[i-1];
-  for(let i=0;i<mark.length;i+=4)ids[offsets[bin(i)]++]=i;
+  for(let i=0;i<plates.length;i+=4)ids[offsets[bin(i)]++]=i;
 
   const weights=new Float32Array(width*height), edges=new Uint8Array(width*height);
   let total=0;
@@ -71,8 +55,7 @@ function matchPhoto(mark,photo,{data,width,height},random) {
   }
 }
 
-// Match nearby strokes across product scenes. Bucket once, then distribute the
-// ordered samples through the buffer so a lower draw count still covers the icon.
+// Distribute samples so each quality tier covers the whole contour.
 function contour(points,pool,random) {
   const bins=Array.from({length:30},()=>[]);
   // Pixels arrive in scanline order, so each vertical strip is already sorted.
@@ -91,8 +74,9 @@ function contour(points,pool,random) {
 
 async function build({count, forms, word, caption, photoUrl}) {
   const random=randomSource();
-  // One contiguous allocation: 12 scroll targets followed by the seven interleaved previews.
-  const data=new Float32Array(count*4*13);
+  // Stack, photo, clear, enterprise, clear, signature and hero previews.
+  // The first transparent slot also holds the photo caption.
+  const data=new Float32Array(count*4*7);
   const frame=n=>data.subarray(n*count*4,(n+1)*count*4);
   const ctx=new OffscreenCanvas(600,440).getContext('2d',{willReadFrequently:true});
   ctx.lineCap=ctx.lineJoin='round';
@@ -105,25 +89,29 @@ async function build({count, forms, word, caption, photoUrl}) {
     });
     return sample(ctx.getImageData(0,0,600,440).data,600,440);
   });
-  const plates=frame(0), preview=frame(12);
+  // Reuse the sampled outlines at card scale, without extra WebGL contexts.
+  const cards=icons.slice(0,6).map(pool=>{
+    const points=new Float32Array(1500*4);
+    contour(points,pool,random);
+    return points;
+  });
+  self.postMessage({cards},cards.map(points=>points.buffer));
+  const plates=frame(0), preview=frame(6);
   stack(plates,random);
   for(let i=0;i<plates.length;i+=4){
     const pool=icons[Math.floor(plates[i+3]/10)];
     const j=pick(pool,random);
     preview[i]=pool[j];preview[i+1]=pool[j+1];preview[i+3]=pool[j+2];
   }
-  transition(frame(1),random);
   const image=await createImageBitmap(await (await fetch(photoUrl)).blob());
   ctx.canvas.width=640;ctx.canvas.height=427;
   ctx.drawImage(image,0,0,640,427);
   image.close();
-  matchPhoto(frame(1),frame(2),ctx.getImageData(0,0,640,427),random);
+  matchPhoto(plates,frame(1),ctx.getImageData(0,0,640,427),random);
   const logo=sample(word,600,180);
-  // Scene 10 is transparent behind the principles. Its unused coordinates
-  // store the photo lettering without increasing the particle buffer size.
-  icons.forEach((pool,n)=>contour(frame(n+3),pool,random));
-  contour(frame(10),sample(caption,600,210),random);
-  const signature=frame(11);
+  contour(frame(2),sample(caption,600,210),random);
+  contour(frame(3),icons[6],random);
+  const signature=frame(5);
   for(let i=0;i<signature.length;i+=4){
     const j=pick(logo,random);
     signature[i]=logo[j]+random()-.5;

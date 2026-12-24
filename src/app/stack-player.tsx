@@ -3,7 +3,6 @@
 import { useEffect } from 'react';
 import { preload } from 'react-dom';
 import type { createEngine, Frame } from './light-engine';
-import { makeSound } from './light-sound';
 
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 function ease(x:number){ x=clamp(x);return x*x*(3-2*x); }
@@ -22,14 +21,14 @@ function start(){
   const progress=get('.light-progress');
   const canvas=stage.querySelector('canvas')!;
   const debug=stage.querySelector('output')!;
-  const sound=document.querySelector<HTMLButtonElement>('.light-sound')!;
   const pause=root.querySelector<HTMLButtonElement>('#light-pause')!;
-  const rail=get('.scene-rail');
-  const ticks=Array.from(rail.querySelectorAll('a'));
-  const select=rail.querySelector('select')!;
   const productStage=get('.product-stage');
-  const products=get('#products');
-  const cards=Array.from(root.querySelectorAll<HTMLElement>('.light-chapter'));
+  const decks=Array.from(productStage.querySelectorAll<HTMLElement>('.product-deck'),el=>({
+    el, art:el.querySelector<HTMLCanvasElement>('.chapter-art canvas')!,
+    width:0,
+  }));
+  let productStart=0,productEnd=0,current=-1,started=0,drawn=-1;
+  let source:Float32Array|undefined, positions:Float32Array|undefined;
   const object=get('.light-object');
   const layers=root.querySelectorAll<HTMLButtonElement>('[data-layer]');
   const bands=root.querySelectorAll<HTMLElement>('[data-band]');
@@ -39,31 +38,32 @@ function start(){
   const photo=get('.light-photo');
   const photoTrack=get('.light-connect');
   const caption=get('.photo-message');
-  const network=get('.light-network');
   const enterprise=get('.light-enterprise [data-anchor]');
   const signature=get('.light-signature');
   const abort=new AbortController();
   const options={signal:abort.signal,passive:true};
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const stops=new Float64Array(12), boxes=new Float32Array(36);
+  const boxes=new Float32Array(18);
   const v:Frame={scene:0,open:0,hovered:-1,selected:-1,lift:0,assembly:0,tiltX:0,tiltY:0,pulse:-.3,
     boxes,photoOpacity:0,photoWidth:0,photoHeight:0,captionPhase:0,captionScale:1,captionX:0,captionY:0};
-  let engine:ReturnType<typeof createEngine>, audio:ReturnType<typeof makeSound>|undefined;
-  let soundEnabled=true,loading=false,available=false,paused=false,visible=false,dirty=true;
-  let frame=0,last=0,h=0,top=0,previous=-1,current=-1,selected=-1,hover=-1;
+  let engine:ReturnType<typeof createEngine>;
+  let loading=false,available=false,paused=false,visible=false,dirty=true;
+  let frame=0,last=0,h=0,top=0,previous=-1,selected=-1,hover=-1;
   let morphY=0,following=false;
-  let activeCue:'logo'|'quote'|null=null,letterFill=-1;
-  let end=0,stackY=0,networkY=0,deckY=0,enterpriseY=0,photoHold=0;
+  let letterFill=-1;
+  let end=0,stackY=0,photoStart=0,photoPin=0,photoCenter=0,signatureY=0,enterpriseY=0,photoHold=0;
   let pulseStarted=false,initialHash=true,heroEnd=0,cleared=false;
   let introPlaying=!!document.querySelector('#fs-intro[open]:not([data-landing])');
   let landing=!!document.querySelector('#fs-intro[data-landing]');
   let arrival=performance.now(),tiltX=0,tiltY=0;
   try{
     paused=sessionStorage.getItem('fsMotionPaused')==='1';
-    soundEnabled=sessionStorage.getItem('fsSoundMuted')!=='1';
   }catch{/* Storage is optional. */}
   const staticMode=()=>reduce.matches||paused||!available;
   function mode(){
+    // Adding or removing the photo's sticky travel changes all later offsets.
+    // Preserve the visible content even if the visitor has left the URL anchor.
+    const before=productStage.getBoundingClientRect().top;
     if(reduce.matches||paused)v.assembly=1;
     if(staticMode())stack.removeAttribute('data-working');
     root.toggleAttribute('data-gpu',!staticMode());
@@ -71,6 +71,10 @@ function start(){
     root.toggleAttribute('data-paused',paused);
     pause.hidden=reduce.matches||!available;
     pause.toggleAttribute('data-paused',paused);
+    if(before<=stage.getBoundingClientRect().top+1){
+      const shift=productStage.getBoundingClientRect().top-before;
+      if(Math.abs(shift)>.5)window.scrollBy({top:shift,behavior:'instant'});
+    }
     dirty=true;
     wake();
   }
@@ -88,42 +92,34 @@ function start(){
       return r.top+scroll-top+r.height/2;
     };
     stackY=locate(stack,0);
-    networkY=locate(network,1);
-    const gap=network.offsetHeight;
-    heroEnd=networkY-gap/2;
-    boxes[5]=Math.min(w/620,gap/540,h/525);
-    stops[1]=networkY-h/2;
-    // On phones the product list sits below the graphic. Keep the lower
-    // plates intact while the visitor scrolls to reach those buttons.
-    const leaveStack=w<=620?stackY+boxes[2]*260:Math.max(h*.4,stackY-h*.12);
-    stops[0]=Math.min(stops[1]-h*.28,leaveStack);
     const track=photoTrack.getBoundingClientRect();
     const rect=photo.getBoundingClientRect();
-    const pinTop=top+(h-rect.height)/2;
-    stops[2]=track.top+scroll-pinTop;
+    // On tall screens, keep the plates intact while the entire stack is visible.
+    const travel=Math.min(h*.72,rect.height*.95);
+    const stackTop=stack.getBoundingClientRect().top;
+    const pinTop=top+Math.max(0,Math.min((h-rect.height)/2,track.top-stackTop-travel));
+    heroEnd=track.top+scroll-top;
+    photoPin=track.top+scroll-pinTop;
+    photoCenter=pinTop-top+rect.height/2;
+    // Keep the mobile list clear. The photograph develops in its own bounds.
+    photoStart=Math.max(stackY-h*.34,photoPin-travel);
+    if(w<=620)photoStart=Math.max(photoStart,stackY+boxes[2]*280);
     photoHold=track.height-rect.height;
     v.captionScale=parseFloat(getComputedStyle(caption).fontSize)/100;
     v.captionX=caption.offsetLeft-rect.width/2;
     v.captionY=caption.offsetTop-rect.height/2;
-    boxes[6]=rect.left+rect.width/2;
+    boxes[3]=rect.left+rect.width/2;
     v.photoWidth=rect.width;v.photoHeight=rect.height;
-    boxes[8]=Math.max(rect.width/600,rect.height*640/(427*600));
+    boxes[5]=Math.max(rect.width/600,rect.height*640/(427*600));
 
-    // A sticky element's viewport position depends on scroll. Measure its inner
-    // offset instead so direct links, resizes and backwards scroll stay aligned.
-    const start=products.getBoundingClientRect().top+scroll-top;
-    const step=(products.offsetHeight-h)/5;
-    deckY=locate(get('.light-chapter [data-anchor]'),3)-productStage.getBoundingClientRect().top-scroll+top;
-    for(let i=3;i<=8;i++){
-      stops[i]=start+(i-3)*step;
-      boxes[i*3]=boxes[9];
-      boxes[i*3+2]=boxes[11];
-    }
-    enterpriseY=locate(enterprise,9);
-    stops[9]=Math.max(stops[8]+1,enterpriseY-h*.56);
-    stops[10]=enterpriseY+enterprise.offsetHeight*.38;
-    stops[11]=locate(signature,11)-h/2;
-    boxes[30]=boxes[33];boxes[32]=boxes[35];
+    const productRect=productStage.getBoundingClientRect();
+    productStart=productRect.top+scroll-top;
+    productEnd=productRect.bottom+scroll-top;
+    const artWidth=productStage.querySelector<HTMLCanvasElement>('.product-deck:not([hidden]) canvas')!.clientWidth;
+    for(const deck of decks)deck.width=artWidth*2;
+    drawn=-1;
+    enterpriseY=locate(enterprise,3);
+    signatureY=locate(signature,5);
     photo.style.setProperty('--photo-top',pinTop+'px');
     engine?.resize(w,h);
     dirty=false;
@@ -134,23 +130,7 @@ function start(){
     }
   }
 
-  function showProduct(index:number){
-    if(index===current)return;
-    const focused=cards.findIndex(c=>c.contains(document.activeElement));
-    current=index;
-    cards.forEach((card,i)=>{
-      card.toggleAttribute('data-current',i===index);
-      card.inert=i!==index;
-      if(i===index)ticks[i].setAttribute('aria-current','step');
-      else ticks[i].removeAttribute('aria-current');
-    });
-    select.selectedIndex=index;
-    if(focused>=0){
-      const target=cards[index].querySelector<HTMLAnchorElement>('a')!;
-      target.focus({preventScroll:true});
-    }
-  }
-  function syncReveals(scene:number){
+  function syncReveals(){
     // Let the dots resolve into native type, then release the fill before
     // the individual particles drift away. The phase also runs in reverse.
     const phase=v.captionPhase;
@@ -159,59 +139,83 @@ function start(){
       caption.style.setProperty('--letter-fill',String(fill));
       letterFill=fill;
     }
+  }
 
-    // Leave a wider reset zone around each cue so small wheel movements
-    // near the reveal don't play it repeatedly.
-    if(activeCue==='logo' && (scene<.24 || scene>1.36))activeCue=null;
-    if(activeCue==='quote' && (phase<.48 || phase>1.5))activeCue=null;
-    if(activeCue)return;
-    if(scene>=.43 && scene<=1.16)activeCue='logo';
-    else if(phase>=.8 && phase<=1.14)activeCue='quote';
-    if(activeCue && previous>=0 && !staticMode())audio?.reveal(activeCue);
+  function updateProducts(y:number,now:number){
+    const active=Number(productStage.dataset.active);
+    const deck=decks[active];
+    const points=engine?.cards[active];
+    if(staticMode() || !points || y < productStart-h*.75 || y > productEnd){
+      current=-1;
+      positions=undefined;
+      return false;
+    }
+    if(current!==active){
+      // Capture the last painted frame so rapid tab changes never snap to an intermediate icon.
+      source=positions;
+      positions=new Float32Array(points.length);
+      current=active;
+      started=now;
+      drawn=-1;
+    }
+    if(!deck.width || !positions)return false;
+    const phase=clamp((now-started)/(source?720:930));
+    if(phase===drawn)return phase<1;
+    const ctx=deck.art.getContext('2d');
+    if(!ctx)return false;
+    drawn=phase;
+    if(deck.art.width!==deck.width){
+      deck.art.width=deck.width;
+      deck.art.height=Math.round(deck.width*440/600);
+    }
+    ctx.clearRect(0,0,deck.art.width,deck.art.height);
+    const scale=deck.width/600;
+    const dot=Math.max(1.7,scale*4.6);
+    const colors=['#141b3c','#2337c6','#e8890c'];
+    for(let j=0;j<points.length;j+=4){
+      const x=points[j],z=points[j+1],seed=points[j+2];
+      const t=ease((phase-.23*(x/600+.5)-.09*(seed+1)/2)/.68);
+      const arc=4*t*(1-t);
+      const startX=source?source[j]:seed*285;
+      const startY=source?source[j+1]:((j*73)%420)-210;
+      positions[j]=x+(startX-x)*(1-t)+arc*seed*44;
+      positions[j+1]=z+(startY-z)*(1-t)+arc*seed*72;
+      positions[j+2]=(source?source[j+2]*(1-t):0)+t;
+      positions[j+3]=source && t<.5?source[j+3]:points[j+3];
+      ctx.globalAlpha=positions[j+2]*(1-.57*arc);
+      ctx.fillStyle=colors[positions[j+3]];
+      ctx.fillRect((300+positions[j]+seed*2)*scale,(220+positions[j+1]-seed*2)*scale,dot,dot);
+    }
+    deck.art.parentElement!.setAttribute('data-ready','');
+    return phase<1;
   }
 
   function setScene(y:number){
-    let i=0;
-    while(i<10 && morphY>=stops[i+1])i++;
-    const f=between(morphY,stops[i]+(i===2?photoHold:0),stops[i+1]);
-    // Leave a dwell on both sides of each product, and a clean hold on the photograph.
-    const local=i===2?clamp((f-.26)/.67):
-      i>=3 && i<=7?clamp((f-.23)/.54):i===8?clamp((f-.05)/.82):
-      i===9?clamp((f-.6)/.4):i===10?clamp((f-.6)/.34):f;
-    const p=selected>=0 && i===0?0:i+local;
-    v.scene=Math.min(10.99999,p);
     boxes[1]=stackY-y;
-    boxes[4]=h/2+Math.max(0,stops[1]-morphY);
-    const photoScroll=y-stops[2];
-    boxes[7]=h/2-Math.max(0,photoScroll-photoHold);
-    // The photo stays centred through the reading interval. Scroll drives
-    // the lettering independently while the main scene holds at 2.
-    v.captionPhase=p<2?clamp((p-1.56)/.44):1+between(morphY-stops[2],photoHold*.46,photoHold*.83);
-    syncReveals(p);
-    for(let j=3;j<=8;j++)boxes[j*3+1]=deckY+Math.max(0,stops[3]-y)-Math.max(0,y-stops[8]);
-    boxes[28]=enterpriseY-y;
-    boxes[31]=boxes[34]=h/2+stops[11]-Math.min(y,end);
-    // Cancel the sticky photo's native offset while the particles develop,
-    // including a reverse scroll that starts just inside the reading hold.
-    if((p>1.63 && p<=2)||(previous>1.63 && previous<=2))
-      photo.style.setProperty('--photo-offset',(p>1.63?Math.min(0,photoScroll):0)+'px');
-    if(p===previous)return;
-    const index=Math.round(p);
-    showProduct(Math.max(0,Math.min(5,index-3)));
-    const opacity=ease((p-1.63)/.37)*(1-ease((p-2)/.18));
+    const scroll=y-photoPin;
+    boxes[4]=photoCenter-Math.min(0,scroll)-Math.max(0,scroll-photoHold);
+    boxes[10]=enterpriseY-y;
+    boxes[16]=signatureY-Math.min(y,end);
+    const arrival=between(morphY,photoStart,photoPin);
+    const hold=between(morphY,photoPin,photoPin+photoHold);
+    v.captionPhase=arrival<1?clamp((arrival-.5)/.5):1+ease((hold-.44)/.46);
+    syncReveals();
+    const opacity=ease((arrival-.35)/.65);
     if(previous<0 || opacity!==v.photoOpacity){
       v.photoOpacity=opacity;
       photo.style.setProperty('--develop',String(opacity));
     }
-    // Keep the incoming product controls out of the photo-to-dashboard morph.
-    rail.toggleAttribute('data-entering',p<2.93);
-    if(p<2.93 && (p>2.78 || previous>2.78 || previous<0))
-      rail.style.setProperty('--arrival',String(ease((p-2.78)/.15)));
-    progress.style.setProperty('--progress',String(p/11));
-    if(previous>=0 && index!==Math.round(previous) && !staticMode() && index>=3 && index!==10)
-      audio?.morph(index,Math.min(1,Math.abs(p-previous)*30));
-    if(p>=9 && p<9.1 && !staticMode())pulseStarted=true;
-    previous=p;
+    // Leave the canvas clear throughout the interactive workspaces.
+    let scene=selected>=0?0:arrival;
+    if(hold>=1)scene=2;
+    if(boxes[10]<h*1.18){
+      scene=2+ease((h*1.18-boxes[10])/(h*.48))+ease((h*.3-boxes[10])/(h*.55));
+    }
+    if(boxes[16]<h)scene=4+.99999*ease((h-boxes[16])/(h*.48));
+    v.scene=scene;
+    progress.style.setProperty('--progress',String(clamp(y/end)));
+    if(scene===3 && !staticMode())pulseStarted=true;
+    previous=scene;
   }
 
   function animateStack(dt:number){
@@ -248,13 +252,14 @@ function start(){
     // Smooth coarse wheel steps only on the particle timeline. Native scroll,
     // focus, anchors and the positions of the DOM elements remain synchronous.
     const distance=y-morphY;
-    if(reset || selected>=0 || (y<=stops[0] && morphY<=stops[0]) || y>=stops[8] ||
+    if(reset || selected>=0 || (y<=photoStart && morphY<=photoStart) || y>=photoPin+photoHold ||
        Math.abs(distance)>h*.8 || Math.abs(distance)<.75){
       morphY=y;
     }else{
       const delta=!following && elapsed>50?16:dt;
       morphY+=distance*(1-Math.exp(-delta/40));
     }
+    const morphing=updateProducts(y,now);
     setScene(y);
     following=morphY!==y;
     if(staticMode())return;
@@ -263,16 +268,16 @@ function start(){
     if(selected>=0)v.selected=selected;
     v.lift=hover>=0 && v.hovered===hover?Math.min(1,v.lift+dt/150):Math.max(0,v.lift-dt/90);
     v.open=selected>=0?Math.min(1,v.open+dt/460):Math.max(0,v.open-dt/320);
-    const pulsing=pulseStarted && v.scene===9 && v.pulse<1.3;
+    const pulsing=pulseStarted && v.scene===3 && v.pulse<1.3;
     if(pulsing)v.pulse=Math.min(1.3,v.pulse+dt/750);
     if(!debug.hidden){
       debug.textContent='Scene '+v.scene.toFixed(2)+' · '+engine?.count+' particles';
     }
     const moving=animateStack(dt)||(v.scene===0 && (v.open!==Number(selected>=0)||v.lift!==Number(hover>=0)))||pulsing;
-    const blank=v.scene===10 || (v.photoOpacity===1 && v.captionPhase>=2);
+    const blank=v.scene===4 || v.scene===2 || (v.scene===1 && v.captionPhase>=2);
     if(!blank||!cleared)engine?.draw(v,elapsed);
     cleared=blank;
-    if(moving || following)wake();
+    if(moving || following || morphing)wake();
     last=now;
   }
   function wake(){
@@ -282,14 +287,12 @@ function start(){
   function suspend(){
     cancelAnimationFrame(frame);frame=last=0;
     stack.removeAttribute('data-working');
-    if(audio)audio.mute(!visible||document.hidden||introPlaying);
-    else startSound();
     wake();
   }
   root.setAttribute('data-live','');
   debug.hidden=!new URLSearchParams(location.search).has('debug');
   const resize=new ResizeObserver(()=>{dirty=true;wake()});
-  for(const el of [root,stage,stack,productStage,photo])resize.observe(el);
+  for(const el of [root,stage,stack,productStage,photo,...decks.map(deck=>deck.el)])resize.observe(el);
   const view=new IntersectionObserver(entries=>{
     visible=entries[entries.length-1].isIntersecting;
     suspend();
@@ -309,7 +312,7 @@ function start(){
   document.addEventListener('visibilitychange',suspend,options);
 
   async function init(){
-    if(loading||reduce.matches||abort.signal.aborted)return;
+    if(engine||loading||reduce.matches||abort.signal.aborted)return;
     if(!window.WebGL2RenderingContext)return mode();
     loading=true;
     try{
@@ -337,15 +340,6 @@ function start(){
     mode();
   },options);
 
-  function jump(index:number){
-    const i=(index+cards.length)%cards.length;
-    const target=document.getElementById(select.options[i].value)!;
-    target.scrollIntoView({behavior:staticMode()?'instant':'smooth'});
-  }
-  rail.querySelectorAll('button').forEach((button,i)=>
-    button.addEventListener('click',()=>jump(current+(i?1:-1)),options));
-  select.addEventListener('change',()=>jump(select.selectedIndex),options);
-
   function highlight(index:number){
     if(index===hover)return;
     hover=index;
@@ -361,7 +355,6 @@ function start(){
           if(motion instanceof CSSAnimation)motion.currentTime=0;
         }
       }
-      audio?.chime(index,true);
     }
     wake();
   }
@@ -390,7 +383,6 @@ function start(){
       const center=(graphic.top+Math.max(graphic.bottom,panel.bottom))/2;
       window.scrollBy({top:center-(innerHeight+top)/2,behavior:staticMode()?'instant':'smooth'});
     }
-    audio?.chime(index);
     wake();
   }
   // Touch browsers can snap a click to the neighbouring plate at a slanted
@@ -434,61 +426,10 @@ function start(){
     if(selected>=0 && !previews[selected].contains(e.target as Node))close(false);
   },options);
 
-  function syncSoundButton(){
-    // A pending resume() can stay unresolved until a trusted gesture.
-    const playing=!!audio?.running;
-    const waiting=soundEnabled && !playing;
-    sound.setAttribute('aria-pressed',String(playing));
-    sound.setAttribute('aria-label',waiting?'Start sound':'Homepage sound');
-    sound.querySelector('span')!.textContent=waiting?'Start sound':'Sound off';
-    sound.title=waiting?'Click, tap or press a key to start sound':'';
-  }
-  function stopSound(){
-    soundEnabled=false;
-    void audio?.destroy();audio=undefined;
-    syncSoundButton();
-  }
-  function startSound(){
-    if(!soundEnabled || !visible || document.hidden || introPlaying)return;
-    try{
-      // Create or resume synchronously so the first tap also works on mobile.
-      if(!audio){
-        audio=makeSound(syncSoundButton);
-        syncSoundButton();
-        const track=audio;
-        void track.resume().then(()=>{
-          if(track!==audio || !visible || document.hidden || introPlaying)return;
-          if(activeCue && !staticMode())track.reveal(activeCue);
-          else track.chime(0);
-        }).catch(()=>{/* Retry on a trusted gesture. */});
-      }else if(!audio.running){
-        void audio.resume().catch(()=>{/* Retry on the next gesture. */});
-      }
-    }catch{stopSound();}
-  }
-  sound.hidden=!window.AudioContext;
-  soundEnabled=soundEnabled && !sound.hidden;
-  syncSoundButton();
-  // Resume synchronously within a trusted gesture when autoplay was blocked.
-  function unlock(event:Event){
-    if(!event.isTrusted || audio?.running || sound.contains(event.target as Node))return;
-    startSound();
-  }
-  document.addEventListener('pointerup',unlock,options);
-  document.addEventListener('keydown',unlock,options);
-  sound.addEventListener('click',()=>{
-    if(audio?.running)stopSound();
-    else{
-      soundEnabled=true;
-      syncSoundButton();
-      startSound();
-    }
-    try{sessionStorage.setItem('fsSoundMuted',soundEnabled?'0':'1')}catch{/* Storage is optional. */}
-  },options);
   return ()=>{
     abort.abort();resize.disconnect();view.disconnect();
     cancelAnimationFrame(frame);
     window.clearTimeout(delay);if(idle!==undefined)window.cancelIdleCallback(idle);
-    engine?.destroy();stopSound();
+    engine?.destroy();
   };
 }

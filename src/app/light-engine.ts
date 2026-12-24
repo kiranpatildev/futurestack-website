@@ -34,7 +34,7 @@ export type Frame = {
 
 export function createEngine(canvas:HTMLCanvasElement, ready:()=>void, fallback:()=>void) {
   if (!canvas.transferControlToOffscreen) { fallback(); return; }
-  const worker=new Worker('/light-worker.js?v=3',{type:'module'});
+  const worker=new Worker('/light-worker.js?v=5',{type:'module'});
   const surface=canvas.transferControlToOffscreen();
   const forms=Array.from(document.querySelectorAll('.light-form'),svg=>Array.from(svg.querySelectorAll('path'),p=>p.getAttribute('d')));
   const {word,caption}=lettering();
@@ -43,6 +43,7 @@ export function createEngine(canvas:HTMLCanvasElement, ready:()=>void, fallback:
   // Keep at most one draw in flight. Coalesce slow frames to the latest state.
   const message={width:0,height:0,elapsed:0,state:null as Frame|null};
   let busy=false,count=0;
+  let cards:Float32Array[]=[];
   function send(){
     worker.postMessage(message);
     busy=true;
@@ -51,6 +52,7 @@ export function createEngine(canvas:HTMLCanvasElement, ready:()=>void, fallback:
   }
   worker.onerror=fallback;
   worker.onmessage=({data})=>{
+    if(data.cards){cards=data.cards;return;}
     busy=false;
     if(data==='fallback')return fallback();
     if(data==='ready')return ready();
@@ -64,6 +66,7 @@ export function createEngine(canvas:HTMLCanvasElement, ready:()=>void, fallback:
       message.elapsed+=dt;
       if(!busy)send();
     },
+    get cards(){return cards;},
     get count(){return count;},
     destroy(){worker.terminate();}
   };
