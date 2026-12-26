@@ -195,7 +195,8 @@ function start(){
     const scroll=y-photoPin;
     boxes[4]=photoCenter-Math.min(0,scroll)-Math.max(0,scroll-photoHold);
     boxes[10]=enterpriseY-y;
-    boxes[16]=signatureY-Math.min(y,end);
+    // Keep the particle mark anchored to its section all the way through the footer.
+    boxes[16]=signatureY-y;
     const arrival=between(morphY,photoStart,photoPin);
     const hold=between(morphY,photoPin,photoPin+photoHold);
     v.captionPhase=arrival<1?clamp((arrival-.5)/.5):1+ease((hold-.44)/.46);
